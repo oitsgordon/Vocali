@@ -36,6 +36,7 @@ import {
   getRepetitionBreakdownText,
 } from "@/lib/speakingBreakdownText";
 import { calculateSpeakingMetrics } from "@/lib/speakingMetrics";
+import { getSoftTimerLabel, useTimerStyle, type TimerStyle } from "@/lib/timerStyle";
 import { queueStreakCelebration } from "@/lib/streakCelebration";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { closeGuestTrialSession } from "@/lib/authStore";
@@ -265,6 +266,7 @@ export function PracticeSession({
 }: PracticeSessionProps) {
   const router = useRouter();
   const selectedChallenge = challengeId ? getChallengeById(challengeId) : null;
+  const timerStyle = useTimerStyle();
   const [phase, setPhase] = useState<PracticePhase>(
     selectedChallenge ? "planning" : "shuffle",
   );
@@ -959,6 +961,7 @@ export function PracticeSession({
         progress={planTimer.progress}
         secondsLeft={planTimer.displaySeconds}
         speakingSeconds={speakingSeconds}
+        timerStyle={timerStyle}
         onStartSpeaking={startSpeaking}
       />,
     );
@@ -1003,6 +1006,7 @@ export function PracticeSession({
       progress={speakTimer.progress}
       secondsLeft={speakTimer.displaySeconds}
       speakingSeconds={speakingSeconds}
+      timerStyle={timerStyle}
       onStart={startRecording}
       onStop={stopRecording}
       onSubmit={submitAttempt}
@@ -1263,6 +1267,7 @@ type PlanningViewProps = {
   progress: number;
   secondsLeft: number;
   speakingSeconds: number;
+  timerStyle: TimerStyle;
   onStartSpeaking: () => void;
 } & BackControlProps;
 
@@ -1275,8 +1280,11 @@ function PlanningView({
   progress,
   secondsLeft,
   speakingSeconds,
+  timerStyle,
   onStartSpeaking,
 }: PlanningViewProps) {
+  const isSoftTimer = timerStyle === "soft";
+
   return (
     <section className="vocali-session-timed">
       <PracticeHeader
@@ -1312,16 +1320,25 @@ function PlanningView({
           trackColor="#ffffff"
         >
           <div className="vocali-ring-plan-inner flex flex-col items-center justify-center rounded-full bg-white text-vocali-orange">
-            <span className="vocali-timer-number font-black tracking-[-0.06em]">
-              {secondsLeft}
-            </span>
-            <span className="text-sm font-black uppercase tracking-[0.12em]">
-              seconds
-            </span>
+            {isSoftTimer ? (
+              <>
+                <Mascot mood="thinking" size="78%" />
+                <span className="sr-only">{secondsLeft} seconds left to plan</span>
+              </>
+            ) : (
+              <>
+                <span className="vocali-timer-number font-black tracking-[-0.06em]">
+                  {secondsLeft}
+                </span>
+                <span className="text-sm font-black uppercase tracking-[0.12em]">
+                  seconds
+                </span>
+              </>
+            )}
           </div>
         </SmoothTimerRing>
         <p className="vocali-session-status mt-5 text-lg font-black text-vocali-teal">
-          Plan your answer
+          {isSoftTimer ? getSoftTimerLabel("planning", secondsLeft) : "Plan your answer"}
         </p>
         <p className="vocali-planning-instruction mt-2 max-w-xs text-sm font-bold text-vocali-muted">
           Think of your opening point and one example.
@@ -1506,6 +1523,7 @@ type SpeakingViewProps = {
   progress: number;
   secondsLeft: number;
   speakingSeconds: number;
+  timerStyle: TimerStyle;
   onStart: () => void;
   onStop: () => void;
   onSubmit: () => void;
@@ -1640,11 +1658,13 @@ function SpeakingView({
   progress,
   secondsLeft,
   speakingSeconds,
+  timerStyle,
   onStart,
   onStop,
   onSubmit,
   onTryAgain,
 }: SpeakingViewProps) {
+  const isSoftTimer = timerStyle === "soft";
   const isRecordingPhase = phase === "recording";
   const isStoppedPhase = phase === "stopped";
   const staticProgress = clampProgress(
@@ -1760,9 +1780,16 @@ function SpeakingView({
               </button>
             </div>
 
-            <p className="vocali-timer-number font-black tracking-[-0.06em] text-vocali-teal-deep">
-              {secondsLeft}
-            </p>
+            {isSoftTimer && isRecordingPhase ? (
+              <p className="vocali-session-heading mt-3 font-black tracking-[-0.03em] text-vocali-teal-deep">
+                {getSoftTimerLabel("speaking", secondsLeft)}
+                <span className="sr-only">, {secondsLeft} seconds left</span>
+              </p>
+            ) : (
+              <p className="vocali-timer-number font-black tracking-[-0.06em] text-vocali-teal-deep">
+                {secondsLeft}
+              </p>
+            )}
           </>
         )}
         <p className={`vocali-session-status text-base font-black text-vocali-teal ${isStoppedPhase ? "mt-2" : "mt-1"}`}>
