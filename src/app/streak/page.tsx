@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Flame } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SubscriptionGate } from "@/components/auth/SubscriptionGate";
+import { Celebration } from "@/components/brand/Celebration";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { getCompletedWeekdays, getStreakStatus } from "@/lib/attemptStorage";
@@ -71,6 +72,7 @@ export default function StreakCelebrationPage() {
 
         <div className="vocali-streak-content flex min-h-0 flex-1 flex-col items-center justify-center py-2 text-center sm:py-4">
           <div className="vocali-streak-flame-shell relative flex h-[clamp(8.6rem,25dvh,15rem)] w-[clamp(8.6rem,25dvh,15rem)] items-center justify-center rounded-full bg-white/8 shadow-[0_20px_46px_rgb(0_0_0/0.14)]">
+            <Celebration />
             <div className="vocali-streak-flame-core relative flex h-[clamp(7rem,20.5dvh,11.4rem)] w-[clamp(7rem,20.5dvh,11.4rem)] items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_20px_42px_rgb(255_122_26/0.30)]">
               <Flame
                 className="vocali-streak-flame h-[clamp(4.2rem,12dvh,7rem)] w-[clamp(4.2rem,12dvh,7rem)] fill-white"

@@ -6,14 +6,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowLeft,
-  CheckCircle2,
   Clock3,
   Mic,
   RotateCcw,
   Send,
-  Shuffle,
   Square,
 } from "lucide-react";
+import { Celebration } from "@/components/brand/Celebration";
+import { Mascot } from "@/components/brand/Mascot";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { ExpandableTranscript } from "@/components/shared/ExpandableTranscript";
 import {
@@ -36,6 +36,7 @@ import {
   getRepetitionBreakdownText,
 } from "@/lib/speakingBreakdownText";
 import { calculateSpeakingMetrics } from "@/lib/speakingMetrics";
+import { getSoftTimerLabel, useTimerStyle, type TimerStyle } from "@/lib/timerStyle";
 import { queueStreakCelebration } from "@/lib/streakCelebration";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { closeGuestTrialSession } from "@/lib/authStore";
@@ -265,6 +266,7 @@ export function PracticeSession({
 }: PracticeSessionProps) {
   const router = useRouter();
   const selectedChallenge = challengeId ? getChallengeById(challengeId) : null;
+  const timerStyle = useTimerStyle();
   const [phase, setPhase] = useState<PracticePhase>(
     selectedChallenge ? "planning" : "shuffle",
   );
@@ -959,6 +961,7 @@ export function PracticeSession({
         progress={planTimer.progress}
         secondsLeft={planTimer.displaySeconds}
         speakingSeconds={speakingSeconds}
+        timerStyle={timerStyle}
         onStartSpeaking={startSpeaking}
       />,
     );
@@ -1003,6 +1006,7 @@ export function PracticeSession({
       progress={speakTimer.progress}
       secondsLeft={speakTimer.displaySeconds}
       speakingSeconds={speakingSeconds}
+      timerStyle={timerStyle}
       onStart={startRecording}
       onStop={stopRecording}
       onSubmit={submitAttempt}
@@ -1202,9 +1206,7 @@ function ShuffleView({
       <PracticeHeader backHref={backHref} backLabel={backLabel} />
 
       <div className="vocali-session-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[1.35rem] bg-vocali-teal text-white shadow-[0_18px_35px_rgb(0_167_165/0.24)]">
-          <Shuffle className="h-8 w-8" strokeWidth={3} />
-        </div>
+        <Mascot mood="thinking" size="clamp(4.5rem, 12dvh, 6.5rem)" />
         <p className="vocali-session-status mt-5 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           {categoryLabel}
         </p>
@@ -1265,6 +1267,7 @@ type PlanningViewProps = {
   progress: number;
   secondsLeft: number;
   speakingSeconds: number;
+  timerStyle: TimerStyle;
   onStartSpeaking: () => void;
 } & BackControlProps;
 
@@ -1277,8 +1280,11 @@ function PlanningView({
   progress,
   secondsLeft,
   speakingSeconds,
+  timerStyle,
   onStartSpeaking,
 }: PlanningViewProps) {
+  const isSoftTimer = timerStyle === "soft";
+
   return (
     <section className="vocali-session-timed">
       <PracticeHeader
@@ -1314,16 +1320,25 @@ function PlanningView({
           trackColor="#ffffff"
         >
           <div className="vocali-ring-plan-inner flex flex-col items-center justify-center rounded-full bg-white text-vocali-orange">
-            <span className="vocali-timer-number font-black tracking-[-0.06em]">
-              {secondsLeft}
-            </span>
-            <span className="text-sm font-black uppercase tracking-[0.12em]">
-              seconds
-            </span>
+            {isSoftTimer ? (
+              <>
+                <Mascot mood="thinking" size="78%" />
+                <span className="sr-only">{secondsLeft} seconds left to plan</span>
+              </>
+            ) : (
+              <>
+                <span className="vocali-timer-number font-black tracking-[-0.06em]">
+                  {secondsLeft}
+                </span>
+                <span className="text-sm font-black uppercase tracking-[0.12em]">
+                  seconds
+                </span>
+              </>
+            )}
           </div>
         </SmoothTimerRing>
         <p className="vocali-session-status mt-5 text-lg font-black text-vocali-teal">
-          Plan your answer
+          {isSoftTimer ? getSoftTimerLabel("planning", secondsLeft) : "Plan your answer"}
         </p>
         <p className="vocali-planning-instruction mt-2 max-w-xs text-sm font-bold text-vocali-muted">
           Think of your opening point and one example.
@@ -1508,6 +1523,7 @@ type SpeakingViewProps = {
   progress: number;
   secondsLeft: number;
   speakingSeconds: number;
+  timerStyle: TimerStyle;
   onStart: () => void;
   onStop: () => void;
   onSubmit: () => void;
@@ -1642,11 +1658,13 @@ function SpeakingView({
   progress,
   secondsLeft,
   speakingSeconds,
+  timerStyle,
   onStart,
   onStop,
   onSubmit,
   onTryAgain,
 }: SpeakingViewProps) {
+  const isSoftTimer = timerStyle === "soft";
   const isRecordingPhase = phase === "recording";
   const isStoppedPhase = phase === "stopped";
   const staticProgress = clampProgress(
@@ -1717,13 +1735,18 @@ function SpeakingView({
         }
       >
         {isStoppedPhase ? (
-          <div className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] bg-vocali-teal/12 text-vocali-teal">
-            <CheckCircle2 className="h-8 w-8" strokeWidth={3} />
+          <div className="vocali-pop-in relative">
+            <Mascot mood="celebrating" size="clamp(4.5rem, 12dvh, 6rem)" />
           </div>
         ) : (
           <>
             <div className="vocali-recording-stage relative flex items-center justify-center">
               <div className="absolute inset-0 rounded-full bg-[#E2F3EF]/70" />
+              {phase === "recording" ? (
+                <div className="vocali-pop-in absolute -left-[18%] -top-[6%] z-10">
+                  <Mascot mood="listening" size="clamp(3rem, 8.5dvh, 4.5rem)" />
+                </div>
+              ) : null}
               <SmoothTimerRing
                 color="#00A7A5"
                 outerClassName="vocali-recording-ring absolute rounded-full bg-[#E2F3EF] shadow-[inset_0_0_0_1px_rgb(0_167_165/0.12)]"
@@ -1757,9 +1780,16 @@ function SpeakingView({
               </button>
             </div>
 
-            <p className="vocali-timer-number font-black tracking-[-0.06em] text-vocali-teal-deep">
-              {secondsLeft}
-            </p>
+            {isSoftTimer && isRecordingPhase ? (
+              <p className="vocali-session-heading mt-3 font-black tracking-[-0.03em] text-vocali-teal-deep">
+                {getSoftTimerLabel("speaking", secondsLeft)}
+                <span className="sr-only">, {secondsLeft} seconds left</span>
+              </p>
+            ) : (
+              <p className="vocali-timer-number font-black tracking-[-0.06em] text-vocali-teal-deep">
+                {secondsLeft}
+              </p>
+            )}
           </>
         )}
         <p className={`vocali-session-status text-base font-black text-vocali-teal ${isStoppedPhase ? "mt-2" : "mt-1"}`}>
@@ -1905,18 +1935,13 @@ function TranscribingView({
       />
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <div className="relative flex h-44 w-44 items-center justify-center rounded-full bg-white shadow-vocali-card">
-          <div className="absolute inset-5 animate-pulse rounded-full bg-vocali-teal/12" />
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-vocali-teal text-white shadow-[0_18px_35px_rgb(0_167_165/0.24)]">
-            <Mic className="h-12 w-12" strokeWidth={3} />
-          </div>
-        </div>
+        <Mascot mood="thinking" size="11rem" />
 
-        <p className="mt-8 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-6 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           Preparing transcript
         </p>
         <h1 className="mt-2 text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
-          Turning your recording into text.
+          Listening back to your answer...
         </h1>
         <p className="mt-4 max-w-xs text-base font-bold leading-6 text-vocali-muted">
           Your audio is being sent for transcription only. Vocali will still
@@ -2053,15 +2078,16 @@ function FeedbackView({
 
       <div className="mt-8 rounded-[2rem] bg-white p-5 shadow-vocali-card">
         <div className="flex items-center gap-4">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-vocali-teal/12 text-vocali-teal">
-            <CheckCircle2 className="h-11 w-11" strokeWidth={3} />
+          <div className="relative shrink-0">
+            <Celebration />
+            <Mascot mood="celebrating" size="5.5rem" />
           </div>
           <div>
             <p className="text-sm font-black uppercase tracking-[0.12em] text-vocali-muted">
-              Speaking snapshot
+              Your feedback
             </p>
             <h1 className="text-4xl font-black tracking-[-0.04em] text-vocali-teal-deep">
-              Your feedback
+              Nice rep!
             </h1>
           </div>
         </div>

@@ -26,6 +26,32 @@
   --color-vocali-border: var(--vocali-border);
   --font-sans: var(--font-nunito-sans);
   --shadow-vocali-card: 0 18px 45px rgb(7 50 71 / 0.1);
+  /* Nunito at 900 felt shouty. 800 keeps the chunky, friendly look. */
+  --font-weight-black: 800;
+  --ease-vocali-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+  /* Small squish on press so taps feel physical. Uses the standalone
+     scale property so it never fights Tailwind translate utilities. */
+  button:not(:disabled),
+  a {
+    transition-property: scale, translate, background-color, border-color, color, opacity, box-shadow;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-vocali-spring);
+  }
+
+  button:not(:disabled):active,
+  a:active {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button:not(:disabled):active,
+    a:active {
+      scale: 1;
+    }
+  }
 }
 
 body {
@@ -744,3 +770,143 @@ a,
   }
 }
 
+
+/* Mascot and celebration motion */
+
+.vocali-mascot-body,
+.vocali-mascot-eyes,
+.vocali-mascot-dot,
+.vocali-mascot-sparkles > *,
+.vocali-mascot-waves {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.vocali-mascot[data-mood="idle"] .vocali-mascot-body {
+  animation: vocali-mascot-float 3.4s ease-in-out infinite;
+}
+
+.vocali-mascot[data-mood="idle"] .vocali-mascot-eyes,
+.vocali-mascot[data-mood="listening"] .vocali-mascot-eyes {
+  animation: vocali-mascot-blink 4.6s ease-in-out infinite;
+}
+
+.vocali-mascot[data-mood="listening"] .vocali-mascot-body {
+  transform-origin: 50% 90%;
+  animation: vocali-mascot-nod 1.8s ease-in-out infinite;
+}
+
+.vocali-mascot-waves {
+  transform: scale(var(--vocali-wave-level, 0.7));
+  transform-origin: 0% 50%;
+  transition: transform 120ms ease-out;
+}
+
+.vocali-mascot-wave {
+  animation: vocali-mascot-wave 1.4s ease-in-out infinite;
+}
+
+.vocali-mascot-wave:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.vocali-mascot[data-mood="thinking"] .vocali-mascot-body {
+  animation: vocali-mascot-float 2.6s ease-in-out infinite;
+}
+
+.vocali-mascot-dot {
+  animation: vocali-mascot-dot 1.2s ease-in-out infinite;
+}
+
+.vocali-mascot-dot:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.vocali-mascot-dot:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.vocali-mascot[data-mood="celebrating"] .vocali-mascot-body {
+  transform-origin: 50% 100%;
+  animation: vocali-mascot-hop 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.vocali-mascot-sparkles > * {
+  animation: vocali-mascot-twinkle 1.1s ease-in-out infinite;
+}
+
+.vocali-mascot-sparkles > :nth-child(even) {
+  animation-delay: 0.4s;
+}
+
+.vocali-confetti {
+  opacity: 0;
+  animation: vocali-confetti 1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+.vocali-pop-in {
+  animation: vocali-pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes vocali-mascot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4%); }
+}
+
+@keyframes vocali-mascot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes vocali-mascot-nod {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg) translateY(1.5%); }
+}
+
+@keyframes vocali-mascot-wave {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes vocali-mascot-dot {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-20%); }
+}
+
+@keyframes vocali-mascot-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.06, 0.94); }
+  45% { transform: translateY(-10%) scale(0.97, 1.03); }
+  75% { transform: translateY(0) scale(1.03, 0.97); }
+}
+
+@keyframes vocali-mascot-twinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(20deg); }
+}
+
+@keyframes vocali-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+  70% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--vocali-confetti-x), calc(var(--vocali-confetti-y) + 40px))
+      rotate(var(--vocali-confetti-r)) scale(1);
+  }
+}
+
+@keyframes vocali-pop-in {
+  0% { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vocali-mascot *,
+  .vocali-pop-in {
+    animation: none !important;
+  }
+
+  .vocali-celebration {
+    display: none;
+  }
+}

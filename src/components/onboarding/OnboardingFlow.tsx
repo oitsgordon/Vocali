@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Loader2, Sparkles } from "lucide-react";
 import { useCallback, useState } from "react";
-import { MascotPlaceholder } from "@/components/brand/MascotPlaceholder";
+import { Mascot } from "@/components/brand/Mascot";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { TurnstileChallenge } from "@/components/auth/TurnstileChallenge";
 import { signInForGuestTrial, useAuth } from "@/lib/authStore";
@@ -211,7 +211,9 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
       </div>
 
       <div className="vocali-onboarding-mascot my-4">
-        <MascotPlaceholder />
+        <div className="relative mx-auto flex h-64 w-full max-w-[21rem] items-center justify-center sm:h-72">
+          <Mascot mood="idle" size="14.5rem" />
+        </div>
       </div>
 
       <div className="vocali-onboarding-actions space-y-4">
