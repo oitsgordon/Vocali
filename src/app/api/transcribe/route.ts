@@ -99,6 +99,11 @@ async function parseOpenAiError(response: Response): Promise<ParsedOpenAiError> 
 }
 
 export async function POST(request: Request) {
+  // Start reading the uploaded audio straight away so the upload overlaps
+  // with the sign-in and subscription checks instead of waiting behind them.
+  const formDataPromise: Promise<FormData | null> = request
+    .formData()
+    .catch(() => null);
   const authResult = await authenticateSupabaseRequest(request);
 
   if (!authResult.ok) {
@@ -167,7 +172,12 @@ export async function POST(request: Request) {
   let audioFile: File;
 
   try {
-    const formData = await request.formData();
+    const formData = await formDataPromise;
+
+    if (!formData) {
+      throw new Error("Unreadable form data");
+    }
+
     const file = formData.get("audio");
 
     if (!isAudioFile(file)) {

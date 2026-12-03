@@ -80,6 +80,7 @@ type BackControlProps = {
 };
 
 const countdownDuration = 3;
+const shuffleDurationMs = 700;
 const millisecondsPerSecond = 1000;
 const microphonePermissionMessage =
   "Microphone access is needed to record your answer. You can enable it in your browser settings and try again.";
@@ -91,6 +92,9 @@ const recordingSaveFailedMessage =
   "Recording could not be saved. Please try again.";
 const transcriptionFallbackMessage =
   "Transcript preparation did not finish, but you can still continue with basic feedback.";
+// Speech transcribes well at low bitrates. Without this, browsers record at
+// ~128 kbps, which makes every upload 3-4x bigger than it needs to be.
+const speechAudioBitsPerSecond = 48_000;
 const recorderMimeTypeCandidates = [
   "audio/webm;codecs=opus",
   "audio/webm",
@@ -126,6 +130,19 @@ function getSupportedRecorderMimeType() {
       return false;
     }
   });
+}
+
+function createSpeechRecorder(stream: MediaStream, mimeType: string | undefined) {
+  const options: MediaRecorderOptions = { audioBitsPerSecond: speechAudioBitsPerSecond };
+
+  if (mimeType) options.mimeType = mimeType;
+
+  try {
+    return new MediaRecorder(stream, options);
+  } catch {
+    // Some browsers reject the bitrate hint. Fall back to their defaults.
+    return mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+  }
 }
 
 function createAttemptId() {
@@ -560,9 +577,7 @@ export function PracticeSession({
 
     try {
       const selectedMimeType = getSupportedRecorderMimeType();
-      const recorder = selectedMimeType
-        ? new MediaRecorder(stream, { mimeType: selectedMimeType })
-        : new MediaRecorder(stream);
+      const recorder = createSpeechRecorder(stream, selectedMimeType);
       const effectiveMimeType =
         recorder.mimeType || selectedMimeType || undefined;
 
@@ -703,15 +718,16 @@ export function PracticeSession({
       return;
     }
 
+    // Short shuffle: enough to feel like a pick, not long enough to feel like waiting.
     const carouselTimer = window.setInterval(() => {
       setCarouselIndex((current) => (current + 1) % challengePool.length);
-    }, 180);
+    }, 120);
 
     const selectTimer = window.setTimeout(() => {
       setChallenge(getRandomChallenge(category.slug));
       setPlanTimerResetKey((current) => current + 1);
       setPhase("planning");
-    }, 2200);
+    }, shuffleDurationMs);
 
     return () => {
       window.clearInterval(carouselTimer);
