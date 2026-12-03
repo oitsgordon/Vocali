@@ -19,8 +19,10 @@ export function GET() {
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim(),
   );
   const productionRevenueCatKey = isRevenueCatIosPublicKey(revenueCatApiKey);
+  const testModeEnabled = process.env.NEXT_PUBLIC_VOCALI_TEST_MODE === "true";
   const products = Object.values(REVENUECAT_PRODUCT_IDS);
   const ready =
+    !testModeEnabled &&
     accessGateEnabled &&
     supportEmailConfigured &&
     turnstileConfigured &&
@@ -33,6 +35,7 @@ export function GET() {
     {
       ready,
       accessGateEnabled,
+      testModeEnabled,
       supportEmailConfigured,
       turnstileConfigured,
       revenueCat: {

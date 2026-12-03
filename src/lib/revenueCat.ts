@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import type { PaywallPlanId } from "@/lib/paywallPlans";
 import { getRevenueCatProductId, hasVocaliProEntitlement, REVENUECAT_ENTITLEMENT_ID } from "@/lib/revenueCatConfig";
 import { subscriptionError } from "@/lib/revenueCatErrors";
+import { getTestPersona, TEST_MODE_ENABLED } from "@/lib/testMode";
 
 type Status = "idle" | "loading" | "ready" | "unavailable" | "configuration_required" | "error";
 export type RevenueCatSnapshot = {
@@ -95,6 +96,20 @@ export async function initializeRevenueCat(userId: string | null, refresh = fals
 }
 
 async function configureAndLoad(userId: string | null, revision: number): Promise<RevenueCatActionResult> {
+  if (TEST_MODE_ENABLED) {
+    // Fake an Apple customer so every gate and screen can be exercised locally.
+    const isPro = getTestPersona() === "pro";
+    const customerInfo = {
+      entitlements: {
+        all: isPro ? { [REVENUECAT_ENTITLEMENT_ID]: { isActive: true, willRenew: true } } : {},
+        active: isPro ? { [REVENUECAT_ENTITLEMENT_ID]: { isActive: true, willRenew: true } } : {},
+      },
+    } as unknown as CustomerInfo;
+    configured = true;
+    identifiedUser = userId;
+    update({ status: "ready", errorMessage: null, customerInfo, customerStatus: "ready", customerError: null, isPro });
+    return success(customerInfo);
+  }
   if (typeof window === "undefined" || !Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "ios") {
     const message = "Purchases and restore are available in the Vocali iPhone app.";
     update({ status: "unavailable", errorMessage: message });

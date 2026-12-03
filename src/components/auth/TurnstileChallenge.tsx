@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import { TEST_MODE_ENABLED } from "@/lib/testMode";
 
 type TurnstileApi = {
   render: (
@@ -47,6 +48,11 @@ export function TurnstileChallenge({
   }, [onError, onToken]);
 
   useEffect(() => {
+    // Test mode: pass the security check instantly without loading Cloudflare.
+    if (TEST_MODE_ENABLED) callbacks.current.onToken("test-mode-token");
+  }, [resetKey]);
+
+  useEffect(() => {
     if (!siteKey || !scriptReady || !containerRef.current || !window.turnstile || widgetIdRef.current) return;
 
     widgetIdRef.current = window.turnstile.render(containerRef.current, {
@@ -78,6 +84,14 @@ export function TurnstileChallenge({
       }
     };
   }, [scriptReady, siteKey, resetKey, retryKey]);
+
+  if (TEST_MODE_ENABLED) {
+    return (
+      <p role="status" className="text-center text-xs font-bold text-vocali-muted">
+        Security check skipped (test mode)
+      </p>
+    );
+  }
 
   if (!siteKey) {
     return (

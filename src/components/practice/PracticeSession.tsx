@@ -37,6 +37,7 @@ import {
 } from "@/lib/speakingBreakdownText";
 import { calculateSpeakingMetrics } from "@/lib/speakingMetrics";
 import { getSoftTimerLabel, useTimerStyle, type TimerStyle } from "@/lib/timerStyle";
+import { TEST_MODE_ENABLED, TEST_TRANSCRIPT, waitForTestDelay } from "@/lib/testMode";
 import { queueStreakCelebration } from "@/lib/streakCelebration";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { closeGuestTrialSession } from "@/lib/authStore";
@@ -1016,6 +1017,13 @@ export function PracticeSession({
 }
 
 async function requestTranscription(audioBlob: Blob) {
+  if (TEST_MODE_ENABLED) {
+    // Stand-in for OpenAI so the full loop runs offline. Short delay keeps
+    // the "listening back" screen visible like the real thing.
+    await waitForTestDelay(600);
+    return { transcript: TEST_TRANSCRIPT, transcriptStatus: "ready" as const };
+  }
+
   const supabase = getSupabaseClient();
   const { data: sessionData } = supabase
     ? await supabase.auth.getSession()
