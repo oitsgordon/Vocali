@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
 
 const sdk = vi.hoisted(() => ({
   isConfigured: vi.fn(), configure: vi.fn(), setLogLevel: vi.fn(), addCustomerInfoUpdateListener: vi.fn(),
@@ -32,6 +33,34 @@ describe("customer refresh and restore", () => {
     const { refreshSubscriptionInformation } = await import("./revenueCat");
     expect((await refreshSubscriptionInformation("test-user")).ok).toBe(false);
     expect((await refreshSubscriptionInformation("test-user")).ok).toBe(true);
+  });
+  it("keeps verified access on screen while refreshing in the background", async () => {
+    const revenueCat = await import("./revenueCat");
+    await revenueCat.initializeRevenueCat("test-user");
+    const states: string[] = [];
+    const { result } = renderHook(() => {
+      const state = revenueCat.useRevenueCat();
+      states.push(revenueCat.getSubscriptionAccessState({ enabled: true, isAnonymous: false, state }));
+      return state;
+    });
+    expect(states.at(-1)).toBe("active");
+
+    let resolveRefresh: (value: { customerInfo: typeof info }) => void = () => {};
+    sdk.getCustomerInfo.mockReturnValueOnce(new Promise((resolve) => { resolveRefresh = resolve; }));
+    let refresh!: Promise<unknown>;
+    act(() => { refresh = revenueCat.refreshSubscriptionInformation("test-user"); });
+    await act(async () => { resolveRefresh({ customerInfo: info }); await refresh; });
+
+    expect(states).not.toContain("loading");
+    expect(result.current.customerStatus).toBe("ready");
+  });
+  it("still shows an error, not access, when a background refresh fails", async () => {
+    const revenueCat = await import("./revenueCat");
+    await revenueCat.initializeRevenueCat("test-user");
+    sdk.getCustomerInfo.mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => revenueCat.useRevenueCat());
+    await act(async () => { await revenueCat.refreshSubscriptionInformation("test-user"); });
+    expect(revenueCat.getSubscriptionAccessState({ enabled: true, isAnonymous: false, state: result.current })).toBe("error");
   });
   it("still permits restore after customer and offering fetch failures", async () => {
     sdk.getCustomerInfo.mockRejectedValue(new Error("offline"));

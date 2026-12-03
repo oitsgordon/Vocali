@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PaywallScreen } from "@/components/paywall/PaywallScreen";
+import { Suspense } from "react";
+import { PaywallRoute } from "@/components/paywall/PaywallRoute";
 
 export const metadata: Metadata = {
   title: "Choose a plan | Vocali",
@@ -10,21 +11,11 @@ export const metadata: Metadata = {
   },
 };
 
-type PaywallPageProps = {
-  searchParams: Promise<{ from?: string | string[]; mode?: string | string[]; redirect?: string | string[]; plan?: string | string[] }>;
-};
-
-function first(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-export default async function PaywallPage({ searchParams }: PaywallPageProps) {
-  const params = await searchParams;
-  const source = first(params.from);
-  return <PaywallScreen entry={{
-    from: source === "settings" || source === "subscription" || source === "login" || source === "onboarding" || source === "gate" ? source : undefined,
-    mode: first(params.mode) === "signup" ? "signup" : "login",
-    redirect: first(params.redirect),
-    plan: first(params.plan),
-  }} />;
+// Prebuilt page; plan and return details are read from the URL in the browser.
+export default function PaywallPage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-background" />}>
+      <PaywallRoute />
+    </Suspense>
+  );
 }

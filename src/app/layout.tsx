@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { RevenueCatProvider } from "@/components/subscriptions/RevenueCatProvider";
+import { TestModeBadge } from "@/components/shared/TestModeBadge";
 import "./globals.css";
 
-const nunitoSans = Nunito_Sans({
+// Self-hosted so builds never depend on reaching Google Fonts.
+// Same Nunito Sans variable font (latin subset), OFL licence alongside.
+const nunitoSans = localFont({
+  src: "./fonts/NunitoSans-latin-variable.woff2",
   variable: "--font-nunito-sans",
-  subsets: ["latin"],
+  weight: "200 1000",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -55,6 +60,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           <RevenueCatProvider>{children}</RevenueCatProvider>
+          <TestModeBadge />
         </AuthProvider>
       </body>
     </html>

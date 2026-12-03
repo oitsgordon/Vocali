@@ -17,6 +17,11 @@ import {
 import { syncSignedInUserData } from "@/lib/supabaseSync";
 import { defaultUserPreferences } from "@/lib/userPreferences";
 import { isAnonymousUser } from "@/lib/guestTrial";
+import {
+  createTestUser,
+  getTestPersona,
+  TEST_MODE_ENABLED,
+} from "@/lib/testMode";
 
 type AuthSnapshot = {
   errorMessage: string | null;
@@ -56,6 +61,11 @@ export function initializeAuthStore() {
   }
 
   hasInitialized = true;
+
+  if (TEST_MODE_ENABLED) {
+    updateSnapshot({ isReady: true, user: createTestUser(getTestPersona()) });
+    return;
+  }
 
   if (!supabase) {
     updateSnapshot({
@@ -161,6 +171,11 @@ export async function signUpWithEmail({
 export async function signInForGuestTrial(
   captchaToken: string,
 ): Promise<AuthResult> {
+  if (TEST_MODE_ENABLED) {
+    updateSnapshot({ errorMessage: null, isReady: true, user: createTestUser("guest") });
+    return { ok: true, error: null };
+  }
+
   const supabase = getSupabaseClient();
 
   if (!supabase) {
@@ -184,6 +199,11 @@ export async function signInForGuestTrial(
 }
 
 export async function closeGuestTrialSession(): Promise<AuthResult> {
+  if (TEST_MODE_ENABLED) {
+    updateSnapshot({ isSyncing: false, syncMessage: null, user: null });
+    return { ok: true, error: null };
+  }
+
   const supabase = getSupabaseClient();
 
   if (!supabase) {
@@ -511,6 +531,11 @@ export function consumeOAuthRedirectPath(fallback = "/home") {
 }
 
 export async function signOut() {
+  if (TEST_MODE_ENABLED) {
+    updateSnapshot({ isSyncing: false, syncMessage: null, user: null });
+    return;
+  }
+
   const supabase = getSupabaseClient();
 
   if (!supabase) {
