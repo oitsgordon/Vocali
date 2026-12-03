@@ -6,14 +6,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowLeft,
-  CheckCircle2,
   Clock3,
   Mic,
   RotateCcw,
   Send,
-  Shuffle,
   Square,
 } from "lucide-react";
+import { Celebration } from "@/components/brand/Celebration";
+import { Mascot } from "@/components/brand/Mascot";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { ExpandableTranscript } from "@/components/shared/ExpandableTranscript";
 import {
@@ -1202,9 +1202,7 @@ function ShuffleView({
       <PracticeHeader backHref={backHref} backLabel={backLabel} />
 
       <div className="vocali-session-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[1.35rem] bg-vocali-teal text-white shadow-[0_18px_35px_rgb(0_167_165/0.24)]">
-          <Shuffle className="h-8 w-8" strokeWidth={3} />
-        </div>
+        <Mascot mood="thinking" size="clamp(4.5rem, 12dvh, 6.5rem)" />
         <p className="vocali-session-status mt-5 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           {categoryLabel}
         </p>
@@ -1717,13 +1715,18 @@ function SpeakingView({
         }
       >
         {isStoppedPhase ? (
-          <div className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] bg-vocali-teal/12 text-vocali-teal">
-            <CheckCircle2 className="h-8 w-8" strokeWidth={3} />
+          <div className="vocali-pop-in relative">
+            <Mascot mood="celebrating" size="clamp(4.5rem, 12dvh, 6rem)" />
           </div>
         ) : (
           <>
             <div className="vocali-recording-stage relative flex items-center justify-center">
               <div className="absolute inset-0 rounded-full bg-[#E2F3EF]/70" />
+              {phase === "recording" ? (
+                <div className="vocali-pop-in absolute -left-[18%] -top-[6%] z-10">
+                  <Mascot mood="listening" size="clamp(3rem, 8.5dvh, 4.5rem)" />
+                </div>
+              ) : null}
               <SmoothTimerRing
                 color="#00A7A5"
                 outerClassName="vocali-recording-ring absolute rounded-full bg-[#E2F3EF] shadow-[inset_0_0_0_1px_rgb(0_167_165/0.12)]"
@@ -1905,18 +1908,13 @@ function TranscribingView({
       />
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <div className="relative flex h-44 w-44 items-center justify-center rounded-full bg-white shadow-vocali-card">
-          <div className="absolute inset-5 animate-pulse rounded-full bg-vocali-teal/12" />
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-vocali-teal text-white shadow-[0_18px_35px_rgb(0_167_165/0.24)]">
-            <Mic className="h-12 w-12" strokeWidth={3} />
-          </div>
-        </div>
+        <Mascot mood="thinking" size="11rem" />
 
-        <p className="mt-8 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-6 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           Preparing transcript
         </p>
         <h1 className="mt-2 text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
-          Turning your recording into text.
+          Listening back to your answer...
         </h1>
         <p className="mt-4 max-w-xs text-base font-bold leading-6 text-vocali-muted">
           Your audio is being sent for transcription only. Vocali will still
@@ -2053,15 +2051,16 @@ function FeedbackView({
 
       <div className="mt-8 rounded-[2rem] bg-white p-5 shadow-vocali-card">
         <div className="flex items-center gap-4">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-vocali-teal/12 text-vocali-teal">
-            <CheckCircle2 className="h-11 w-11" strokeWidth={3} />
+          <div className="relative shrink-0">
+            <Celebration />
+            <Mascot mood="celebrating" size="5.5rem" />
           </div>
           <div>
             <p className="text-sm font-black uppercase tracking-[0.12em] text-vocali-muted">
-              Speaking snapshot
+              Your feedback
             </p>
             <h1 className="text-4xl font-black tracking-[-0.04em] text-vocali-teal-deep">
-              Your feedback
+              Nice rep!
             </h1>
           </div>
         </div>

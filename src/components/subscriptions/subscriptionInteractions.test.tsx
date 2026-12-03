@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace, 
 vi.mock("next/link", () => ({ default: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a> }));
 vi.mock("@/components/layout/ScreenFrame", () => ({ ScreenFrame: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 vi.mock("@/components/brand/VocaliLogo", () => ({ VocaliLogo: () => <span>Vocali</span> }));
-vi.mock("@/components/brand/MascotPlaceholder", () => ({ MascotPlaceholder: () => null }));
+vi.mock("@/components/brand/Mascot", () => ({ Mascot: () => null }));
 vi.mock("@/components/auth/AuthGate", () => ({ AuthGate: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/auth/TurnstileChallenge", () => ({
   TurnstileChallenge: ({ onToken }: { onToken: (token: string) => void }) => <button type="button" onClick={() => onToken("captcha-token")}>Complete security check</button>,
