@@ -17,6 +17,7 @@ import {
   practiceCategories,
   type PracticeCategorySlug,
 } from "@/data/mockChallenges";
+import { setTimerStyle, useTimerStyle } from "@/lib/timerStyle";
 
 const planningTimes = [15, 30, 60] as const;
 const speakingTimes = [30, 60, 90] as const;
@@ -254,6 +255,8 @@ export function PracticeHub({
           onSelect={selectSpeakingTime}
           variant="orange"
         />
+        <div className="h-px bg-vocali-border/55" />
+        <ChallengeModeToggle />
       </section>
 
       <section className="mt-5 rounded-[2rem] bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
@@ -336,5 +339,43 @@ function TimeSegmentedControl<T extends number>({
         })}
       </div>
     </div>
+  );
+}
+
+function ChallengeModeToggle() {
+  const timerStyle = useTimerStyle();
+  const isChallenge = timerStyle === "challenge";
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isChallenge}
+      onClick={() => setTimerStyle(isChallenge ? "soft" : "challenge")}
+      className="flex w-full items-center gap-4 text-left"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-black text-vocali-teal-deep">
+          Challenge mode
+        </span>
+        <span className="mt-0.5 block text-sm font-bold leading-5 text-vocali-muted">
+          {isChallenge
+            ? "Big countdown numbers while you plan and speak."
+            : "Off: a calm ring shows your time, no ticking numbers."}
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
+          isChallenge ? "bg-vocali-orange" : "bg-vocali-border"
+        }`}
+      >
+        <span
+          className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgb(7_50_71/0.2)] transition-[left] ${
+            isChallenge ? "left-7" : "left-1"
+          }`}
+        />
+      </span>
+    </button>
   );
 }
