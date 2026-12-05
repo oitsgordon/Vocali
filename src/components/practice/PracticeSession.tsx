@@ -50,6 +50,8 @@ import type {
   TranscriptStatus,
 } from "@/lib/types";
 import { navBack, navForward } from "@/components/layout/PageTransition";
+import { haptic, maybeRequestReview, setSwipeBackEnabled } from "@/lib/nativeFeel";
+import { getAttempts } from "@/lib/attemptStorage";
 
 type AudioContextWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
@@ -757,6 +759,32 @@ export function PracticeSession({
   useEffect(() => {
     speakRemainingMsRef.current = speakTimer.remainingMs;
   }, [speakTimer.remainingMs]);
+
+  // Native feel: no stray edge swipe mid-rep, and a tap you can feel when
+  // recording starts and stops.
+  useEffect(() => {
+    const isBusy =
+      phase === "countdown" || phase === "recording" || phase === "transcribing";
+    setSwipeBackEnabled(!isBusy);
+  }, [phase]);
+
+  useEffect(() => () => setSwipeBackEnabled(true), []);
+
+  const previousPhaseRef = useRef(phase);
+  useEffect(() => {
+    const previousPhase = previousPhaseRef.current;
+    previousPhaseRef.current = phase;
+    if (previousPhase === phase) return;
+    if (phase === "recording" || previousPhase === "recording") haptic("tap");
+  }, [phase]);
+
+  useEffect(() => {
+    if (isPlanningTimeUp) haptic("warning");
+  }, [isPlanningTimeUp]);
+
+  useEffect(() => {
+    if (recordingErrorKind) haptic("error");
+  }, [recordingErrorKind]);
 
   useEffect(() => {
     return () => {
@@ -2045,7 +2073,15 @@ function FeedbackView({
       transcript,
       transcriptStatus,
     });
-    void savedAttemptRef.current.then(() => setIsSaved(true));
+    void savedAttemptRef.current.then(() => {
+      setIsSaved(true);
+      haptic("success");
+      if (speakingMetrics && !isGuestTrial) {
+        maybeRequestReview(
+          getAttempts().filter((attempt) => attempt.speakingMetrics).length,
+        );
+      }
+    });
     // The attempt is saved exactly once, with the values shown on first render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Flame } from "lucide-react";
+import { Check, Flame, Share } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SubscriptionGate } from "@/components/auth/SubscriptionGate";
 import { Celebration } from "@/components/brand/Celebration";
@@ -13,6 +13,7 @@ import { getTodayKey } from "@/lib/dailyChallenge";
 import { consumeStreakCelebration } from "@/lib/streakCelebration";
 import { useLocalAttempts } from "@/lib/useLocalAttempts";
 import { navBack } from "@/components/layout/PageTransition";
+import { canShare, haptic, setStatusBarOnDark, shareText } from "@/lib/nativeFeel";
 
 type CelebrationStatus = "checking" | "ready";
 
@@ -20,6 +21,7 @@ export default function StreakCelebrationPage() {
   const router = useRouter();
   const { attempts, hasLoadedAttempts } = useLocalAttempts();
   const [status, setStatus] = useState<CelebrationStatus>("checking");
+  const [isShareable, setIsShareable] = useState(false);
   const streakStatus = hasLoadedAttempts
     ? getStreakStatus(attempts)
     : {
@@ -46,6 +48,19 @@ export default function StreakCelebrationPage() {
 
     return () => window.clearTimeout(timer);
   }, [router]);
+
+  // This screen is dark, so the iOS status bar switches to light text.
+  useEffect(() => {
+    setStatusBarOnDark(true);
+    return () => setStatusBarOnDark(false);
+  }, []);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    haptic("success");
+    const timer = window.setTimeout(() => setIsShareable(canShare()), 0);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   if (status !== "ready") {
     return (
@@ -138,10 +153,25 @@ export default function StreakCelebrationPage() {
           </Link>
           <Link
             href="/practice"
+            transitionTypes={navBack}
             className="flex h-11 min-h-11 w-full items-center justify-center rounded-control border-2 border-white/24 bg-white/7 px-5 text-sm font-semibold text-white sm:h-13 sm:min-h-13 sm:rounded-control sm:text-base"
           >
             Practice more
           </Link>
+          {isShareable ? (
+            <button
+              type="button"
+              onClick={() =>
+                void shareText(
+                  `I'm on a ${streakStatus.count}-day speaking streak with Vocali.`,
+                )
+              }
+              className="flex min-h-11 w-full items-center justify-center gap-2 text-sm font-semibold text-white/80"
+            >
+              <Share aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
+              Share my streak
+            </button>
+          ) : null}
         </div>
         </section>
       </ScreenFrame>

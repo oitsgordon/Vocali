@@ -13,8 +13,17 @@ const config: CapacitorConfig = {
   },
   ios: {
     allowsLinkPreview: false,
+    // Cream behind the web view, so there is no white flash before the
+    // page paints.
+    backgroundColor: "#fff8ec",
   },
   plugins: {
+    SplashScreen: {
+      launchShowDuration: 600,
+      launchFadeOutDuration: 250,
+      backgroundColor: "#fff8ec",
+      showSpinner: false,
+    },
     SocialLogin: {
       providers: {
         apple: true,

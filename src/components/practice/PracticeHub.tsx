@@ -21,6 +21,7 @@ import {
 import { useUserPreferences } from "@/lib/useUserPreferences";
 import { setTimerStyle, useTimerStyle } from "@/lib/timerStyle";
 import { navForward } from "@/components/layout/PageTransition";
+import { haptic } from "@/lib/nativeFeel";
 
 const planningTimes = [15, 30, 60] as const;
 const speakingTimes = [30, 60, 90] as const;
@@ -222,7 +223,10 @@ export function PracticeHub({
                   ? "bg-vocali-teal-deep text-white shadow-[0_18px_38px_rgb(7_50_71/0.16)]"
                   : "bg-white text-vocali-teal-deep"
               }`}
-              onClick={() => setSelectedSlug(item.slug)}
+              onClick={() => {
+                haptic("select");
+                setSelectedSlug(item.slug);
+              }}
               type="button"
             >
               <span
