@@ -129,17 +129,37 @@ function getAttemptDaySet(attempts: LocalAttempt[]) {
   );
 }
 
+// Gentle streaks: one missed day in any 7 is treated as a rest day and does
+// not break the streak. Rest days are not counted as practice days.
+export const streakRestDayWindow = 7;
+
 function countConsecutiveDaysFrom(
   attemptDays: Set<string>,
   startDate: Date,
+  initialRestDayIndex: number | null = null,
 ) {
   let streak = 0;
+  let dayIndex = 0;
+  let lastRestDayIndex = initialRestDayIndex;
   let cursor = new Date(startDate);
   cursor.setHours(0, 0, 0, 0);
 
-  while (attemptDays.has(toDayKey(cursor))) {
-    streak += 1;
+  while (true) {
+    if (attemptDays.has(toDayKey(cursor))) {
+      streak += 1;
+    } else if (
+      streak > 0 &&
+      attemptDays.has(toDayKey(addDays(cursor, -1))) &&
+      (lastRestDayIndex === null ||
+        dayIndex - lastRestDayIndex >= streakRestDayWindow)
+    ) {
+      lastRestDayIndex = dayIndex;
+    } else {
+      break;
+    }
+
     cursor = addDays(cursor, -1);
+    dayIndex += 1;
   }
 
   return streak;
@@ -372,6 +392,18 @@ export function getStreakStatus(attempts = getAttempts(), today = new Date()) {
     return {
       count: countConsecutiveDaysFrom(attemptDays, yesterday),
       message: "Continue it today",
+      status: "due_today" as const,
+    };
+  }
+
+  const twoDaysAgo = addDays(todayStart, -2);
+
+  if (attemptDays.has(toDayKey(twoDaysAgo))) {
+    // Yesterday was missed: it becomes this week's rest day. Any earlier
+    // gap less than a week before it still ends the streak there.
+    return {
+      count: countConsecutiveDaysFrom(attemptDays, twoDaysAgo, -1),
+      message: "Rest day used. Practise today to keep it going",
       status: "due_today" as const,
     };
   }
