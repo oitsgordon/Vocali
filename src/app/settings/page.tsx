@@ -20,6 +20,7 @@ import {
 import { useState } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
+import { BottomSheet } from "@/components/shared/BottomSheet";
 import { SubscriptionControls } from "@/components/subscriptions/SubscriptionControls";
 import { deleteAccount, signOut, useAuth } from "@/lib/authStore";
 import { clearAllLocalVocaliData } from "@/lib/localDataCleanup";
@@ -36,6 +37,7 @@ import {
   type FocusArea,
   type UserPreferences,
 } from "@/lib/userPreferences";
+import { navBack, navForward } from "@/components/layout/PageTransition";
 
 type LocalDataMessage = {
   tone: "success" | "warning";
@@ -210,6 +212,7 @@ function SettingsContent({
         <header className="flex items-center justify-between">
           <Link
             href="/profile"
+            transitionTypes={navBack}
             className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
             aria-label="Back to profile"
           >
@@ -451,14 +454,12 @@ function SettingsContent({
           />
         ) : null}
         {isDeleteDialogOpen ? (
-          <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-vocali-teal-deep/55 p-4 sm:items-center"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-account-title"
+          <BottomSheet
+            labelledBy="delete-account-title"
+            dismissible={!isDeletingAccount}
+            onClose={() => setIsDeleteDialogOpen(false)}
           >
-            <div className="w-full max-w-[430px] rounded-panel bg-white p-5 shadow-[0_24px_60px_rgb(7_50_71/0.3)]">
-              <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-semibold text-vocali-orange">
                     Permanent action
@@ -481,13 +482,12 @@ function SettingsContent({
                 </button>
               </div>
               <p className="mt-4 text-sm font-bold leading-6 text-vocali-muted">
-                This removes your Vocali account, profile, synced practice
-                history, transcripts, and metrics. It cannot be undone. Type
-                DELETE to continue.
+                Removes your account, synced history, transcripts and metrics.
+                This can&apos;t be undone. Type DELETE to continue.
               </p>
               <div className="mt-4 rounded-control border border-vocali-orange/25 bg-vocali-orange/10 p-3">
                 <p className="text-sm font-semibold leading-5 text-vocali-teal-deep">
-                  Deleting your Vocali account does not cancel billing through Apple.
+                  Deleting your account does not cancel billing through Apple.
                 </p>
                 <a
                   href="https://apps.apple.com/account/subscriptions"
@@ -525,8 +525,7 @@ function SettingsContent({
                   ? "Deleting account..."
                   : "Delete account permanently"}
               </button>
-            </div>
-          </div>
+          </BottomSheet>
         ) : null}
       </ScreenFrame>
     </AuthGate>
@@ -552,6 +551,7 @@ function SettingsLink({
   return (
     <Link
       href={href}
+      transitionTypes={navForward}
       className="flex w-full items-center justify-between gap-4 rounded-control bg-vocali-cream px-4 py-3 text-left"
     >
       <div className="flex items-center gap-3">
@@ -657,43 +657,44 @@ function ConfirmDialog({
   onConfirm: () => void;
 }) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-vocali-teal-deep/55 p-4 sm:items-center"
+    <BottomSheet
       role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="settings-confirm-title"
-      aria-describedby="settings-confirm-body"
+      labelledBy="settings-confirm-title"
+      describedBy="settings-confirm-body"
+      onClose={onCancel}
     >
-      <div className="w-full max-w-[430px] rounded-panel bg-white p-5 shadow-[0_24px_60px_rgb(7_50_71/0.3)]">
-        <h2
-          id="settings-confirm-title"
-          className="text-2xl font-black text-vocali-teal-deep"
-        >
-          {confirmation.title}
-        </h2>
-        <p
-          id="settings-confirm-body"
-          className="mt-2 text-sm font-bold leading-5 text-vocali-muted"
-        >
-          {confirmation.body}
-        </p>
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-base font-semibold text-vocali-teal"
+      {(close) => (
+        <>
+          <h2
+            id="settings-confirm-title"
+            className="text-2xl font-black text-vocali-teal-deep"
           >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="flex h-12 items-center justify-center rounded-control bg-vocali-orange text-base font-black text-white"
+            {confirmation.title}
+          </h2>
+          <p
+            id="settings-confirm-body"
+            className="mt-2 text-sm font-semibold leading-5 text-vocali-muted"
           >
-            {confirmation.actionLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+            {confirmation.body}
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={close}
+              className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-base font-semibold text-vocali-teal"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={onConfirm}
+              className="flex h-12 items-center justify-center rounded-control bg-vocali-orange text-base font-black text-white"
+            >
+              {confirmation.actionLabel}
+            </button>
+          </div>
+        </>
+      )}
+    </BottomSheet>
   );
 }

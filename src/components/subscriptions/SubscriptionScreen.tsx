@@ -10,6 +10,7 @@ import { PAYWALL_PLANS, type PaywallPlanId } from "@/lib/paywallPlans";
 import { getRevenueCatPackage, purchaseRevenueCatPlan, useRevenueCat } from "@/lib/revenueCat";
 import { getRevenueCatProductId, REVENUECAT_ENTITLEMENT_ID } from "@/lib/revenueCatConfig";
 import { appleManagementUrl, planPresentation, subscriptionDate, subscriptionStatus } from "@/lib/subscriptionPresentation";
+import { navBack } from "@/components/layout/PageTransition";
 
 function SubscriptionScreenContent() {
   const state = useRevenueCat();
@@ -56,7 +57,7 @@ function SubscriptionScreenContent() {
     <ScreenFrame>
       <section className="vocali-safe-top vocali-safe-bottom min-h-dvh bg-vocali-cream px-5 pb-7 pt-7 sm:min-h-[860px]">
         <header className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
-          <Link href="/settings" aria-label="Back to Settings" className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
+          <Link href="/settings" transitionTypes={navBack} aria-label="Back to Settings" className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
             <ArrowLeft className="h-5 w-5" strokeWidth={3} />
           </Link>
           <p className="text-center text-base font-semibold text-vocali-teal-deep">Subscription</p>

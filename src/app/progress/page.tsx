@@ -10,7 +10,9 @@ import {
 } from "lucide-react";
 import { SubscriptionGate } from "@/components/auth/SubscriptionGate";
 import { StreakCard } from "@/components/dashboard/DashboardCards";
+import { Mascot } from "@/components/brand/Mascot";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { navForward, navTab } from "@/components/layout/PageTransition";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { getPracticeTotals } from "@/lib/attemptStorage";
 import { formatRelativeAttemptDate } from "@/lib/attemptFormat";
@@ -28,16 +30,9 @@ export default function ProgressPage() {
     <SubscriptionGate>
       <ScreenFrame withNavPadding>
         <section className="vocali-safe-top px-5 pb-8 pt-7">
-          <div>
-            <p className="text-lg font-bold text-vocali-teal">
-              {hasAttempts ? "Keep going" : "Progress"}
-            </p>
-            <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
-              {hasAttempts
-                ? "Your speaking habit is taking shape."
-                : "Your progress starts with one rep."}
-            </h1>
-          </div>
+          <h1 className="text-4xl font-black tracking-[-0.04em] text-vocali-teal-deep">
+            Progress
+          </h1>
 
           <div className="mt-6 space-y-5">
             <StreakCard />
@@ -112,24 +107,21 @@ function PracticeTotalsGrid({
 
 function FirstAttemptEmptyState() {
   return (
-    <section className="rounded-panel bg-white p-5 shadow-vocali-card">
-      <div className="rounded-card bg-vocali-cream p-5">
-        <div className="flex h-14 w-14 items-center justify-center rounded-control bg-vocali-teal text-white shadow-[0_14px_28px_rgb(0_167_165/0.2)]">
-          <MessageCircle className="h-7 w-7" strokeWidth={3} />
-        </div>
-        <h2 className="mt-5 text-2xl font-black tracking-[-0.03em] text-vocali-teal-deep">
-          Record your first attempt
-        </h2>
-        <p className="mt-2 text-sm font-semibold leading-5 text-vocali-muted">
-          Complete one prompt to see patterns.
-        </p>
-        <Link
-          href="/practice"
-          className="mt-5 flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
-        >
-          Start practice
-        </Link>
-      </div>
+    <section className="rounded-panel bg-white p-5 text-center shadow-vocali-card">
+      <Mascot mood="thinking" size="7rem" className="mx-auto" />
+      <h2 className="mt-3 text-2xl font-black tracking-[-0.03em] text-vocali-teal-deep">
+        Your first rep starts here
+      </h2>
+      <p className="mt-1 text-sm font-semibold text-vocali-muted">
+        Patterns show up after one prompt.
+      </p>
+      <Link
+        href="/practice"
+        transitionTypes={navTab}
+        className="mt-5 flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
+      >
+        Start practice
+      </Link>
     </section>
   );
 }
@@ -285,6 +277,7 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
             <Link
               key={attempt.id}
               href={`/progress/attempt/${encodeURIComponent(attempt.id)}`}
+              transitionTypes={navForward}
               className="block py-3 first:pt-0 last:pb-0"
             >
               <div className="flex items-start justify-between gap-3">

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, AudioLines, Check } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
+import { Mascot } from "@/components/brand/Mascot";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { useAuth } from "@/lib/authStore";
@@ -10,6 +11,7 @@ import { DEFAULT_PAYWALL_PLAN_ID, PAYWALL_PLANS, type PaywallPlanId } from "@/li
 import { getRevenueCatPackage, initializeRevenueCat, purchaseRevenueCatPlan, restoreRevenueCatPurchases, trackVocaliPaywallImpression, useRevenueCat } from "@/lib/revenueCat";
 import { paywallHref, publicPageHref } from "@/lib/publicNavigation";
 import { paywallReturn, paywallSuccessDestination, planPresentation, type PaywallEntry } from "@/lib/subscriptionPresentation";
+import { navBack } from "@/components/layout/PageTransition";
 
 const benefits = ["Daily prompts", "Transcript review", "Streak tracking"];
 const safeBottomStyle = { "--vocali-safe-bottom-base": "0.5rem" } as CSSProperties;
@@ -74,7 +76,7 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
     <ScreenFrame>
       <section className="relative flex min-h-dvh flex-col overflow-hidden bg-vocali-cream sm:min-h-[860px]">
         <header className="vocali-safe-top vocali-safe-top-tight relative z-10 grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 pb-1 [@media(max-height:600px)]:[--vocali-safe-top-base:1rem]">
-          <Link href={returnHref} aria-label="Back" className="flex min-h-11 items-center gap-1.5 justify-self-start text-xs font-semibold text-vocali-teal">
+          <Link href={returnHref} transitionTypes={navBack} aria-label="Back" className="flex min-h-11 items-center gap-1.5 justify-self-start text-xs font-semibold text-vocali-teal">
             <ArrowLeft className="h-4 w-4" strokeWidth={3} /> Back
           </Link>
           <span className="text-xl font-black tracking-[-0.02em] text-vocali-teal-deep">Vocali</span>
@@ -82,10 +84,7 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
         </header>
 
         <div className="relative z-10 flex min-h-0 flex-1 -translate-y-2 flex-col items-center justify-center px-6 pb-2 text-center [@media(max-height:600px)]:-translate-y-1">
-          <div className="relative mb-3.5 flex h-16 w-[4.5rem] items-center justify-center rounded-card rounded-bl-lg bg-vocali-teal/10 text-vocali-teal shadow-[0_12px_28px_rgb(0_167_165/0.1)] [@media(max-height:600px)]:mb-2 [@media(max-height:600px)]:h-11 [@media(max-height:600px)]:w-12" aria-hidden="true">
-            <AudioLines className="h-8 w-8 [@media(max-height:600px)]:h-6 [@media(max-height:600px)]:w-6" strokeWidth={2.75} />
-            <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full border-[3px] border-vocali-cream bg-vocali-orange" />
-          </div>
+          <Mascot mood="celebrating" size="clamp(4.5rem, 13dvh, 7rem)" className="mb-2" />
           <h1 className="max-w-[19rem] text-[clamp(1.75rem,4.25dvh,2.25rem)] font-black leading-[1.04] tracking-[-0.045em] text-vocali-teal-deep">Keep your streak going</h1>
           <p className="mt-2.5 max-w-[19rem] text-sm font-bold leading-5 text-vocali-muted [@media(max-height:600px)]:mt-1.5 [@media(max-height:600px)]:text-xs">Unlock daily prompts, transcripts, and streaks.</p>
         </div>

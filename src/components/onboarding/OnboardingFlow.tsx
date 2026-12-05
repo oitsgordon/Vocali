@@ -19,6 +19,7 @@ import {
   saveUserPreferences,
   type FocusArea,
 } from "@/lib/userPreferences";
+import { navForward } from "@/components/layout/PageTransition";
 
 // "What feels hard?" answers, each mapped to the focus area stored in the
 // profile, so prompts and Profile can use it later.
@@ -125,7 +126,7 @@ export function OnboardingFlow() {
   function finishOnboarding() {
     saveOnboardingChoices();
     if (auth.user && !isAnonymousUser(auth.user)) {
-      router.push(paywallDestination);
+      router.push(paywallDestination, { transitionTypes: navForward });
       return;
     }
     router.push(
@@ -138,7 +139,7 @@ export function OnboardingFlow() {
     setGuestError(null);
 
     if (auth.user && !isAnonymousUser(auth.user)) {
-      router.push(paywallDestination);
+      router.push(paywallDestination, { transitionTypes: navForward });
       return;
     }
 
@@ -174,7 +175,7 @@ export function OnboardingFlow() {
       source: "onboarding",
     });
 
-    router.push(`/practice/session?${params.toString()}`);
+    router.push(`/practice/session?${params.toString()}`, { transitionTypes: navForward });
   }
 
   if (!auth.isReady || hasPermanentUser) {

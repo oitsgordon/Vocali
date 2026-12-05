@@ -20,6 +20,7 @@ import {
 import { calculateSpeakingMetrics } from "@/lib/speakingMetrics";
 import type { FeedbackSignal, LocalAttempt, SpeakingMetrics } from "@/lib/types";
 import { useLocalAttempts } from "@/lib/useLocalAttempts";
+import { navBack } from "@/components/layout/PageTransition";
 
 export default function AttemptDetailPage() {
   const params = useParams<{ id: string }>();
@@ -106,6 +107,7 @@ function AttemptHeader() {
     <header className="flex items-center justify-between">
       <Link
         href="/progress"
+        transitionTypes={navBack}
         className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
         aria-label="Back to progress"
       >

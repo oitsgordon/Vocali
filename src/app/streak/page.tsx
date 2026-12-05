@@ -12,6 +12,7 @@ import { getCompletedWeekdays, getStreakStatus } from "@/lib/attemptStorage";
 import { getTodayKey } from "@/lib/dailyChallenge";
 import { consumeStreakCelebration } from "@/lib/streakCelebration";
 import { useLocalAttempts } from "@/lib/useLocalAttempts";
+import { navBack } from "@/components/layout/PageTransition";
 
 type CelebrationStatus = "checking" | "ready";
 
@@ -130,6 +131,7 @@ export default function StreakCelebrationPage() {
         <div className="vocali-streak-actions shrink-0 space-y-2.5 sm:space-y-3">
           <Link
             href="/home"
+            transitionTypes={navBack}
             className="flex h-[3.25rem] w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta sm:h-[3.75rem] sm:rounded-control sm:text-lg"
           >
             Continue

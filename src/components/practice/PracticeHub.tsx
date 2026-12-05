@@ -20,6 +20,7 @@ import {
 } from "@/data/mockChallenges";
 import { useUserPreferences } from "@/lib/useUserPreferences";
 import { setTimerStyle, useTimerStyle } from "@/lib/timerStyle";
+import { navForward } from "@/components/layout/PageTransition";
 
 const planningTimes = [15, 30, 60] as const;
 const speakingTimes = [30, 60, 90] as const;
@@ -195,7 +196,7 @@ export function PracticeHub({
       return;
     }
 
-    router.push(sessionUrl);
+    router.push(sessionUrl, { transitionTypes: navForward });
   }
 
   return (

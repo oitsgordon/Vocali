@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Mic, Trophy, UserRound } from "lucide-react";
+import { navTab } from "@/components/layout/PageTransition";
 
 const items = [
   { label: "Home", href: "/home", icon: Home },
@@ -15,7 +16,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="vocali-bottom-nav fixed bottom-0 left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2 rounded-t-panel border border-white/70 bg-white/95 px-5 pb-4 pt-3 shadow-[0_-14px_40px_rgb(7_50_71/0.12)] backdrop-blur sm:bottom-4 sm:w-[calc(100%-2rem)] sm:rounded-panel sm:pb-3">
+    <nav style={{ viewTransitionName: "vocali-bottom-nav" }} className="vocali-bottom-nav fixed bottom-0 left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2 rounded-t-panel border border-white/70 bg-white/95 px-5 pb-4 pt-3 shadow-[0_-14px_40px_rgb(7_50_71/0.12)] backdrop-blur sm:bottom-4 sm:w-[calc(100%-2rem)] sm:rounded-panel sm:pb-3">
       <div className="grid grid-cols-4 gap-2">
         {items.map((item) => {
           const Icon = item.icon;
@@ -30,6 +31,7 @@ export function BottomNav() {
             <Link
               key={item.label}
               href={item.href}
+              transitionTypes={navTab}
               aria-current={isActive ? "page" : undefined}
               className={
                 isActive

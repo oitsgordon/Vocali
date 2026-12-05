@@ -52,7 +52,7 @@ describe("paywall presentation", () => {
     expect(screen).toContain("bg-vocali-cream sm:min-h-[860px]");
     expect(screen).toContain("rounded-t-panel");
     expect(screen).toContain("divide-y divide-vocali-teal-deep/[0.065]");
-    expect(screen).toContain("AudioLines");
+    expect(screen).toContain("<Mascot");
     expect(screen).toContain("Restore");
     expect(screen).toContain("grid grid-cols-2 gap-3");
     expect(screen).toContain("mt-auto pt-5");
