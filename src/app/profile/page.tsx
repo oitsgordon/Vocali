@@ -9,6 +9,7 @@ import {
   Target,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
@@ -103,6 +104,7 @@ function MotivationCard() {
 
 function FutureSettingsCard() {
   const auth = useAuth();
+  const [isConfirmingLogOut, setIsConfirmingLogOut] = useState(false);
   const rows = [
     { label: "Settings", icon: Settings, href: "/settings" },
     { label: "Privacy", icon: ShieldCheck, href: "/privacy" },
@@ -150,10 +152,36 @@ function FutureSettingsCard() {
             </Link>
           );
         })}
-        {auth.user ? (
+        {auth.user && isConfirmingLogOut ? (
+          <div
+            role="group"
+            aria-label="Confirm log out"
+            className="rounded-[1rem] bg-vocali-cream px-4 py-3"
+          >
+            <p className="text-sm font-black text-vocali-teal-deep">
+              Log out of Vocali on this device?
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setIsConfirmingLogOut(false)}
+                className="flex min-h-11 items-center justify-center rounded-[0.9rem] border-2 border-vocali-teal bg-white text-sm font-black text-vocali-teal"
+              >
+                Stay
+              </button>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="flex min-h-11 items-center justify-center rounded-[0.9rem] bg-vocali-orange text-sm font-black text-white"
+              >
+                Log out
+              </button>
+            </div>
+          </div>
+        ) : auth.user ? (
           <button
             type="button"
-            onClick={() => void signOut()}
+            onClick={() => setIsConfirmingLogOut(true)}
             className="flex min-h-12 w-full items-center justify-between rounded-[1rem] bg-vocali-cream px-4 py-3 text-vocali-muted"
           >
             <div className="flex items-center gap-3">

@@ -11,8 +11,6 @@ import {
   KeyRound,
   LifeBuoy,
   Pencil,
-  RotateCcw,
-  Settings,
   ShieldCheck,
   Trash2,
   UserRoundX,
@@ -86,68 +84,44 @@ function SettingsContent({
     initialPreferences,
   );
 
-  function confirmAction(message: string) {
-    return window.confirm(message);
-  }
+  const [pendingConfirmation, setPendingConfirmation] =
+    useState<PendingConfirmation | null>(null);
 
   function handleClearAttempts() {
-    if (
-      !confirmAction(
-        "Clear your local practice history from this browser? Saved recordings will stay unless you clear them separately.",
-      )
-    ) {
-      return;
-    }
-
-    clearAttempts();
-    setMessage({
-      tone: "success",
-      text: "Practice history cleared from this browser.",
+    setPendingConfirmation({
+      title: "Clear practice history?",
+      body: "This removes practice history saved on this device. Saved replays stay unless you clear them too.",
+      actionLabel: "Clear history",
+      onConfirm: clearAttemptsNow,
     });
   }
 
-  async function handleClearRecordings() {
-    if (
-      !confirmAction(
-        "Clear saved replay recordings from this browser? Your practice history will stay unless you clear it separately.",
-      )
-    ) {
-      return;
-    }
+  function clearAttemptsNow() {
+    clearAttempts();
+    setMessage({
+      tone: "success",
+      text: "Practice history cleared from this device.",
+    });
+  }
 
+  function handleClearRecordings() {
+    setPendingConfirmation({
+      title: "Clear saved replays?",
+      body: "This removes replay recordings saved on this device. Your practice history stays.",
+      actionLabel: "Clear replays",
+      onConfirm: clearRecordingsNow,
+    });
+  }
+
+  async function clearRecordingsNow() {
     setIsClearing(true);
     const didClear = await clearRecordings();
     setIsClearing(false);
     setMessage({
       tone: didClear ? "success" : "warning",
       text: didClear
-        ? "Saved recordings cleared from this browser."
-        : "Recording storage could not be opened in this browser.",
-    });
-  }
-
-  function handleResetOnboarding() {
-    if (
-      !confirmAction(
-        "Reset your onboarding choices?",
-      )
-    ) {
-      return;
-    }
-
-    let didClear = false;
-
-    try {
-      window.localStorage.removeItem("vocali:onboarding");
-      didClear = true;
-    } catch {
-      didClear = false;
-    }
-    setMessage({
-      tone: didClear ? "success" : "warning",
-      text: didClear
-        ? "Onboarding choices reset."
-        : "Onboarding storage could not be opened in this browser.",
+        ? "Saved replays cleared from this device."
+        : "Replay storage could not be opened on this device.",
     });
   }
 
@@ -170,20 +144,21 @@ function SettingsContent({
     setMessage({
       tone: didSave ? "success" : "warning",
       text: didSave
-        ? "Profile preferences saved on this browser."
-        : "Profile preferences could not be saved in this browser.",
+        ? "Preferences saved."
+        : "Preferences could not be saved on this device.",
     });
   }
 
-  async function handleResetAll() {
-    if (
-      !confirmAction(
-        "Reset all local Vocali data in this browser? This clears practice history, saved recordings, onboarding choices, profile preferences, and practice preferences.",
-      )
-    ) {
-      return;
-    }
+  function handleResetAll() {
+    setPendingConfirmation({
+      title: "Reset Vocali on this device?",
+      body: "This clears practice history, saved replays, and preferences stored on this device. Your account and subscription are not affected.",
+      actionLabel: "Reset device data",
+      onConfirm: resetAllNow,
+    });
+  }
 
+  async function resetAllNow() {
     setIsClearing(true);
     const result = await clearAllLocalVocaliData();
     setPreferences(defaultUserPreferences);
@@ -191,8 +166,8 @@ function SettingsContent({
     setMessage({
       tone: result.ok ? "success" : "warning",
       text: result.ok
-        ? "All local Vocali data has been reset in this browser."
-        : "Practice history was cleared. Some browser storage could not be opened.",
+        ? "Vocali has been reset on this device."
+        : "Practice history was cleared. Some device storage could not be opened.",
     });
   }
 
@@ -420,17 +395,21 @@ function SettingsContent({
           </div>
         </section>
 
-        <section className="mt-6 rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
-          <div className="flex items-center gap-3">
+        <details className="mt-6 rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-vocali-teal/12 text-vocali-teal">
               <HardDrive className="h-6 w-6" strokeWidth={2.75} />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <h2 className="text-xl font-black text-vocali-teal-deep">
-                Local data
+                Data on this device
               </h2>
+              <p className="text-sm font-bold text-vocali-muted">
+                Advanced. Tap to show.
+              </p>
             </div>
-          </div>
+            <ChevronRightIcon />
+          </summary>
 
           <div className="mt-5 space-y-3">
             <SettingsAction
@@ -441,42 +420,17 @@ function SettingsContent({
             <SettingsAction
               disabled={isClearing}
               icon={Volume2}
-              label="Clear saved recordings"
+              label="Clear saved replays"
               onClick={handleClearRecordings}
             />
             <SettingsAction
-              icon={RotateCcw}
-              label="Reset onboarding"
-              onClick={handleResetOnboarding}
+              disabled={isClearing}
+              icon={Trash2}
+              label={isClearing ? "Resetting..." : "Reset Vocali on this device"}
+              onClick={handleResetAll}
             />
           </div>
-        </section>
-
-        <section className="mt-5 rounded-[1.75rem] border-2 border-vocali-orange/20 bg-white p-5 shadow-[0_12px_28px_rgb(7_50_71/0.08)]">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-vocali-orange/12 text-vocali-orange">
-              <Settings className="h-6 w-6" strokeWidth={3} />
-            </div>
-            <div>
-              <h2 className="text-xl font-black text-vocali-teal-deep">
-                Reset device data
-              </h2>
-              <p className="mt-2 text-sm font-bold leading-5 text-vocali-muted">
-                Use this if you want Vocali to feel fresh on this device,
-                including practice preferences.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleResetAll}
-            disabled={isClearing}
-            className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-[1.1rem] bg-vocali-orange px-4 text-base font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.22)] disabled:opacity-70"
-          >
-            <Trash2 className="h-5 w-5" strokeWidth={3} />
-            {isClearing ? "Resetting..." : "Reset all local data"}
-          </button>
-        </section>
+        </details>
 
         <Link
           href="/profile"
@@ -485,6 +439,17 @@ function SettingsContent({
           Back to profile
         </Link>
         </section>
+        {pendingConfirmation ? (
+          <ConfirmDialog
+            confirmation={pendingConfirmation}
+            onCancel={() => setPendingConfirmation(null)}
+            onConfirm={() => {
+              const { onConfirm } = pendingConfirmation;
+              setPendingConfirmation(null);
+              void onConfirm();
+            }}
+          />
+        ) : null}
         {isDeleteDialogOpen ? (
           <div
             className="fixed inset-0 z-50 flex items-end justify-center bg-vocali-teal-deep/55 p-4 sm:items-center"
@@ -672,5 +637,63 @@ function ChevronRightIcon() {
     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-vocali-teal">
       <ArrowLeft className="h-4 w-4 rotate-180" strokeWidth={3} />
     </span>
+  );
+}
+
+type PendingConfirmation = {
+  title: string;
+  body: string;
+  actionLabel: string;
+  onConfirm: () => void | Promise<void>;
+};
+
+function ConfirmDialog({
+  confirmation,
+  onCancel,
+  onConfirm,
+}: {
+  confirmation: PendingConfirmation;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-vocali-teal-deep/55 p-4 sm:items-center"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="settings-confirm-title"
+      aria-describedby="settings-confirm-body"
+    >
+      <div className="w-full max-w-[430px] rounded-[1.75rem] bg-white p-5 shadow-[0_24px_60px_rgb(7_50_71/0.3)]">
+        <h2
+          id="settings-confirm-title"
+          className="text-2xl font-black text-vocali-teal-deep"
+        >
+          {confirmation.title}
+        </h2>
+        <p
+          id="settings-confirm-body"
+          className="mt-2 text-sm font-bold leading-5 text-vocali-muted"
+        >
+          {confirmation.body}
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex h-12 items-center justify-center rounded-[1rem] border-2 border-vocali-teal bg-white text-base font-black text-vocali-teal"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="flex h-12 items-center justify-center rounded-[1rem] bg-vocali-orange text-base font-black text-white"
+          >
+            {confirmation.actionLabel}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
