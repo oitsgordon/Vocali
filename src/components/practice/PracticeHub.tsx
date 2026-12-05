@@ -202,7 +202,7 @@ export function PracticeHub({
     <div className="vocali-safe-top px-5 pb-8 pt-7">
       <header>
         <p className="text-lg font-black text-vocali-teal">Practice</p>
-        <h1 className="mt-2 text-[2.45rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
           Choose your practice
         </h1>
       </header>
@@ -216,7 +216,7 @@ export function PracticeHub({
             <button
               key={item.slug}
               aria-pressed={isSelected}
-              className={`flex w-full items-center gap-4 rounded-[1.5rem] p-4 text-left shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
+              className={`flex w-full items-center gap-4 rounded-card p-4 text-left shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
                 isSelected
                   ? "bg-vocali-teal-deep text-white shadow-[0_18px_38px_rgb(7_50_71/0.16)]"
                   : "bg-white text-vocali-teal-deep"
@@ -225,7 +225,7 @@ export function PracticeHub({
               type="button"
             >
               <span
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-control ${
                   isSelected
                     ? "bg-white/12 text-vocali-orange"
                     : "bg-vocali-teal/12 text-vocali-teal"
@@ -250,7 +250,7 @@ export function PracticeHub({
         })}
       </div>
 
-      <section className="mt-5 space-y-4 rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+      <section className="mt-5 space-y-4 rounded-panel bg-white p-5 shadow-vocali-card">
         <TimeSegmentedControl
           label="Planning time"
           options={planningTimes}
@@ -269,9 +269,9 @@ export function PracticeHub({
         <ChallengeModeToggle />
       </section>
 
-      <section className="mt-5 rounded-[2rem] bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
+      <section className="mt-5 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
         <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-vocali-orange">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control bg-white/12 text-vocali-orange">
             <Shuffle className="h-8 w-8" strokeWidth={3} />
           </div>
           <div className="min-w-0 flex-1">
@@ -296,7 +296,7 @@ export function PracticeHub({
         </div>
 
         <button
-          className="mt-5 flex h-16 w-full items-center justify-center gap-3 rounded-[1.2rem] bg-vocali-orange px-5 text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)] transition disabled:cursor-not-allowed disabled:opacity-55"
+          className="mt-5 flex h-16 w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta transition disabled:cursor-not-allowed disabled:opacity-55"
           disabled={!category}
           onClick={startPractice}
           type="button"
@@ -325,7 +325,7 @@ function TimeSegmentedControl<T extends number>({
   return (
     <div>
       <h2 className="text-base font-black text-vocali-teal-deep">{label}</h2>
-      <div className="mt-3 grid grid-cols-3 gap-2 rounded-[1.2rem] bg-vocali-cream p-1.5">
+      <div className="mt-3 grid grid-cols-3 gap-2 rounded-control bg-vocali-cream p-1.5">
         {options.map((time) => {
           const isSelected = selectedValue === time;
 
@@ -333,7 +333,7 @@ function TimeSegmentedControl<T extends number>({
             <button
               key={time}
               aria-pressed={isSelected}
-              className={`flex h-11 items-center justify-center rounded-[0.85rem] text-sm font-black transition ${
+              className={`flex h-11 items-center justify-center rounded-control text-sm font-bold transition ${
                 isSelected
                   ? variant === "orange"
                     ? "bg-vocali-orange text-white shadow-[0_10px_20px_rgb(255_122_26/0.2)]"

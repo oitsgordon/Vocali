@@ -42,7 +42,7 @@ export function SubscriptionControls() {
   const unsupported = state.status === "unavailable";
   return (
     <div className="space-y-3">
-      <button type="button" disabled={!auth.isReady || working || state.busy || unsupported} onClick={() => void run(true)} className="min-h-11 w-full rounded-2xl bg-vocali-cream px-4 py-3 text-left text-sm font-black text-vocali-teal-deep disabled:opacity-60">
+      <button type="button" disabled={!auth.isReady || working || state.busy || unsupported} onClick={() => void run(true)} className="min-h-11 w-full rounded-control bg-vocali-cream px-4 py-3 text-left text-sm font-black text-vocali-teal-deep disabled:opacity-60">
         {working ? "Working..." : "Restore purchases"}
       </button>
       {!unsupported ? <button type="button" disabled={!auth.isReady || working || state.busy} onClick={() => void run(false)} className="min-h-11 text-sm font-bold text-vocali-teal disabled:opacity-60">Refresh / retry connection</button> : null}

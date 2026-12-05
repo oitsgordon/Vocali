@@ -32,7 +32,7 @@ export default function ProgressPage() {
             <p className="text-lg font-black text-vocali-teal">
               {hasAttempts ? "Keep going" : "Progress"}
             </p>
-            <h1 className="mt-2 text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+            <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
               {hasAttempts
                 ? "Your speaking habit is taking shape."
                 : "Your progress starts with one rep."}
@@ -96,7 +96,7 @@ function PracticeTotalsGrid({
         return (
           <div
             key={item.label}
-            className="rounded-[1.35rem] bg-white p-4 text-center shadow-[0_12px_28px_rgb(7_50_71/0.08)]"
+            className="rounded-card bg-white p-4 text-center shadow-[0_12px_28px_rgb(7_50_71/0.08)]"
           >
             <Icon className="mx-auto h-6 w-6 text-vocali-teal" strokeWidth={3} />
             <p className="mt-3 text-3xl font-black tracking-[-0.05em] text-vocali-teal-deep">
@@ -112,9 +112,9 @@ function PracticeTotalsGrid({
 
 function FirstAttemptEmptyState() {
   return (
-    <section className="rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
-      <div className="rounded-[1.5rem] bg-vocali-cream p-5">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-vocali-teal text-white shadow-[0_14px_28px_rgb(0_167_165/0.2)]">
+    <section className="rounded-panel bg-white p-5 shadow-vocali-card">
+      <div className="rounded-card bg-vocali-cream p-5">
+        <div className="flex h-14 w-14 items-center justify-center rounded-control bg-vocali-teal text-white shadow-[0_14px_28px_rgb(0_167_165/0.2)]">
           <MessageCircle className="h-7 w-7" strokeWidth={3} />
         </div>
         <h2 className="mt-5 text-2xl font-black tracking-[-0.03em] text-vocali-teal-deep">
@@ -125,7 +125,7 @@ function FirstAttemptEmptyState() {
         </p>
         <Link
           href="/practice"
-          className="mt-5 flex h-14 w-full items-center justify-center rounded-[1.1rem] bg-vocali-orange px-5 text-base font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.24)]"
+          className="mt-5 flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
         >
           Start practice
         </Link>
@@ -136,7 +136,7 @@ function FirstAttemptEmptyState() {
 
 function MoreAttemptsNeededState() {
   return (
-    <div className="mt-4 rounded-[1.25rem] bg-vocali-cream p-4">
+    <div className="mt-4 rounded-control bg-vocali-cream p-4">
       <p className="text-base font-black text-vocali-teal-deep">
         More attempts needed
       </p>
@@ -159,7 +159,7 @@ function SpeakingPatternCards({
   usableAttemptCount: number;
 }) {
   return (
-    <section className="rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+    <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-black text-vocali-teal-deep">
@@ -265,7 +265,7 @@ function getCompactPatternNote(pattern: {
 
 function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
   return (
-    <section className="rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+    <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-black text-vocali-teal-deep">
           Recent attempts
@@ -274,7 +274,7 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
       </div>
 
       {attempts.length === 0 ? (
-        <div className="rounded-[1.25rem] bg-vocali-cream p-4">
+        <div className="rounded-control bg-vocali-cream p-4">
           <p className="text-base font-black text-vocali-teal-deep">
             No completed attempts yet
           </p>
@@ -289,15 +289,15 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h3 className="line-clamp-2 text-[0.95rem] font-black leading-5 text-vocali-teal-deep">
+                  <h3 className="line-clamp-2 text-sm font-black leading-5 text-vocali-teal-deep">
                     {attempt.prompt}
                   </h3>
-                  <p className="mt-1 text-[0.72rem] font-black leading-4 text-vocali-muted/85">
+                  <p className="mt-1 text-2xs font-black leading-4 text-vocali-muted/85">
                     {formatRelativeAttemptDate(attempt.completedAt)} / {attempt.category}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="mt-0.5 max-w-[7.5rem] rounded-full bg-vocali-teal/10 px-2.5 py-1 text-[0.68rem] font-black leading-3 text-vocali-teal">
+                  <span className="mt-0.5 max-w-[7.5rem] rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-black leading-3 text-vocali-teal">
                     {attempt.label}
                   </span>
                   <ChevronRight className="h-4 w-4 text-vocali-muted/65" strokeWidth={3} />

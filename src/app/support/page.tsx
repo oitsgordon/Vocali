@@ -58,7 +58,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
 
         <div className="mt-6">
           <p className="text-lg font-black text-vocali-teal">Vocali support</p>
-          <h1 className="mt-2 text-[2.5rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+          <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
             Help when you need it.
           </h1>
           <p className="mt-4 text-base font-bold leading-6 text-vocali-muted">
@@ -74,10 +74,10 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             return (
               <section
                 key={topic.title}
-                className="rounded-[1.5rem] bg-white p-5 shadow-vocali-card"
+                className="rounded-card bg-white p-5 shadow-vocali-card"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-vocali-teal/12 text-vocali-teal">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
                     <Icon className="h-6 w-6" strokeWidth={3} />
                   </div>
                   <div>
@@ -94,7 +94,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
           })}
         </div>
 
-        <section className="mt-3 rounded-[1.5rem] bg-vocali-teal-deep p-5 text-white">
+        <section className="mt-3 rounded-card bg-vocali-teal-deep p-5 text-white">
           <div className="flex items-start gap-4">
             {supportEmail ? (
               <Mail className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" strokeWidth={3} />

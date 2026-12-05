@@ -1111,7 +1111,7 @@ function PracticeHeader({
   onBackRequest?: () => void;
 }) {
   const backClassName =
-    "flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]";
+    "flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]";
 
   return (
     <header className="flex items-center justify-between">
@@ -1161,8 +1161,8 @@ function LeaveAttemptDialog({
       aria-labelledby="leave-attempt-title"
       aria-describedby="leave-attempt-description"
     >
-      <div className="w-full max-w-[430px] rounded-[2rem] bg-vocali-cream p-5 shadow-[0_24px_70px_rgb(7_50_71/0.28)]">
-        <div className="rounded-[1.5rem] bg-white p-5 shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
+      <div className="w-full max-w-[430px] rounded-panel bg-vocali-cream p-5 shadow-[0_24px_70px_rgb(7_50_71/0.28)]">
+        <div className="rounded-card bg-white p-5 shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
           <p
             id="leave-attempt-title"
             className="text-2xl font-black tracking-[-0.04em] text-vocali-teal-deep"
@@ -1181,14 +1181,14 @@ function LeaveAttemptDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="flex h-16 min-h-16 w-full items-center justify-center rounded-[1.2rem] bg-vocali-orange px-5 text-base font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.24)]"
+            className="flex h-16 min-h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
           >
             Stay and continue
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="flex h-14 w-full items-center justify-center rounded-[1.1rem] border-2 border-vocali-orange/55 bg-white px-5 text-base font-black text-vocali-orange"
+            className="flex h-14 w-full items-center justify-center rounded-control border-2 border-vocali-orange/55 bg-white px-5 text-base font-black text-vocali-orange"
           >
             {confirmation.actionLabel}
           </button>
@@ -1370,7 +1370,7 @@ function PlanningView({
       <button
         type="button"
         onClick={onStartSpeaking}
-        className="vocali-session-action flex w-full items-center justify-center gap-3 rounded-[1.2rem] bg-vocali-orange px-5 text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)]"
+        className="vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta"
       >
         Start speaking
         <Mic className="h-6 w-6" strokeWidth={3} />
@@ -1415,7 +1415,7 @@ function MicrophoneSetupView({
       ? "Back to practice"
       : "Try again";
   const actionClassName =
-    "vocali-session-action flex w-full items-center justify-center gap-3 rounded-[1.2rem] bg-vocali-orange px-5 text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)] disabled:opacity-70";
+    "vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta disabled:opacity-70";
 
   return (
     <section className="vocali-session-timed">
@@ -1728,7 +1728,7 @@ function SpeakingView({
         className={
           isRecordingPhase || isStoppedPhase
             ? "vocali-session-prompt-card bg-white shadow-vocali-card"
-            : "mt-8 rounded-[2rem] bg-white p-5 shadow-vocali-card"
+            : "mt-8 rounded-panel bg-white p-5 shadow-vocali-card"
         }
       >
         <div className="vocali-session-chip-row flex flex-wrap">
@@ -1829,7 +1829,7 @@ function SpeakingView({
           </p>
         ) : null}
         {errorMessage ? (
-          <div className="mt-5 rounded-[1.25rem] border-2 border-vocali-orange/30 bg-white p-4 text-left shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
+          <div className="mt-5 rounded-control border-2 border-vocali-orange/30 bg-white p-4 text-left shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
             <p className="text-sm font-black text-vocali-orange">
               Recording needs attention
             </p>
@@ -1879,7 +1879,7 @@ function SpeakingActions({
     return (
       <div className="vocali-speaking-actions space-y-2.5">
         {audioUrl ? (
-          <div className="vocali-replay-card rounded-[1rem] bg-white p-3 shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
+          <div className="vocali-replay-card rounded-control bg-white p-3 shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
             <p className="mb-2 text-sm font-black text-vocali-teal-deep">
               Your recording
             </p>
@@ -1893,7 +1893,7 @@ function SpeakingActions({
           <button
             type="button"
             onClick={onTryAgain}
-            className="flex h-12 items-center justify-center gap-2 rounded-[0.9rem] border-2 border-vocali-teal bg-white px-3 text-sm font-black text-vocali-teal"
+            className="flex h-12 items-center justify-center gap-2 rounded-control border-2 border-vocali-teal bg-white px-3 text-sm font-black text-vocali-teal"
           >
             <RotateCcw className="h-4 w-4" />
             Try again
@@ -1901,7 +1901,7 @@ function SpeakingActions({
           <button
             type="button"
             onClick={onSubmit}
-            className="flex h-12 items-center justify-center gap-2 rounded-[0.9rem] bg-vocali-orange px-3 text-sm font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)]"
+            className="flex h-12 items-center justify-center gap-2 rounded-control bg-vocali-orange px-3 text-sm font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)]"
           >
             <Send className="h-4 w-4" />
             Get feedback
@@ -1918,8 +1918,8 @@ function SpeakingActions({
       disabled={isPreparingRecording || isStoppingRecording}
       className={
         phase === "recording"
-          ? "vocali-session-action flex w-full items-center justify-center gap-3 rounded-[1.2rem] bg-vocali-orange px-5 text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.24)]"
-          : "flex h-16 w-full items-center justify-center gap-3 rounded-[1.2rem] bg-vocali-orange px-5 text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)] disabled:opacity-70"
+          ? "vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta"
+          : "flex h-16 w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta disabled:opacity-70"
       }
     >
       {phase === "recording" ? (
@@ -1960,7 +1960,7 @@ function TranscribingView({
         <p className="mt-6 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           Preparing transcript
         </p>
-        <h1 className="mt-2 text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
           Listening back to your answer...
         </h1>
         <p className="mt-4 max-w-xs text-base font-bold leading-6 text-vocali-muted">
@@ -2085,7 +2085,7 @@ function FeedbackView({
     <section className="vocali-safe-top vocali-safe-top-tight vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-6 sm:min-h-[860px]">
       <PracticeHeader backHref={backHref} backLabel={backLabel} />
 
-      <div className="mt-8 rounded-[2rem] bg-white p-5 shadow-vocali-card">
+      <div className="mt-8 rounded-panel bg-white p-5 shadow-vocali-card">
         <div className="flex items-center gap-4">
           <div className="relative shrink-0">
             <Celebration />
@@ -2117,14 +2117,14 @@ function FeedbackView({
         ) : null}
 
         {transcript ? (
-          <div className="mt-5 rounded-[1.25rem] bg-vocali-cream/70 p-4">
+          <div className="mt-5 rounded-control bg-vocali-cream/70 p-4">
             <p className="text-sm font-black uppercase tracking-[0.1em] text-vocali-muted">
               Transcript
             </p>
             <ExpandableTranscript transcript={transcript} />
           </div>
         ) : transcriptionError ? (
-          <div className="mt-5 rounded-[1.25rem] border border-vocali-orange/25 bg-vocali-orange/8 p-4">
+          <div className="mt-5 rounded-control border border-vocali-orange/25 bg-vocali-orange/8 p-4">
             <p className="text-sm font-black text-vocali-orange">
               No transcript this time
             </p>
@@ -2145,7 +2145,7 @@ function FeedbackView({
           {feedbackRows.map(({ breakdown, signal, title }) => (
             <div
               key={title}
-              className="rounded-[1.25rem] border border-vocali-border/70 bg-vocali-cream/55 p-4"
+              className="rounded-control border border-vocali-border/70 bg-vocali-cream/55 p-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <p className="text-sm font-black uppercase tracking-[0.1em] text-vocali-muted">
@@ -2168,7 +2168,7 @@ function FeedbackView({
         </div>
       </div>
 
-      <div className="mt-5 rounded-[1.75rem] bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
+      <div className="mt-5 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
         <p className="text-sm font-black text-[#8be4dd]">Try next</p>
         <p className="mt-2 text-xl font-black leading-7">
           {nextAction}
@@ -2183,7 +2183,7 @@ function FeedbackView({
           <button
             type="button"
             onClick={onTryAgain}
-            className="flex h-16 items-center justify-center rounded-[1.2rem] border-2 border-vocali-teal bg-white text-lg font-black text-vocali-teal"
+            className="flex h-16 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-lg font-black text-vocali-teal"
           >
             Try again
           </button>
@@ -2192,7 +2192,7 @@ function FeedbackView({
           type="button"
           onClick={finishPractice}
           disabled={isFinishing}
-          className="flex h-16 w-full items-center justify-center rounded-[1.2rem] bg-vocali-orange text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)]"
+          className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange text-lg font-black text-white shadow-vocali-cta"
         >
           {isFinishing ? "One moment..." : isGuestTrial ? "Continue" : "Finish"}
         </button>
@@ -2227,7 +2227,7 @@ function MetricsSnapshot({
   ];
 
   return (
-    <div className="mt-5 rounded-[1.25rem] border border-vocali-border/70 bg-white p-4">
+    <div className="mt-5 rounded-control border border-vocali-border/70 bg-white p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-black uppercase tracking-[0.1em] text-vocali-muted">
           Speaking metrics
@@ -2237,15 +2237,15 @@ function MetricsSnapshot({
         {metricItems.map((item) => (
           <div
             key={item.label}
-            className="rounded-[1rem] bg-vocali-cream/70 p-3 text-center"
+            className="rounded-control bg-vocali-cream/70 p-3 text-center"
           >
-            <p className="text-[0.68rem] font-black uppercase tracking-[0.08em] text-vocali-muted">
+            <p className="text-2xs font-black uppercase tracking-[0.08em] text-vocali-muted">
               {item.label}
             </p>
             <p className="mt-1 text-2xl font-black tracking-[-0.04em] text-vocali-teal-deep">
               {item.value}
             </p>
-            <p className="text-[0.68rem] font-bold text-vocali-muted">
+            <p className="text-2xs font-bold text-vocali-muted">
               {item.note}
             </p>
           </div>

@@ -50,7 +50,7 @@ describe("paywall presentation", () => {
     expect(screen).toContain('publicPageHref("/privacy", paywallHref(entry, selectedPlanId))');
     expect(screen).toContain("itunes/dev/stdeula");
     expect(screen).toContain("bg-vocali-cream sm:min-h-[860px]");
-    expect(screen).toContain("rounded-t-[2rem]");
+    expect(screen).toContain("rounded-t-panel");
     expect(screen).toContain("divide-y divide-vocali-teal-deep/[0.065]");
     expect(screen).toContain("AudioLines");
     expect(screen).toContain("Restore");
