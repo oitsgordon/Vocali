@@ -14,7 +14,10 @@ import { AuthGate } from "@/components/auth/AuthGate";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { BottomSheet } from "@/components/shared/BottomSheet";
+<<<<<<< HEAD
 import { confirmWithActionSheet } from "@/lib/nativeFeel";
+=======
+>>>>>>> origin/main
 import { retryAccountSync, signOut, useAuth } from "@/lib/authStore";
 import { useUserPreferences } from "@/lib/useUserPreferences";
 import { navForward } from "@/components/layout/PageTransition";

@@ -21,7 +21,10 @@ import { useEffect, useState } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { BottomSheet } from "@/components/shared/BottomSheet";
+<<<<<<< HEAD
 import { canUseHaptics, confirmWithActionSheet, hapticsEnabled, setHapticsEnabled } from "@/lib/nativeFeel";
+=======
+>>>>>>> origin/main
 import { SubscriptionControls } from "@/components/subscriptions/SubscriptionControls";
 import { deleteAccount, signOut, useAuth } from "@/lib/authStore";
 import { clearAllLocalVocaliData } from "@/lib/localDataCleanup";
@@ -716,6 +719,7 @@ function ConfirmDialog({
         </>
       )}
     </BottomSheet>
+<<<<<<< HEAD
   );
 }
 
@@ -760,5 +764,7 @@ function HapticsToggle() {
         />
       </span>
     </button>
+=======
+>>>>>>> origin/main
   );
 }

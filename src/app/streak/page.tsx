@@ -13,7 +13,10 @@ import { getTodayKey } from "@/lib/dailyChallenge";
 import { consumeStreakCelebration } from "@/lib/streakCelebration";
 import { useLocalAttempts } from "@/lib/useLocalAttempts";
 import { navBack } from "@/components/layout/PageTransition";
+<<<<<<< HEAD
 import { canShare, haptic, setStatusBarOnDark, shareText } from "@/lib/nativeFeel";
+=======
+>>>>>>> origin/main
 
 type CelebrationStatus = "checking" | "ready";
 
