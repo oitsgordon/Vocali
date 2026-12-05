@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }
 vi.mock("next/link", () => ({ default: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a> }));
 vi.mock("@/components/layout/ScreenFrame", () => ({ ScreenFrame: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 vi.mock("@/components/brand/VocaliLogo", () => ({ VocaliLogo: () => null }));
-vi.mock("@/lib/userPreferences", () => ({ defaultUserPreferences: {}, saveUserPreferences: vi.fn() }));
+vi.mock("@/lib/userPreferences", () => ({ getUserPreferences: () => ({}), saveUserPreferences: vi.fn() }));
 vi.mock("@/lib/authStore", () => ({
   useAuth: () => ({ isReady: true, user: null }), isNativeAppleSignInAvailable: () => false,
   signUpWithEmail: mocks.signup, signInWithEmail: mocks.login, requestPasswordReset: mocks.reset,

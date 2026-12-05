@@ -27,6 +27,7 @@ import {
   getFeedbackInsights,
   unmeasuredFeedback,
 } from "@/lib/feedbackInsights";
+import { getMicrophoneAccessHelp } from "@/lib/microphoneAccess";
 import {
   persistPracticeAttempt,
   type SavedPracticeAttempt,
@@ -80,10 +81,6 @@ type BackControlProps = {
 
 const countdownDuration = 3;
 const millisecondsPerSecond = 1000;
-const microphonePermissionMessage =
-  "Microphone access is needed to record your answer. You can enable it in your browser settings and try again.";
-const unsupportedRecordingMessage =
-  "Recording is not supported in this browser yet. Try Chrome, Safari, or Edge.";
 const recordingFailedMessage =
   "Something went wrong while recording. Please try again.";
 const recordingSaveFailedMessage =
@@ -542,13 +539,13 @@ export function PracticeSession({
     if (
       typeof MediaRecorder === "undefined"
     ) {
-      setRecordingError(unsupportedRecordingMessage);
+      setRecordingError(getMicrophoneAccessHelp("unsupported"));
       setRecordingErrorKind("unsupported");
       return;
     }
 
     if (!stream) {
-      setRecordingError(microphonePermissionMessage);
+      setRecordingError(getMicrophoneAccessHelp("denied"));
       setRecordingErrorKind("permission");
       setPhase("mic_setup");
       return;
@@ -645,7 +642,7 @@ export function PracticeSession({
       !navigator.mediaDevices?.getUserMedia ||
       typeof MediaRecorder === "undefined"
     ) {
-      setRecordingError(unsupportedRecordingMessage);
+      setRecordingError(getMicrophoneAccessHelp("unsupported"));
       setRecordingErrorKind("unsupported");
       setIsPreparingRecording(false);
       return;
@@ -682,7 +679,7 @@ export function PracticeSession({
         error,
       );
       setRecordingError(
-        isPermissionError ? microphonePermissionMessage : recordingFailedMessage,
+        isPermissionError ? getMicrophoneAccessHelp("denied") : recordingFailedMessage,
       );
       setRecordingErrorKind(isPermissionError ? "permission" : "recording");
       setPhase("mic_setup");
@@ -1391,8 +1388,10 @@ function MicrophoneSetupView({
   const helper = isRecordingProblem
     ? "Your mic worked, but the replay could not be prepared. Try again."
     : isUnsupported
-      ? "Try Safari, Chrome, or Edge on a secure HTTPS link."
-      : "Vocali needs your mic to record your answer.";
+      ? getMicrophoneAccessHelp("unsupported")
+      : errorKind === "permission"
+        ? getMicrophoneAccessHelp("denied")
+        : "Vocali needs your mic to record your answer.";
   const retryLabel = isPreparingRecording
     ? "Opening mic..."
     : isUnsupported

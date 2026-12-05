@@ -15,7 +15,7 @@ import {
   syncProfilePreferences,
 } from "@/lib/supabaseRemote";
 import { syncSignedInUserData } from "@/lib/supabaseSync";
-import { defaultUserPreferences } from "@/lib/userPreferences";
+import { defaultUserPreferences, getUserPreferences } from "@/lib/userPreferences";
 import { isAnonymousUser } from "@/lib/guestTrial";
 
 type AuthSnapshot = {
@@ -148,7 +148,7 @@ export async function signUpWithEmail({
   if (data.user) {
     await syncProfilePreferences(
       {
-        ...defaultUserPreferences,
+        ...getUserPreferences(),
         displayName,
       },
       data.user.id,

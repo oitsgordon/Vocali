@@ -13,6 +13,7 @@ type TurnstileApi = {
       sitekey: string;
       theme: "light";
       size: "compact";
+      appearance: "interaction-only";
     },
   ) => string;
   remove: (widgetId: string) => void;
@@ -53,6 +54,8 @@ export function TurnstileChallenge({
       sitekey: siteKey,
       theme: "light",
       size: "compact",
+      // Stays invisible unless Cloudflare needs the person to tick a box.
+      appearance: "interaction-only",
       callback: (token) => {
         setErrorMessage(null);
         callbacks.current.onError(null);
@@ -102,7 +105,7 @@ export function TurnstileChallenge({
           setErrorMessage(message);
         }}
       />
-      <div ref={containerRef} className="flex min-h-[140px] justify-center" aria-label="Security check" />
+      <div ref={containerRef} className="flex justify-center" aria-label="Security check" />
       {errorMessage ? (
         <div className="text-center">
           <p role="alert" className="text-sm font-semibold text-vocali-muted">{errorMessage}</p>

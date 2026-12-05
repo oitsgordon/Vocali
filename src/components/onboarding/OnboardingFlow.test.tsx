@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({
   auth: { isReady: true, user: null as null | { id: string; is_anonymous?: boolean } },
   replace: vi.fn(),
   push: vi.fn(),
+  requestMicrophoneAccess: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -21,6 +22,12 @@ vi.mock("@/lib/authStore", () => ({
   useAuth: () => mocks.auth,
   signInForGuestTrial: vi.fn(),
 }));
+
+vi.mock("@/lib/microphoneAccess", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/microphoneAccess")>()),
+  requestMicrophoneAccess: mocks.requestMicrophoneAccess,
+}));
+vi.mock("@/lib/supabaseRemote", () => ({ syncProfilePreferences: vi.fn() }));
 
 import { OnboardingFlow } from "./OnboardingFlow";
 
@@ -63,5 +70,50 @@ describe("OnboardingFlow entry", () => {
 
     expect(screen.getByRole("status", { name: "Opening Vocali" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Get started" })).toBeNull();
+  });
+});
+
+describe("OnboardingFlow first run", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("saves what feels hardest as the profile focus", async () => {
+    const { getUserPreferences } = await import("@/lib/userPreferences");
+    render(<OnboardingFlow />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Get started" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Small talk and meeting new people" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+
+    expect(getUserPreferences().focusArea).toBe("Social situations");
+  });
+
+  it("asks for the mic before the first rep and moves on once allowed", async () => {
+    mocks.requestMicrophoneAccess.mockResolvedValue("granted");
+    render(<OnboardingFlow />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Get started" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Allow microphone" }));
+
+    expect(await screen.findByText("Ready for a tiny first rep?")).toBeTruthy();
+  });
+
+  it("explains how to turn the mic on when it is blocked", async () => {
+    mocks.requestMicrophoneAccess.mockResolvedValue("denied");
+    render(<OnboardingFlow />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Get started" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Allow microphone" }));
+
+    expect(await screen.findByText("Mic is off for now")).toBeTruthy();
+    expect(screen.getByText(/site settings/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue without mic" })).toBeTruthy();
   });
 });
