@@ -82,11 +82,11 @@ type BackControlProps = {
 const countdownDuration = 3;
 const millisecondsPerSecond = 1000;
 const recordingFailedMessage =
-  "Something went wrong while recording. Please try again.";
+  "Recording stopped. Try again.";
 const recordingSaveFailedMessage =
-  "Recording could not be saved. Please try again.";
+  "Recording didn't save. Try again.";
 const transcriptionFallbackMessage =
-  "The transcript did not finish. Your rep is still saved, so check your connection and try again when you're ready.";
+  "No transcript this time. Your rep is still saved.";
 const transcriptionTimeoutMs = 45_000;
 const recorderMimeTypeCandidates = [
   "audio/webm;codecs=opus",
@@ -1188,7 +1188,7 @@ function LeaveAttemptDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="flex h-14 w-full items-center justify-center rounded-control border-2 border-vocali-orange/55 bg-white px-5 text-base font-black text-vocali-orange"
+            className="flex h-14 w-full items-center justify-center rounded-control border-2 border-vocali-orange/55 bg-white px-5 text-base font-semibold text-vocali-orange"
           >
             {confirmation.actionLabel}
           </button>
@@ -1221,17 +1221,17 @@ function ShuffleView({
 
       <div className="vocali-session-center">
         <Mascot mood="thinking" size="clamp(4.5rem, 12dvh, 6.5rem)" />
-        <p className="vocali-session-status mt-5 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="vocali-session-status mt-5 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           {categoryLabel}
         </p>
         <h1 className="vocali-session-heading mt-2 font-black tracking-[-0.04em] text-vocali-teal-deep">
           Picking a prompt...
         </h1>
         <div className="vocali-session-prompt-card w-full bg-white shadow-vocali-card">
-          <p className="text-sm font-black uppercase tracking-[0.12em] text-vocali-muted">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-vocali-muted">
             Shuffling
           </p>
-          <p className="vocali-session-prompt-title font-black tracking-[-0.03em] text-vocali-teal-deep">
+          <p className="vocali-session-prompt-title font-semibold tracking-[-0.03em] text-vocali-teal-deep">
             {visibleChallenge.prompt}
           </p>
         </div>
@@ -1320,7 +1320,7 @@ function PlanningView({
           </span>
         </div>
 
-        <p className="vocali-session-eyebrow font-black uppercase tracking-[0.12em] text-[#8be4dd]">
+        <p className="vocali-session-eyebrow font-bold uppercase tracking-[0.12em] text-[#8be4dd]">
           Your prompt
         </p>
         <h1 className="vocali-session-prompt-title font-black tracking-[-0.04em]">
@@ -1343,17 +1343,17 @@ function PlanningView({
               </>
             ) : (
               <>
-                <span className="vocali-timer-number font-black tracking-[-0.06em]">
+                <span className="vocali-timer-number font-semibold tracking-[-0.06em]">
                   {secondsLeft}
                 </span>
-                <span className="text-sm font-black uppercase tracking-[0.12em]">
+                <span className="text-sm font-bold uppercase tracking-[0.12em]">
                   seconds
                 </span>
               </>
             )}
           </div>
         </SmoothTimerRing>
-        <p className="vocali-session-status mt-5 text-lg font-black text-vocali-teal">
+        <p className="vocali-session-status mt-5 text-lg font-bold text-vocali-teal">
           {isTimeUp
             ? "Ready when you are"
             : isSoftTimer
@@ -1362,8 +1362,8 @@ function PlanningView({
         </p>
         <p className="vocali-planning-instruction mt-2 max-w-xs text-sm font-bold text-vocali-muted">
           {isTimeUp
-            ? "Take a breath. Tap Start speaking when you feel ready."
-            : "Think of your opening point and one example."}
+            ? "Take a breath. Start when you're ready."
+            : "One opening point, one example."}
         </p>
       </div>
 
@@ -1403,12 +1403,12 @@ function MicrophoneSetupView({
       ? "Recording is not supported here"
       : "Allow microphone access";
   const helper = isRecordingProblem
-    ? "Your mic worked, but the replay could not be prepared. Try again."
+    ? "The replay didn't save. Try again."
     : isUnsupported
       ? getMicrophoneAccessHelp("unsupported")
       : errorKind === "permission"
         ? getMicrophoneAccessHelp("denied")
-        : "Vocali needs your mic to record your answer.";
+        : "Needed to record your answer.";
   const retryLabel = isPreparingRecording
     ? "Opening mic..."
     : isUnsupported
@@ -1426,7 +1426,7 @@ function MicrophoneSetupView({
       />
 
       <div className="vocali-session-prompt-card bg-white shadow-vocali-card">
-        <p className="vocali-session-eyebrow font-black uppercase tracking-[0.12em] text-vocali-muted">
+        <p className="vocali-session-eyebrow font-bold uppercase tracking-[0.12em] text-vocali-muted">
           Speaking prompt
         </p>
         <h1 className="vocali-session-prompt-title font-black tracking-[-0.04em] text-vocali-teal-deep">
@@ -1499,7 +1499,7 @@ function CountdownView({
             Mic ready
           </span>
         </div>
-        <p className="vocali-session-eyebrow font-black uppercase tracking-[0.12em] text-vocali-muted">
+        <p className="vocali-session-eyebrow font-bold uppercase tracking-[0.12em] text-vocali-muted">
           Speaking prompt
         </p>
         <h1 className="vocali-session-prompt-title font-black tracking-[-0.04em] text-vocali-teal-deep">
@@ -1515,12 +1515,12 @@ function CountdownView({
           trackColor="#ffffff"
         >
           <div className="vocali-ring-countdown-inner flex flex-col items-center justify-center rounded-full bg-white text-vocali-orange">
-            <span className="vocali-countdown-number font-black tracking-[-0.07em]">
+            <span className="vocali-countdown-number font-semibold tracking-[-0.07em]">
               {secondsLeft}
             </span>
           </div>
         </SmoothTimerRing>
-        <p className="vocali-session-status mt-5 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="vocali-session-status mt-5 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           Get ready
         </p>
         <h2 className="vocali-session-heading mt-2 font-black tracking-[-0.04em] text-vocali-teal-deep">
@@ -1701,14 +1701,14 @@ function SpeakingView({
 
   const helperText =
     isPreparingRecording
-      ? "Opening your microphone. Your recording stays only on this device."
+      ? "Opening your mic..."
       : isStoppingRecording
-        ? "Saving your replay on this device."
+        ? "Saving your replay..."
       : phase === "recording"
       ? null
       : phase === "stopped"
-        ? "Listen back if you like, then get your feedback."
-        : `Planning is done. You have ${speakingSeconds} seconds to speak your answer out loud.`;
+        ? null
+        : `You have ${speakingSeconds} seconds. Say it out loud.`;
 
   return (
     <section
@@ -1743,7 +1743,7 @@ function SpeakingView({
           </span>
         </div>
 
-        <p className="vocali-session-eyebrow font-black uppercase tracking-[0.12em] text-vocali-muted">
+        <p className="vocali-session-eyebrow font-bold uppercase tracking-[0.12em] text-vocali-muted">
           Speaking prompt
         </p>
         <h1 className="vocali-session-prompt-title font-black tracking-[-0.04em] text-vocali-teal-deep">
@@ -1801,18 +1801,18 @@ function SpeakingView({
             </div>
 
             {isSoftTimer && isRecordingPhase ? (
-              <p className="vocali-session-heading mt-3 font-black tracking-[-0.03em] text-vocali-teal-deep">
+              <p className="vocali-session-heading mt-3 font-semibold tracking-[-0.03em] text-vocali-teal-deep">
                 {getSoftTimerLabel("speaking", secondsLeft)}
                 <span className="sr-only">, {secondsLeft} seconds left</span>
               </p>
             ) : (
-              <p className="vocali-timer-number font-black tracking-[-0.06em] text-vocali-teal-deep">
+              <p className="vocali-timer-number font-semibold tracking-[-0.06em] text-vocali-teal-deep">
                 {secondsLeft}
               </p>
             )}
           </>
         )}
-        <p className={`vocali-session-status text-base font-black text-vocali-teal ${isStoppedPhase ? "mt-2" : "mt-1"}`}>
+        <p className={`vocali-session-status text-base font-semibold text-vocali-teal ${isStoppedPhase ? "mt-2" : "mt-1"}`}>
           {isPreparingRecording
             ? "Opening mic"
             : isStoppingRecording
@@ -1830,7 +1830,7 @@ function SpeakingView({
         ) : null}
         {errorMessage ? (
           <div className="mt-5 rounded-control border-2 border-vocali-orange/30 bg-white p-4 text-left shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
-            <p className="text-sm font-black text-vocali-orange">
+            <p className="text-sm font-semibold text-vocali-orange">
               Recording needs attention
             </p>
             <p className="mt-1 text-sm font-bold leading-5 text-vocali-muted">
@@ -1880,7 +1880,7 @@ function SpeakingActions({
       <div className="vocali-speaking-actions space-y-2.5">
         {audioUrl ? (
           <div className="vocali-replay-card rounded-control bg-white p-3 shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
-            <p className="mb-2 text-sm font-black text-vocali-teal-deep">
+            <p className="mb-2 text-sm font-semibold text-vocali-teal-deep">
               Your recording
             </p>
             <audio controls src={audioUrl} className="w-full" />
@@ -1893,7 +1893,7 @@ function SpeakingActions({
           <button
             type="button"
             onClick={onTryAgain}
-            className="flex h-12 items-center justify-center gap-2 rounded-control border-2 border-vocali-teal bg-white px-3 text-sm font-black text-vocali-teal"
+            className="flex h-12 items-center justify-center gap-2 rounded-control border-2 border-vocali-teal bg-white px-3 text-sm font-semibold text-vocali-teal"
           >
             <RotateCcw className="h-4 w-4" />
             Try again
@@ -1957,7 +1957,7 @@ function TranscribingView({
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         <Mascot mood="thinking" size="11rem" />
 
-        <p className="mt-6 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-6 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           Preparing transcript
         </p>
         <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
@@ -2092,7 +2092,7 @@ function FeedbackView({
             <Mascot mood="celebrating" size="5.5rem" />
           </div>
           <div>
-            <p className="text-sm font-black uppercase tracking-[0.12em] text-vocali-muted">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-vocali-muted">
               Your feedback
             </p>
             <h1 className="text-4xl font-black tracking-[-0.04em] text-vocali-teal-deep">
@@ -2101,16 +2101,16 @@ function FeedbackView({
           </div>
         </div>
 
-        <p className="mt-5 text-base font-bold leading-6 text-vocali-muted">
-          {speakingMetrics
-            ? "Measured from your transcript and recording time. No grades, just useful signals for the next attempt."
-            : "Vocali could not get a transcript this time, so nothing was measured. Your rep still counts toward your streak."}
-        </p>
+        {speakingMetrics ? null : (
+          <p className="mt-5 text-base font-semibold leading-6 text-vocali-muted">
+            No transcript this time, so nothing was measured. Your rep still counts.
+          </p>
+        )}
 
         {!isGuestTrial ? (
           <p
             role="status"
-            className="mt-3 text-sm font-black text-vocali-teal"
+            className="mt-3 text-sm font-semibold text-vocali-teal"
           >
             {isSaved ? "Saved to your progress" : "Saving to your progress..."}
           </p>
@@ -2118,14 +2118,14 @@ function FeedbackView({
 
         {transcript ? (
           <div className="mt-5 rounded-control bg-vocali-cream/70 p-4">
-            <p className="text-sm font-black uppercase tracking-[0.1em] text-vocali-muted">
+            <p className="text-sm font-bold uppercase tracking-[0.1em] text-vocali-muted">
               Transcript
             </p>
             <ExpandableTranscript transcript={transcript} />
           </div>
         ) : transcriptionError ? (
           <div className="mt-5 rounded-control border border-vocali-orange/25 bg-vocali-orange/8 p-4">
-            <p className="text-sm font-black text-vocali-orange">
+            <p className="text-sm font-semibold text-vocali-orange">
               No transcript this time
             </p>
             <p className="mt-1 text-sm font-semibold leading-5 text-vocali-muted">
@@ -2148,10 +2148,10 @@ function FeedbackView({
               className="rounded-control border border-vocali-border/70 bg-vocali-cream/55 p-4"
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="text-sm font-black uppercase tracking-[0.1em] text-vocali-muted">
+                <p className="text-sm font-bold uppercase tracking-[0.1em] text-vocali-muted">
                   {title}
                 </p>
-                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-black text-vocali-teal">
+                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-semibold text-vocali-teal">
                   {signal.label}
                 </span>
               </div>
@@ -2159,7 +2159,7 @@ function FeedbackView({
                 {signal.note}
               </p>
               {breakdown ? (
-                <p className="mt-3 rounded-full bg-white px-3 py-1.5 text-xs font-black leading-4 text-vocali-muted">
+                <p className="mt-3 rounded-full bg-white px-3 py-1.5 text-xs font-semibold leading-4 text-vocali-muted">
                   {breakdown}
                 </p>
               ) : null}
@@ -2169,7 +2169,7 @@ function FeedbackView({
       </div>
 
       <div className="mt-5 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
-        <p className="text-sm font-black text-[#8be4dd]">Try next</p>
+        <p className="text-sm font-semibold text-[#8be4dd]">Try next</p>
         <p className="mt-2 text-xl font-black leading-7">
           {nextAction}
         </p>
@@ -2183,7 +2183,7 @@ function FeedbackView({
           <button
             type="button"
             onClick={onTryAgain}
-            className="flex h-16 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-lg font-black text-vocali-teal"
+            className="flex h-16 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-lg font-bold text-vocali-teal"
           >
             Try again
           </button>
@@ -2229,7 +2229,7 @@ function MetricsSnapshot({
   return (
     <div className="mt-5 rounded-control border border-vocali-border/70 bg-white p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-black uppercase tracking-[0.1em] text-vocali-muted">
+        <p className="text-sm font-bold uppercase tracking-[0.1em] text-vocali-muted">
           Speaking metrics
         </p>
       </div>
@@ -2239,7 +2239,7 @@ function MetricsSnapshot({
             key={item.label}
             className="rounded-control bg-vocali-cream/70 p-3 text-center"
           >
-            <p className="text-2xs font-black uppercase tracking-[0.08em] text-vocali-muted">
+            <p className="text-2xs font-bold uppercase tracking-[0.08em] text-vocali-muted">
               {item.label}
             </p>
             <p className="mt-1 text-2xl font-black tracking-[-0.04em] text-vocali-teal-deep">

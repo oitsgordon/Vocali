@@ -49,7 +49,7 @@ function SubscriptionGateContent({ children }: { children: ReactNode }) {
         <p className="mt-3 max-w-sm font-bold leading-6 text-vocali-muted">
           Check your connection and try again. Your subscription has not been changed.
         </p>
-        <div className="mt-6 flex gap-5 font-black text-vocali-teal">
+        <div className="mt-6 flex gap-5 font-semibold text-vocali-teal">
           <button type="button" className="min-h-11" onClick={() => window.location.reload()}>
             Try again
           </button>

@@ -90,7 +90,7 @@ function SettingsContent({
   function handleClearAttempts() {
     setPendingConfirmation({
       title: "Clear practice history?",
-      body: "This removes practice history saved on this device. Saved replays stay unless you clear them too.",
+      body: "Removes history on this device. Replays stay.",
       actionLabel: "Clear history",
       onConfirm: clearAttemptsNow,
     });
@@ -107,7 +107,7 @@ function SettingsContent({
   function handleClearRecordings() {
     setPendingConfirmation({
       title: "Clear saved replays?",
-      body: "This removes replay recordings saved on this device. Your practice history stays.",
+      body: "Removes replays on this device. History stays.",
       actionLabel: "Clear replays",
       onConfirm: clearRecordingsNow,
     });
@@ -121,7 +121,7 @@ function SettingsContent({
       tone: didClear ? "success" : "warning",
       text: didClear
         ? "Saved replays cleared from this device."
-        : "Replay storage could not be opened on this device.",
+        : "Couldn't open replay storage.",
     });
   }
 
@@ -145,14 +145,14 @@ function SettingsContent({
       tone: didSave ? "success" : "warning",
       text: didSave
         ? "Preferences saved."
-        : "Preferences could not be saved on this device.",
+        : "Couldn't save your preferences.",
     });
   }
 
   function handleResetAll() {
     setPendingConfirmation({
       title: "Reset Vocali on this device?",
-      body: "This clears practice history, saved replays, and preferences stored on this device. Your account and subscription are not affected.",
+      body: "Clears history, replays and preferences on this device. Your account stays.",
       actionLabel: "Reset device data",
       onConfirm: resetAllNow,
     });
@@ -167,7 +167,7 @@ function SettingsContent({
       tone: result.ok ? "success" : "warning",
       text: result.ok
         ? "Vocali has been reset on this device."
-        : "Practice history was cleared. Some device storage could not be opened.",
+        : "History cleared. Some storage couldn't be opened.",
     });
   }
 
@@ -197,7 +197,7 @@ function SettingsContent({
 
       window.location.replace("/");
     } catch {
-      setDeleteError("Your account could not be deleted. Please try again or contact support.");
+      setDeleteError("Couldn't delete your account. Try again or contact support.");
     } finally {
       setIsDeletingAccount(false);
     }
@@ -215,12 +215,12 @@ function SettingsContent({
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={3} />
           </Link>
-          <p className="text-base font-black text-vocali-teal-deep">Settings</p>
+          <p className="text-base font-semibold text-vocali-teal-deep">Settings</p>
           <div className="h-11 w-11" />
         </header>
 
         <div className="mt-6">
-          <p className="text-lg font-black text-vocali-teal">Settings</p>
+          <p className="text-lg font-bold text-vocali-teal">Settings</p>
           <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
             Personalise Vocali.
           </h1>
@@ -228,7 +228,7 @@ function SettingsContent({
 
         {message ? (
           <div
-            className={`mt-5 rounded-control p-4 text-sm font-black ${
+            className={`mt-5 rounded-control p-4 text-sm font-semibold ${
               message.tone === "success"
                 ? "bg-vocali-teal/12 text-vocali-teal"
                 : "bg-vocali-orange/12 text-vocali-orange"
@@ -252,7 +252,7 @@ function SettingsContent({
 
           <div className="mt-5 space-y-5">
             <label className="block">
-              <span className="text-sm font-black text-vocali-teal-deep">
+              <span className="text-sm font-semibold text-vocali-teal-deep">
                 Display name
               </span>
               <input
@@ -264,7 +264,7 @@ function SettingsContent({
                     displayName: event.target.value,
                   }))
                 }
-                className="mt-2 h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-teal"
+                className="mt-2 h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-semibold text-vocali-teal-deep outline-none focus:border-vocali-teal"
                 maxLength={32}
               />
             </label>
@@ -291,7 +291,7 @@ function SettingsContent({
               type="button"
               onClick={handleSavePreferences}
               disabled={savePreferenceStatus !== "idle"}
-              className={`flex h-14 w-full items-center justify-center gap-2 rounded-control px-5 text-base font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)] transition disabled:cursor-not-allowed ${
+              className={`flex h-14 w-full items-center justify-center gap-2 rounded-control px-5 text-base font-semibold text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)] transition disabled:cursor-not-allowed ${
                 savePreferenceStatus === "saved"
                   ? "bg-vocali-teal shadow-[0_12px_24px_rgb(0_167_165/0.2)]"
                   : "bg-vocali-orange disabled:opacity-85"
@@ -307,7 +307,7 @@ function SettingsContent({
                   : "Save preferences"}
             </button>
             {savePreferenceStatus === "saved" ? (
-              <p className="text-center text-sm font-black text-vocali-teal">
+              <p className="text-center text-sm font-semibold text-vocali-teal">
                 Preferences saved on this device.
               </p>
             ) : null}
@@ -382,7 +382,7 @@ function SettingsContent({
                   strokeWidth={3}
                 />
                 <div>
-                  <p className="text-sm font-black text-vocali-orange">
+                  <p className="text-sm font-semibold text-vocali-orange">
                     Delete account permanently
                   </p>
                   <p className="mt-1 text-xs font-bold leading-4 text-vocali-muted">
@@ -434,7 +434,7 @@ function SettingsContent({
 
         <Link
           href="/profile"
-          className="mt-auto flex h-16 w-full items-center justify-center gap-3 text-base font-black text-vocali-teal"
+          className="mt-auto flex h-16 w-full items-center justify-center gap-3 text-base font-semibold text-vocali-teal"
         >
           Back to profile
         </Link>
@@ -460,7 +460,7 @@ function SettingsContent({
             <div className="w-full max-w-[430px] rounded-panel bg-white p-5 shadow-[0_24px_60px_rgb(7_50_71/0.3)]">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-black text-vocali-orange">
+                  <p className="text-sm font-semibold text-vocali-orange">
                     Permanent action
                   </p>
                   <h2
@@ -486,14 +486,14 @@ function SettingsContent({
                 DELETE to continue.
               </p>
               <div className="mt-4 rounded-control border border-vocali-orange/25 bg-vocali-orange/10 p-3">
-                <p className="text-sm font-black leading-5 text-vocali-teal-deep">
+                <p className="text-sm font-semibold leading-5 text-vocali-teal-deep">
                   Deleting your Vocali account does not cancel billing through Apple.
                 </p>
                 <a
                   href="https://apps.apple.com/account/subscriptions"
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 inline-flex min-h-8 items-center text-sm font-black text-vocali-teal underline underline-offset-4"
+                  className="mt-2 inline-flex min-h-8 items-center text-sm font-semibold text-vocali-teal underline underline-offset-4"
                 >
                   Manage Apple subscription
                 </a>
@@ -508,7 +508,7 @@ function SettingsContent({
                   }
                   autoComplete="off"
                   placeholder="DELETE"
-                  className="h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-orange"
+                  className="h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-semibold text-vocali-teal-deep outline-none focus:border-vocali-orange"
                 />
               </label>
               {deleteError ? <p role="alert" className="mt-3 text-sm font-bold leading-5 text-vocali-teal-deep">{deleteError}</p> : null}
@@ -556,7 +556,7 @@ function SettingsLink({
     >
       <div className="flex items-center gap-3">
         <Icon className="h-5 w-5 shrink-0 text-vocali-teal" strokeWidth={3} />
-        <p className="text-sm font-black text-vocali-teal-deep">{label}</p>
+        <p className="text-sm font-semibold text-vocali-teal-deep">{label}</p>
       </div>
       <ChevronRightIcon />
     </Link>
@@ -576,7 +576,7 @@ function PreferenceChoices<T extends FocusArea | DailyGoal>({
 }) {
   return (
     <div>
-      <p className="text-sm font-black text-vocali-teal-deep">{label}</p>
+      <p className="text-sm font-semibold text-vocali-teal-deep">{label}</p>
       <div className="mt-2 space-y-2">
         {options.map((option) => {
           const isSelected = option === selectedValue;
@@ -624,7 +624,7 @@ function SettingsAction({
           strokeWidth={3}
         />
         <div>
-          <p className="text-sm font-black text-vocali-teal-deep">{label}</p>
+          <p className="text-sm font-semibold text-vocali-teal-deep">{label}</p>
         </div>
       </div>
       <ChevronRightIcon />
@@ -681,7 +681,7 @@ function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-base font-black text-vocali-teal"
+            className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-base font-semibold text-vocali-teal"
           >
             Cancel
           </button>

@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
                 </button>
               </form>
             ) : (
-              <p className="mt-5 rounded-control bg-vocali-teal/10 p-4 text-sm font-black text-vocali-teal">
+              <p className="mt-5 rounded-control bg-vocali-teal/10 p-4 text-sm font-semibold text-vocali-teal">
                 {message}
               </p>
             )}
@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
 
           <Link
             href="/settings"
-            className="mt-4 flex h-14 items-center justify-center text-base font-black text-vocali-teal"
+            className="mt-4 flex h-14 items-center justify-center text-base font-semibold text-vocali-teal"
           >
             Back to Settings
           </Link>
@@ -128,7 +128,7 @@ function PasswordInput({
 }) {
   return (
     <label className="block">
-      <span className="text-sm font-black text-vocali-teal-deep">{label}</span>
+      <span className="text-sm font-semibold text-vocali-teal-deep">{label}</span>
       <input
         type="password"
         value={value}
@@ -136,7 +136,7 @@ function PasswordInput({
         autoComplete="new-password"
         minLength={8}
         required
-        className="mt-2 h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-teal"
+        className="mt-2 h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-semibold text-vocali-teal-deep outline-none focus:border-vocali-teal"
       />
     </label>
   );

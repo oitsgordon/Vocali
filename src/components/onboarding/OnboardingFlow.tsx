@@ -201,7 +201,7 @@ export function OnboardingFlow() {
         <StepDots activeStep={step} />
       </div>
 
-      {step > 0 ? <button type="button" onClick={() => setStep((current) => Math.max(0, current - 1))} className="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-black text-vocali-teal"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back</button> : null}
+      {step > 0 ? <button type="button" onClick={() => setStep((current) => Math.max(0, current - 1))} className="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-vocali-teal"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back</button> : null}
 
       {step === 0 ? (
         <WelcomeStep onNext={() => setStep(1)} />
@@ -265,7 +265,7 @@ function MicCheckStep({
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white text-vocali-orange shadow-vocali-card">
           <Mic aria-hidden="true" className="h-10 w-10" strokeWidth={3} />
         </div>
-        <p className="mt-7 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           Quick mic check
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
@@ -274,7 +274,7 @@ function MicCheckStep({
         <p className="mx-auto mt-4 max-w-xs text-lg font-bold leading-7 text-vocali-muted">
           {isBlocked
             ? getMicrophoneAccessHelp(status)
-            : "We only record while you practise, and only you hear the replay."}
+            : "Only you hear your replay."}
         </p>
       </div>
 
@@ -301,7 +301,7 @@ function MicCheckStep({
         <button
           type="button"
           onClick={onContinue}
-          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal"
+          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-bold text-vocali-teal"
         >
           {isBlocked ? "Continue without mic" : "Not now"}
         </button>
@@ -338,7 +338,7 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
         </button>
         <Link
           href="/login?mode=login"
-          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal transition hover:bg-white"
+          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-bold text-vocali-teal transition hover:bg-white"
         >
           I already have an account
         </Link>
@@ -374,7 +374,7 @@ function ChoiceStep<T extends string>({
         <div className="mx-auto flex justify-center">
           <Mascot mood="thinking" size="5rem" />
         </div>
-        <p className="mt-7 text-center text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           {eyebrow}
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
@@ -397,7 +397,7 @@ function ChoiceStep<T extends string>({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelect(option)}
-              className={`flex min-h-16 w-full items-center justify-between gap-4 rounded-control p-4 text-left text-base font-black shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
+              className={`flex min-h-16 w-full items-center justify-between gap-4 rounded-control p-4 text-left text-base font-semibold shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
                 isSelected
                   ? "bg-vocali-teal-deep text-white"
                   : "bg-white text-vocali-teal-deep"
@@ -460,7 +460,7 @@ function QuickRepStep({
         <div className="mx-auto flex justify-center">
           <Mascot mood="celebrating" size="5rem" />
         </div>
-        <p className="mt-7 text-center text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           First rep
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
@@ -472,7 +472,7 @@ function QuickRepStep({
       </div>
 
       <div className="mt-8 rounded-panel bg-white p-5 text-left shadow-vocali-card">
-        <p className="text-xs font-black uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-vocali-teal">
           {focus}
         </p>
         <p className="mt-3 text-2xl font-black leading-tight tracking-[-0.04em] text-vocali-teal-deep">
@@ -506,7 +506,7 @@ function QuickRepStep({
         <button
           type="button"
           onClick={onSkip}
-          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal"
+          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-bold text-vocali-teal"
         >
           Skip for now
         </button>

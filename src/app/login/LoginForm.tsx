@@ -91,7 +91,7 @@ export function LoginForm({
     }
 
     if (isSignup && password !== confirmedPassword) {
-      setMessage("Passwords do not match yet. Please retype them.");
+      setMessage("Passwords don't match yet.");
       setIsSubmitting(false);
       return;
     }
@@ -174,12 +174,12 @@ export function LoginForm({
     const trimmedEmail = email.trim();
 
     if (!trimmedEmail) {
-      setMessage("Enter your email address first, then request a reset link.");
+      setMessage("Enter your email first.");
       return;
     }
 
     if (!captchaToken) {
-      setMessage("Complete the security check to request a reset link.");
+      setMessage("Finish the security check first.");
       return;
     }
 
@@ -201,7 +201,7 @@ export function LoginForm({
     }
     setMessage(
       result.ok
-        ? "If an account exists for that email, a password reset link is on its way."
+        ? "If that email has an account, a reset link is on its way."
         : result.error,
     );
   }
@@ -422,7 +422,7 @@ export function LoginForm({
                 setCaptchaResetKey((value) => value + 1);
                 setMessage(null);
               }}
-              className="font-black text-vocali-teal"
+              className="font-semibold text-vocali-teal"
             >
               {isSignup ? "Log in" : "Create account"}
             </button>

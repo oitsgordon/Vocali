@@ -18,7 +18,7 @@ export function PrimaryButton({
       className={
         variant === "primary"
           ? "flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta transition hover:-translate-y-0.5"
-          : "flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal transition hover:bg-white"
+          : "flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-bold text-vocali-teal transition hover:bg-white"
       }
     >
       {children}

@@ -87,7 +87,7 @@ describe("subscription interactions", () => {
     fireEvent.click(confirm); fireEvent.click(confirm);
     expect(mocks.purchase).toHaveBeenCalledExactlyOnceWith("monthly");
     resolve({ ok: true });
-    await waitFor(() => expect(screen.getByText(/Your request was accepted/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Request sent/)).toBeTruthy());
     expect(screen.getByRole("button", { name: /^Annual/ }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("link", { name: "Cancel subscription" }).getAttribute("href")).toBe("https://apps.apple.com/account/subscriptions");
   });
@@ -101,7 +101,7 @@ describe("subscription interactions", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Monthly/ }));
     fireEvent.click(screen.getByRole("button", { name: "Review plan change" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm with Apple" }));
-    await waitFor(() => expect(screen.getByText(/Plan change cancelled/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Cancelled. You weren.t charged/)).toBeTruthy());
   });
   it("does not allow switching when prices or subscription status are unknown", () => {
     mocks.state.offering = null;

@@ -53,11 +53,11 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
       <section className="vocali-safe-top vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-7 sm:min-h-[860px]">
         <header className="flex items-center gap-2.5">
           <VocaliLogo size="xs" variant="mark" />
-          <p className="text-base font-black text-vocali-teal-deep">Support</p>
+          <p className="text-base font-semibold text-vocali-teal-deep">Support</p>
         </header>
 
         <div className="mt-6">
-          <p className="text-lg font-black text-vocali-teal">Vocali support</p>
+          <p className="text-lg font-bold text-vocali-teal">Vocali support</p>
           <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
             Help when you need it.
           </h1>
@@ -111,13 +111,13 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                   </p>
                   <a
                     href={`mailto:${supportEmail}`}
-                    className="mt-3 inline-flex text-sm font-black text-vocali-orange"
+                    className="mt-3 inline-flex text-sm font-semibold text-vocali-orange"
                   >
                     {supportEmail}
                   </a>
                 </>
               ) : (
-                <p className="mt-2 text-sm font-black leading-5 text-vocali-orange">
+                <p className="mt-2 text-sm font-semibold leading-5 text-vocali-orange">
                   A monitored support email must be configured before public
                   release.
                 </p>
