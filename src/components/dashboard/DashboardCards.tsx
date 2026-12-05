@@ -38,7 +38,7 @@ export function StreakCard() {
   const week = ["M", "T", "W", "T", "F", "S", "S"];
 
   return (
-    <section className="rounded-[1.75rem] border border-white/70 bg-white p-5 shadow-vocali-card">
+    <section className="rounded-panel border border-white/70 bg-white p-5 shadow-vocali-card">
       <div className="flex items-center gap-4">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#ffe6b8]">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ffd27b] text-vocali-orange">
@@ -84,7 +84,7 @@ export function TodayChallengeCard() {
   const challengeHref = `${practiceRoute}&challenge=${challenge.id}`;
 
   return (
-    <section className="rounded-[1.75rem] border border-white/70 bg-white p-5 shadow-vocali-card">
+    <section className="rounded-panel border border-white/70 bg-white p-5 shadow-vocali-card">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-black text-vocali-teal">Today&apos;s Challenge</h2>
         <span className="rounded-full bg-vocali-teal/15 px-4 py-2 text-sm font-black text-vocali-teal">
@@ -92,16 +92,16 @@ export function TodayChallengeCard() {
         </span>
       </div>
       <Link href={challengeHref} className="flex items-center gap-2.5">
-        <div className="relative h-[5.5rem] w-[5.5rem] shrink-0 overflow-hidden rounded-[1.15rem] bg-gradient-to-br from-[#bff3e9] to-[#4eb8ad]">
+        <div className="relative h-[5.5rem] w-[5.5rem] shrink-0 overflow-hidden rounded-control bg-gradient-to-br from-[#bff3e9] to-[#4eb8ad]">
           <div className="absolute bottom-0 left-0 h-12 w-[5.5rem] bg-[#087f78]" />
           <div className="absolute bottom-5 left-4 h-14 w-14 rotate-45 bg-[#0b6f67]" />
           <div className="absolute right-3 top-5 h-8 w-11 rounded-full bg-white/80" />
-          <div className="absolute bottom-6 right-2 flex h-10 w-12 items-center justify-center rounded-[0.9rem] bg-white text-vocali-teal">
+          <div className="absolute bottom-6 right-2 flex h-10 w-12 items-center justify-center rounded-control bg-white text-vocali-teal">
             <MessageCircle className="h-6 w-6 fill-white" />
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[1.05rem] font-black leading-[1.08] tracking-[-0.01em] text-vocali-teal-deep">
+          <h3 className="text-lg font-black leading-[1.08] tracking-[-0.01em] text-vocali-teal-deep">
             {challenge.prompt}
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold text-vocali-muted">
@@ -142,22 +142,22 @@ export function DailyChallengeHero() {
 
   if (completedAttempt) {
     return (
-      <section className="rounded-[2rem] bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.18)]">
+      <section className="rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.18)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm font-black text-[#8be4dd]">
               Today&apos;s action
             </p>
-            <h1 className="mt-2 text-[2.1rem] font-black leading-[1.05] tracking-[-0.04em]">
+            <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em]">
               Daily challenge complete
             </h1>
           </div>
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-vocali-orange">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control bg-white/12 text-vocali-orange">
             <CheckCircle2 className="h-8 w-8" strokeWidth={3} />
           </div>
         </div>
 
-        <div className="mt-5 rounded-[1.4rem] bg-white p-4 text-vocali-teal-deep">
+        <div className="mt-5 rounded-card bg-white p-4 text-vocali-teal-deep">
           <p className="text-sm font-black uppercase tracking-[0.12em] text-vocali-muted">
             Today&apos;s note
           </p>
@@ -171,7 +171,7 @@ export function DailyChallengeHero() {
 
         <Link
           href="/practice"
-          className="mt-5 flex h-[3.75rem] w-full touch-manipulation items-center justify-center gap-3 rounded-[1.2rem] bg-vocali-orange px-5 text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)] transition active:scale-[0.99]"
+          className="mt-5 flex h-[3.75rem] w-full touch-manipulation items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta transition active:scale-[0.99]"
         >
           Practice more
           <ArrowRight className="h-6 w-6" strokeWidth={3} />
@@ -181,19 +181,19 @@ export function DailyChallengeHero() {
   }
 
   return (
-    <section className="rounded-[2rem] bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.18)]">
+    <section className="rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.18)]">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm font-black text-[#8be4dd]">
             Today&apos;s challenge
           </p>
-          <h1 className="mt-2 text-[2rem] font-black leading-[1.05] tracking-[-0.04em]">
+          <h1 className="mt-2 text-3xl font-black leading-[1.05] tracking-[-0.04em]">
             Build your speaking confidence
           </h1>
         </div>
       </div>
 
-      <div className="mt-5 rounded-[1.35rem] bg-white p-4 text-vocali-teal-deep">
+      <div className="mt-5 rounded-card bg-white p-4 text-vocali-teal-deep">
         <p className="text-xs font-black uppercase tracking-[0.12em] text-vocali-muted/85">
           Today&apos;s prompt
         </p>
@@ -207,7 +207,7 @@ export function DailyChallengeHero() {
 
       <Link
         href={getDailyChallengeSessionHref(dailyChallenge)}
-        className="mt-5 flex h-[3.75rem] w-full touch-manipulation items-center justify-center gap-3 rounded-[1.2rem] bg-vocali-orange px-5 text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)] transition active:scale-[0.99] hover:-translate-y-0.5"
+        className="mt-5 flex h-[3.75rem] w-full touch-manipulation items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta transition active:scale-[0.99] hover:-translate-y-0.5"
       >
         Start daily challenge
         <ArrowRight className="h-6 w-6" strokeWidth={3} />
@@ -223,7 +223,7 @@ export function ProgressPreviewCard() {
 
   if (hasLoadedAttempts && attempts.length === 0) {
     return (
-      <section className="rounded-[1.75rem] border border-white/70 bg-white p-5 shadow-vocali-card">
+      <section className="rounded-panel border border-white/70 bg-white p-5 shadow-vocali-card">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-black text-vocali-teal-deep">Progress</h2>
           <BarChart3 className="h-6 w-6 text-vocali-teal" />
@@ -242,14 +242,14 @@ export function ProgressPreviewCard() {
   ];
 
   return (
-    <section className="rounded-[1.75rem] border border-white/70 bg-white p-5 shadow-vocali-card">
+    <section className="rounded-panel border border-white/70 bg-white p-5 shadow-vocali-card">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-black text-vocali-teal-deep">Progress</h2>
         <BarChart3 className="h-6 w-6 text-vocali-teal" />
       </div>
       <div className="grid grid-cols-3 gap-3">
         {localProgress.map((item) => (
-          <div key={item.label} className="rounded-[1.1rem] bg-vocali-cream p-3 text-center">
+          <div key={item.label} className="rounded-control bg-vocali-cream p-3 text-center">
             <p className="text-2xl font-black tracking-[-0.04em] text-vocali-teal-deep">
               {item.value}
             </p>
@@ -273,7 +273,7 @@ export function RecentFeedbackCard() {
     : "Complete a short prompt and your latest coaching note will appear here.";
 
   return (
-    <section className="rounded-[1.75rem] border border-white/70 bg-white p-5 shadow-vocali-card">
+    <section className="rounded-panel border border-white/70 bg-white p-5 shadow-vocali-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -286,7 +286,7 @@ export function RecentFeedbackCard() {
             {category}
           </p>
         </div>
-        <span className="mt-0.5 max-w-[7.25rem] shrink-0 rounded-full bg-vocali-teal/10 px-2.5 py-1 text-[0.68rem] font-black leading-3 text-vocali-teal">
+        <span className="mt-0.5 max-w-[7.25rem] shrink-0 rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-black leading-3 text-vocali-teal">
           {label}
         </span>
       </div>

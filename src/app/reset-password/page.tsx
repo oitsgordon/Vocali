@@ -50,20 +50,20 @@ export default function ResetPasswordPage() {
         <section className="vocali-safe-top vocali-safe-bottom mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-7 pt-8 sm:min-h-[760px]">
           <div className="flex items-center justify-center gap-2">
             <VocaliLogo size="xs" variant="mark" />
-            <span className="text-xl font-extrabold text-vocali-teal-deep">
+            <span className="text-xl font-black text-vocali-teal-deep">
               Vocali
             </span>
           </div>
 
-          <div className="mt-8 rounded-[1.5rem] bg-white p-5 shadow-vocali-card">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-vocali-teal/12 text-vocali-teal">
+          <div className="mt-8 rounded-card bg-white p-5 shadow-vocali-card">
+            <div className="flex h-14 w-14 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
               {isComplete ? (
                 <CheckCircle2 className="h-7 w-7" strokeWidth={3} />
               ) : (
                 <KeyRound className="h-7 w-7" strokeWidth={3} />
               )}
             </div>
-            <h1 className="mt-5 text-[2rem] font-black tracking-[-0.04em] text-vocali-teal-deep">
+            <h1 className="mt-5 text-3xl font-black tracking-[-0.04em] text-vocali-teal-deep">
               Update password
             </h1>
             <p className="mt-2 text-sm font-bold leading-6 text-vocali-muted">
@@ -83,14 +83,14 @@ export default function ResetPasswordPage() {
                   onChange={setConfirmation}
                 />
                 {message ? (
-                  <p className="rounded-[1rem] bg-vocali-orange/10 p-3 text-sm font-bold leading-5 text-vocali-orange">
+                  <p className="rounded-control bg-vocali-orange/10 p-3 text-sm font-bold leading-5 text-vocali-orange">
                     {message}
                   </p>
                 ) : null}
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex h-14 w-full items-center justify-center gap-2 rounded-[1.1rem] bg-vocali-orange px-5 text-base font-black text-white disabled:opacity-60"
+                  className="flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-white disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <Loader2 className="h-5 w-5 animate-spin" strokeWidth={3} />
@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
                 </button>
               </form>
             ) : (
-              <p className="mt-5 rounded-[1rem] bg-vocali-teal/10 p-4 text-sm font-black text-vocali-teal">
+              <p className="mt-5 rounded-control bg-vocali-teal/10 p-4 text-sm font-black text-vocali-teal">
                 {message}
               </p>
             )}
@@ -136,7 +136,7 @@ function PasswordInput({
         autoComplete="new-password"
         minLength={8}
         required
-        className="mt-2 h-12 w-full rounded-[1rem] border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-teal"
+        className="mt-2 h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-teal"
       />
     </label>
   );

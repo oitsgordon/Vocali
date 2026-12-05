@@ -27,8 +27,8 @@ export default function ProfilePage() {
     <AuthGate>
       <ScreenFrame withNavPadding>
         <section className="vocali-safe-top px-5 pb-8 pt-7">
-          <div className="rounded-[2rem] bg-white p-5 text-center shadow-vocali-card">
-            <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-[2rem] bg-gradient-to-br from-[#5adfd4] to-vocali-teal text-white shadow-[0_18px_35px_rgb(0_167_165/0.22)]">
+          <div className="rounded-panel bg-white p-5 text-center shadow-vocali-card">
+            <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-panel bg-gradient-to-br from-[#5adfd4] to-vocali-teal text-white shadow-[0_18px_35px_rgb(0_167_165/0.22)]">
               <Mic className="h-14 w-14" strokeWidth={3} />
             </div>
             <h1 className="mt-5 text-4xl font-black tracking-[-0.04em] text-vocali-teal-deep">
@@ -64,9 +64,9 @@ function GoalSummaryCard({
   ];
 
   return (
-    <section className="rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+    <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-vocali-teal/12 text-vocali-teal">
+        <div className="flex h-12 w-12 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
           <Target className="h-7 w-7" strokeWidth={3} />
         </div>
         <h2 className="text-xl font-black text-vocali-teal-deep">Your goal</h2>
@@ -75,7 +75,7 @@ function GoalSummaryCard({
         {goals.map((goal) => (
           <div
             key={goal}
-            className="rounded-[1rem] bg-vocali-cream px-4 py-3 text-sm font-black text-vocali-teal-deep"
+            className="rounded-control bg-vocali-cream px-4 py-3 text-sm font-black text-vocali-teal-deep"
           >
             {goal}
           </div>
@@ -87,9 +87,9 @@ function GoalSummaryCard({
 
 function MotivationCard() {
   return (
-    <section className="rounded-[1.75rem] bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
+    <section className="rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-vocali-orange">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-white/12 text-vocali-orange">
           <ShieldCheck className="h-7 w-7" strokeWidth={3} />
         </div>
         <div>
@@ -111,7 +111,7 @@ function FutureSettingsCard() {
   ];
 
   return (
-    <section className="rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+    <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <h2 className="text-xl font-black text-vocali-teal-deep">Settings</h2>
       <p className="mt-1 text-sm font-bold leading-5 text-vocali-muted">
         {auth.user
@@ -119,7 +119,7 @@ function FutureSettingsCard() {
           : "Sign in to sync progress across devices."}
       </p>
       {auth.syncMessage ? (
-        <div className="mt-4 rounded-[1rem] bg-vocali-orange/10 p-3">
+        <div className="mt-4 rounded-control bg-vocali-orange/10 p-3">
           <p className="text-sm font-black leading-5 text-vocali-orange">
             {auth.syncMessage}
           </p>
@@ -142,7 +142,7 @@ function FutureSettingsCard() {
             <Link
               key={row.label}
               href={row.href}
-              className="flex min-h-12 items-center justify-between rounded-[1rem] bg-vocali-cream px-4 py-3 text-vocali-muted"
+              className="flex min-h-12 items-center justify-between rounded-control bg-vocali-cream px-4 py-3 text-vocali-muted"
             >
               <div className="flex items-center gap-3">
                 <Icon className="h-5 w-5" strokeWidth={3} />
@@ -156,7 +156,7 @@ function FutureSettingsCard() {
           <div
             role="group"
             aria-label="Confirm log out"
-            className="rounded-[1rem] bg-vocali-cream px-4 py-3"
+            className="rounded-control bg-vocali-cream px-4 py-3"
           >
             <p className="text-sm font-black text-vocali-teal-deep">
               Log out of Vocali on this device?
@@ -165,14 +165,14 @@ function FutureSettingsCard() {
               <button
                 type="button"
                 onClick={() => setIsConfirmingLogOut(false)}
-                className="flex min-h-11 items-center justify-center rounded-[0.9rem] border-2 border-vocali-teal bg-white text-sm font-black text-vocali-teal"
+                className="flex min-h-11 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-sm font-black text-vocali-teal"
               >
                 Stay
               </button>
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="flex min-h-11 items-center justify-center rounded-[0.9rem] bg-vocali-orange text-sm font-black text-white"
+                className="flex min-h-11 items-center justify-center rounded-control bg-vocali-orange text-sm font-black text-white"
               >
                 Log out
               </button>
@@ -182,7 +182,7 @@ function FutureSettingsCard() {
           <button
             type="button"
             onClick={() => setIsConfirmingLogOut(true)}
-            className="flex min-h-12 w-full items-center justify-between rounded-[1rem] bg-vocali-cream px-4 py-3 text-vocali-muted"
+            className="flex min-h-12 w-full items-center justify-between rounded-control bg-vocali-cream px-4 py-3 text-vocali-muted"
           >
             <div className="flex items-center gap-3">
               <LogOut className="h-5 w-5" strokeWidth={3} />
@@ -193,7 +193,7 @@ function FutureSettingsCard() {
         ) : (
           <Link
             href="/login"
-            className="flex min-h-12 items-center justify-between rounded-[1rem] bg-vocali-cream px-4 py-3 text-vocali-muted"
+            className="flex min-h-12 items-center justify-between rounded-control bg-vocali-cream px-4 py-3 text-vocali-muted"
           >
             <div className="flex items-center gap-3">
               <LogOut className="h-5 w-5 rotate-180" strokeWidth={3} />

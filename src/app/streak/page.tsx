@@ -98,7 +98,7 @@ export default function StreakCelebrationPage() {
             {streakStatus.count === 1 ? "day" : "days"} of showing up.
           </p>
 
-          <div className="vocali-streak-week mt-4 flex w-full max-w-xs justify-between rounded-[1rem] bg-white/7 px-3 py-2.5 sm:mt-7 sm:rounded-[1.2rem] sm:px-3.5 sm:py-3">
+          <div className="vocali-streak-week mt-4 flex w-full max-w-xs justify-between rounded-control bg-white/7 px-3 py-2.5 sm:mt-7 sm:rounded-control sm:px-3.5 sm:py-3">
             {week.map((day, index) => {
               const isComplete = completedWeekdays.has(index);
 
@@ -107,7 +107,7 @@ export default function StreakCelebrationPage() {
                   key={`${day}-${index}`}
                   className="flex flex-col items-center gap-1.5 sm:gap-2"
                 >
-                  <span className="text-[0.68rem] font-black text-white/58 sm:text-xs">
+                  <span className="text-2xs font-black text-white/58 sm:text-xs">
                     {day}
                   </span>
                   <span
@@ -130,13 +130,13 @@ export default function StreakCelebrationPage() {
         <div className="vocali-streak-actions shrink-0 space-y-2.5 sm:space-y-3">
           <Link
             href="/home"
-            className="flex h-[3.25rem] w-full items-center justify-center rounded-[1.05rem] bg-vocali-orange px-5 text-base font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.24)] sm:h-[3.75rem] sm:rounded-[1.2rem] sm:text-lg"
+            className="flex h-[3.25rem] w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta sm:h-[3.75rem] sm:rounded-control sm:text-lg"
           >
             Continue
           </Link>
           <Link
             href="/practice"
-            className="flex h-11 min-h-11 w-full items-center justify-center rounded-[1rem] border-2 border-white/24 bg-white/7 px-5 text-sm font-black text-white sm:h-13 sm:min-h-13 sm:rounded-[1.1rem] sm:text-base"
+            className="flex h-11 min-h-11 w-full items-center justify-center rounded-control border-2 border-white/24 bg-white/7 px-5 text-sm font-black text-white sm:h-13 sm:min-h-13 sm:rounded-control sm:text-base"
           >
             Practice more
           </Link>

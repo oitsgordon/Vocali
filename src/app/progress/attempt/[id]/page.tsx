@@ -45,7 +45,7 @@ export default function AttemptDetailPage() {
           <section className="vocali-safe-top vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-7 sm:min-h-[860px]">
             <AttemptHeader />
             <div className="flex flex-1 items-center justify-center">
-              <p className="text-base font-black text-vocali-muted">
+              <p className="text-base font-bold text-vocali-muted">
                 Loading attempt...
               </p>
             </div>
@@ -61,7 +61,7 @@ export default function AttemptDetailPage() {
         <section className="vocali-safe-top vocali-safe-bottom min-h-dvh px-5 pb-7 pt-7 sm:min-h-[860px]">
         <AttemptHeader />
 
-        <div className="mt-7 rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+        <div className="mt-7 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex flex-wrap gap-2">
             <span className="rounded-full bg-vocali-teal/12 px-3 py-1.5 text-xs font-black text-vocali-teal">
               {attempt.category}
@@ -71,7 +71,7 @@ export default function AttemptDetailPage() {
             </span>
           </div>
 
-          <h1 className="mt-4 text-[1.95rem] font-black leading-[1.08] tracking-[-0.04em] text-vocali-teal-deep">
+          <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-[-0.04em] text-vocali-teal-deep">
             {attempt.prompt}
           </h1>
 
@@ -106,7 +106,7 @@ function AttemptHeader() {
     <header className="flex items-center justify-between">
       <Link
         href="/progress"
-        className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
+        className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
         aria-label="Back to progress"
       >
         <ArrowLeft className="h-5 w-5" strokeWidth={3} />
@@ -125,10 +125,10 @@ function MissingAttemptState() {
       <section className="vocali-safe-top vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-7 sm:min-h-[860px]">
         <AttemptHeader />
         <div className="flex flex-1 flex-col items-center justify-center text-center">
-          <div className="flex h-20 w-20 items-center justify-center rounded-[1.5rem] bg-vocali-teal/12 text-vocali-teal">
+          <div className="flex h-20 w-20 items-center justify-center rounded-card bg-vocali-teal/12 text-vocali-teal">
             <Mic className="h-10 w-10" strokeWidth={3} />
           </div>
-          <h1 className="mt-6 text-[2.1rem] font-black leading-[1.08] tracking-[-0.04em] text-vocali-teal-deep">
+          <h1 className="mt-6 text-4xl font-black leading-[1.08] tracking-[-0.04em] text-vocali-teal-deep">
             Attempt not found.
           </h1>
           <p className="mt-3 max-w-xs text-base font-bold leading-6 text-vocali-muted">
@@ -137,7 +137,7 @@ function MissingAttemptState() {
         </div>
         <Link
           href="/progress"
-          className="flex h-16 w-full items-center justify-center rounded-[1.2rem] bg-vocali-orange text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)]"
+          className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange text-lg font-black text-white shadow-vocali-cta"
         >
           Back to progress
         </Link>
@@ -156,9 +156,9 @@ function SummaryMeta({
   value: string;
 }) {
   return (
-    <div className="rounded-[1.15rem] bg-vocali-cream/75 p-3">
+    <div className="rounded-control bg-vocali-cream/75 p-3">
       <Icon className="h-5 w-5 text-vocali-teal" strokeWidth={3} />
-      <p className="mt-2 text-[0.68rem] font-black uppercase tracking-[0.1em] text-vocali-muted">
+      <p className="mt-2 text-2xs font-black uppercase tracking-[0.1em] text-vocali-muted">
         {label}
       </p>
       <p className="mt-1 text-sm font-black leading-5 text-vocali-teal-deep">
@@ -170,7 +170,7 @@ function SummaryMeta({
 
 function TryNextCard({ nextAction }: { nextAction?: string }) {
   return (
-    <section className="rounded-[1.5rem] bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
+    <section className="rounded-card bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
       <p className="text-sm font-black text-[#8be4dd]">Try next</p>
       <p className="mt-2 text-xl font-black leading-7">
         {nextAction ||
@@ -184,7 +184,7 @@ function TranscriptSection({ attempt }: { attempt: LocalAttempt }) {
   const transcript = attempt.transcript?.trim();
 
   return (
-    <section className="rounded-[1.5rem] bg-white p-5 shadow-vocali-card">
+    <section className="rounded-card bg-white p-5 shadow-vocali-card">
       <h2 className="text-xl font-black text-vocali-teal-deep">Transcript</h2>
       {attempt.transcriptStatus === "ready" && transcript ? (
         <ExpandableTranscript
@@ -194,7 +194,7 @@ function TranscriptSection({ attempt }: { attempt: LocalAttempt }) {
           className="[&>p]:text-vocali-muted"
         />
       ) : (
-        <p className="mt-3 rounded-[1rem] bg-vocali-cream/75 p-4 text-sm font-bold leading-5 text-vocali-muted">
+        <p className="mt-3 rounded-control bg-vocali-cream/75 p-4 text-sm font-bold leading-5 text-vocali-muted">
           Transcript unavailable for this attempt.
         </p>
       )}
@@ -222,7 +222,7 @@ function FeedbackSection({ attempt }: { attempt: LocalAttempt }) {
   );
 
   return (
-    <section className="rounded-[1.5rem] bg-white p-5 shadow-vocali-card">
+    <section className="rounded-card bg-white p-5 shadow-vocali-card">
       <h2 className="text-xl font-black text-vocali-teal-deep">Feedback</h2>
       {metrics && measuredInsights ? (
         <MetricsRow
@@ -230,7 +230,7 @@ function FeedbackSection({ attempt }: { attempt: LocalAttempt }) {
           timeUsedContext={measuredInsights.timeUsedContext}
         />
       ) : (
-        <p className="mt-3 rounded-[1rem] bg-vocali-cream/75 p-4 text-sm font-bold leading-5 text-vocali-muted">
+        <p className="mt-3 rounded-control bg-vocali-cream/75 p-4 text-sm font-bold leading-5 text-vocali-muted">
           No transcript came through for this attempt, so nothing was measured.
         </p>
       )}
@@ -241,7 +241,7 @@ function FeedbackSection({ attempt }: { attempt: LocalAttempt }) {
               <p className="text-sm font-black text-vocali-teal-deep">
                 {title}
               </p>
-              <span className="rounded-full bg-vocali-teal/10 px-2.5 py-1 text-[0.68rem] font-black leading-3 text-vocali-teal">
+              <span className="rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-black leading-3 text-vocali-teal">
                 {signal?.label ?? "Noted"}
               </span>
             </div>
@@ -249,7 +249,7 @@ function FeedbackSection({ attempt }: { attempt: LocalAttempt }) {
               {signal?.note ?? "Feedback for this signal was not saved."}
             </p>
             {breakdown ? (
-              <p className="mt-2 rounded-[0.9rem] bg-vocali-cream/75 px-3 py-2 text-xs font-black leading-4 text-vocali-muted">
+              <p className="mt-2 rounded-control bg-vocali-cream/75 px-3 py-2 text-xs font-black leading-4 text-vocali-muted">
                 {breakdown}
               </p>
             ) : null}
@@ -286,7 +286,7 @@ function MetricsRow({
   timeUsedContext: string;
 }) {
   return (
-    <div className="mt-4 rounded-[1.1rem] bg-vocali-cream/70 p-4">
+    <div className="mt-4 rounded-control bg-vocali-cream/70 p-4">
       <p className="text-sm font-black text-vocali-teal-deep">
         Measured from transcript
       </p>
@@ -304,11 +304,11 @@ function MetricsRow({
 
 function MetricPill({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[0.9rem] bg-white px-2 py-2">
+    <div className="rounded-control bg-white px-2 py-2">
       <p className="text-lg font-black tracking-[-0.03em] text-vocali-teal-deep">
         {value}
       </p>
-      <p className="text-[0.65rem] font-black uppercase tracking-[0.08em] text-vocali-muted">
+      <p className="text-2xs font-black uppercase tracking-[0.08em] text-vocali-muted">
         {label}
       </p>
     </div>
@@ -353,7 +353,7 @@ function RecordingReplay({ attempt }: { attempt: LocalAttempt }) {
   }
 
   return (
-    <section className="rounded-[1.5rem] bg-white p-5 shadow-vocali-card">
+    <section className="rounded-card bg-white p-5 shadow-vocali-card">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-black text-vocali-teal-deep">Replay</h2>

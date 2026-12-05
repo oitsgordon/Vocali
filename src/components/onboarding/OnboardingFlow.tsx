@@ -268,7 +268,7 @@ function MicCheckStep({
         <p className="mt-7 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           Quick mic check
         </p>
-        <h1 className="mx-auto mt-3 max-w-sm text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="mx-auto mt-3 max-w-sm text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
           {isBlocked ? "Mic is off for now" : "Vocali listens, then coaches"}
         </h1>
         <p className="mx-auto mt-4 max-w-xs text-lg font-bold leading-7 text-vocali-muted">
@@ -283,7 +283,7 @@ function MicCheckStep({
           <button
             type="button"
             onClick={onAllow}
-            className="flex h-16 w-full items-center justify-center rounded-[1.15rem] bg-vocali-orange px-6 text-xl font-black text-white shadow-[0_14px_24px_rgb(255_122_26/0.26)]"
+            className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta"
           >
             Try again
           </button>
@@ -292,7 +292,7 @@ function MicCheckStep({
             type="button"
             onClick={onAllow}
             disabled={status === "asking"}
-            className="flex h-16 w-full items-center justify-center gap-2 rounded-[1.15rem] bg-vocali-orange px-6 text-xl font-black text-white shadow-[0_14px_24px_rgb(255_122_26/0.26)] disabled:opacity-55"
+            className="flex h-16 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta disabled:opacity-55"
           >
             {status === "asking" ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
             {status === "asking" ? "Waiting for permission..." : "Allow microphone"}
@@ -301,7 +301,7 @@ function MicCheckStep({
         <button
           type="button"
           onClick={onContinue}
-          className="flex h-16 w-full items-center justify-center rounded-[1.15rem] border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal"
+          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal"
         >
           {isBlocked ? "Continue without mic" : "Not now"}
         </button>
@@ -314,7 +314,7 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
   return (
     <div className="vocali-onboarding-welcome flex flex-1 flex-col justify-between text-center">
       <div>
-        <h1 className="vocali-onboarding-welcome-heading text-[2.65rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="vocali-onboarding-welcome-heading text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
           Build speaking confidence, one short prompt at a time.
         </h1>
         <p className="vocali-onboarding-welcome-copy mx-auto mt-5 max-w-xs text-lg font-bold leading-7 text-vocali-muted">
@@ -332,13 +332,13 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
         <button
           type="button"
           onClick={onNext}
-          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-[1.15rem] bg-vocali-orange px-6 text-xl font-black text-white shadow-[0_14px_24px_rgb(255_122_26/0.26)] transition hover:-translate-y-0.5"
+          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta transition hover:-translate-y-0.5"
         >
           Get started
         </button>
         <Link
           href="/login?mode=login"
-          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-[1.15rem] border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal transition hover:bg-white"
+          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal transition hover:bg-white"
         >
           I already have an account
         </Link>
@@ -377,7 +377,7 @@ function ChoiceStep<T extends string>({
         <p className="mt-7 text-center text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           {eyebrow}
         </p>
-        <h1 className="mx-auto mt-3 max-w-sm text-center text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
           {question}
         </h1>
         {supportText ? (
@@ -397,7 +397,7 @@ function ChoiceStep<T extends string>({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelect(option)}
-              className={`flex min-h-16 w-full items-center justify-between gap-4 rounded-[1.25rem] p-4 text-left text-base font-black shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
+              className={`flex min-h-16 w-full items-center justify-between gap-4 rounded-control p-4 text-left text-base font-black shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
                 isSelected
                   ? "bg-vocali-teal-deep text-white"
                   : "bg-white text-vocali-teal-deep"
@@ -422,7 +422,7 @@ function ChoiceStep<T extends string>({
         <button
           type="button"
           onClick={onNext}
-          className="flex h-16 w-full items-center justify-center rounded-[1.15rem] bg-vocali-orange px-6 text-xl font-black text-white shadow-[0_14px_24px_rgb(255_122_26/0.26)]"
+          className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta"
         >
           {buttonLabel}
         </button>
@@ -463,7 +463,7 @@ function QuickRepStep({
         <p className="mt-7 text-center text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           First rep
         </p>
-        <h1 className="mx-auto mt-3 max-w-sm text-center text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
           Ready for a tiny first rep?
         </h1>
         <p className="mx-auto mt-4 max-w-xs text-center text-lg font-bold leading-7 text-vocali-muted">
@@ -471,14 +471,14 @@ function QuickRepStep({
         </p>
       </div>
 
-      <div className="mt-8 rounded-[1.65rem] bg-white p-5 text-left shadow-vocali-card">
+      <div className="mt-8 rounded-panel bg-white p-5 text-left shadow-vocali-card">
         <p className="text-xs font-black uppercase tracking-[0.14em] text-vocali-teal">
           {focus}
         </p>
         <p className="mt-3 text-2xl font-black leading-tight tracking-[-0.04em] text-vocali-teal-deep">
           {prompt}
         </p>
-        <p className="mt-4 text-sm font-black text-vocali-muted">
+        <p className="mt-4 text-sm font-bold text-vocali-muted">
           15 sec plan &middot; 30 sec speak
         </p>
       </div>
@@ -486,7 +486,7 @@ function QuickRepStep({
       <div className="mt-auto space-y-4 pt-7">
         <TurnstileChallenge onError={onCaptchaError} onToken={onCaptchaToken} />
         {error ? (
-          <p role="alert" className="rounded-[1rem] bg-vocali-orange/10 p-3 text-center text-sm font-bold leading-5 text-vocali-orange">
+          <p role="alert" className="rounded-control bg-vocali-orange/10 p-3 text-center text-sm font-bold leading-5 text-vocali-orange">
             {error}
           </p>
         ) : null}
@@ -494,7 +494,7 @@ function QuickRepStep({
           type="button"
           onClick={onStart}
           disabled={isStarting || (!captchaToken && !hasGuestSession)}
-          className="flex h-16 w-full items-center justify-center gap-2 rounded-[1.15rem] bg-vocali-orange px-6 text-xl font-black text-white shadow-[0_14px_24px_rgb(255_122_26/0.26)] disabled:opacity-55"
+          className="flex h-16 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta disabled:opacity-55"
         >
           {isStarting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
           {isStarting
@@ -506,7 +506,7 @@ function QuickRepStep({
         <button
           type="button"
           onClick={onSkip}
-          className="flex h-16 w-full items-center justify-center rounded-[1.15rem] border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal"
+          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal"
         >
           Skip for now
         </button>

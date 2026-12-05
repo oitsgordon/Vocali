@@ -210,7 +210,7 @@ function SettingsContent({
         <header className="flex items-center justify-between">
           <Link
             href="/profile"
-            className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
+            className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
             aria-label="Back to profile"
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={3} />
@@ -221,14 +221,14 @@ function SettingsContent({
 
         <div className="mt-6">
           <p className="text-lg font-black text-vocali-teal">Settings</p>
-          <h1 className="mt-2 text-[2.5rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+          <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
             Personalise Vocali.
           </h1>
         </div>
 
         {message ? (
           <div
-            className={`mt-5 rounded-[1.1rem] p-4 text-sm font-black ${
+            className={`mt-5 rounded-control p-4 text-sm font-black ${
               message.tone === "success"
                 ? "bg-vocali-teal/12 text-vocali-teal"
                 : "bg-vocali-orange/12 text-vocali-orange"
@@ -238,9 +238,9 @@ function SettingsContent({
           </div>
         ) : null}
 
-        <section className="mt-6 rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+        <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-vocali-teal/12 text-vocali-teal">
+            <div className="flex h-12 w-12 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
               <Pencil className="h-6 w-6" strokeWidth={3} />
             </div>
             <div>
@@ -264,7 +264,7 @@ function SettingsContent({
                     displayName: event.target.value,
                   }))
                 }
-                className="mt-2 h-12 w-full rounded-[1rem] border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-teal"
+                className="mt-2 h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-teal"
                 maxLength={32}
               />
             </label>
@@ -291,7 +291,7 @@ function SettingsContent({
               type="button"
               onClick={handleSavePreferences}
               disabled={savePreferenceStatus !== "idle"}
-              className={`flex h-14 w-full items-center justify-center gap-2 rounded-[1.1rem] px-5 text-base font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)] transition disabled:cursor-not-allowed ${
+              className={`flex h-14 w-full items-center justify-center gap-2 rounded-control px-5 text-base font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)] transition disabled:cursor-not-allowed ${
                 savePreferenceStatus === "saved"
                   ? "bg-vocali-teal shadow-[0_12px_24px_rgb(0_167_165/0.2)]"
                   : "bg-vocali-orange disabled:opacity-85"
@@ -314,9 +314,9 @@ function SettingsContent({
           </div>
         </section>
 
-        <section className="mt-6 rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+        <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-vocali-teal/12 text-vocali-teal">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
               <Crown className="h-6 w-6" strokeWidth={2.75} />
             </div>
             <div>
@@ -340,9 +340,9 @@ function SettingsContent({
           </div>
         </section>
 
-        <section className="mt-6 rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+        <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-vocali-teal/12 text-vocali-teal">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
               <ShieldCheck className="h-6 w-6" strokeWidth={2.75} />
             </div>
             <div>
@@ -374,7 +374,7 @@ function SettingsContent({
                 setDeleteError(null);
                 setIsDeleteDialogOpen(true);
               }}
-              className="flex w-full items-center justify-between gap-4 rounded-[1.1rem] bg-vocali-orange/10 px-4 py-3 text-left"
+              className="flex w-full items-center justify-between gap-4 rounded-control bg-vocali-orange/10 px-4 py-3 text-left"
             >
               <div className="flex items-center gap-3">
                 <UserRoundX
@@ -395,9 +395,9 @@ function SettingsContent({
           </div>
         </section>
 
-        <details className="mt-6 rounded-[1.75rem] bg-white p-5 shadow-vocali-card">
+        <details className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-vocali-teal/12 text-vocali-teal">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
               <HardDrive className="h-6 w-6" strokeWidth={2.75} />
             </div>
             <div className="min-w-0 flex-1">
@@ -457,7 +457,7 @@ function SettingsContent({
             aria-modal="true"
             aria-labelledby="delete-account-title"
           >
-            <div className="w-full max-w-[430px] rounded-[1.75rem] bg-white p-5 shadow-[0_24px_60px_rgb(7_50_71/0.3)]">
+            <div className="w-full max-w-[430px] rounded-panel bg-white p-5 shadow-[0_24px_60px_rgb(7_50_71/0.3)]">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-black text-vocali-orange">
@@ -485,7 +485,7 @@ function SettingsContent({
                 history, transcripts, and metrics. It cannot be undone. Type
                 DELETE to continue.
               </p>
-              <div className="mt-4 rounded-[1rem] border border-vocali-orange/25 bg-vocali-orange/10 p-3">
+              <div className="mt-4 rounded-control border border-vocali-orange/25 bg-vocali-orange/10 p-3">
                 <p className="text-sm font-black leading-5 text-vocali-teal-deep">
                   Deleting your Vocali account does not cancel billing through Apple.
                 </p>
@@ -508,7 +508,7 @@ function SettingsContent({
                   }
                   autoComplete="off"
                   placeholder="DELETE"
-                  className="h-12 w-full rounded-[1rem] border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-orange"
+                  className="h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-black text-vocali-teal-deep outline-none focus:border-vocali-orange"
                 />
               </label>
               {deleteError ? <p role="alert" className="mt-3 text-sm font-bold leading-5 text-vocali-teal-deep">{deleteError}</p> : null}
@@ -518,7 +518,7 @@ function SettingsContent({
                 disabled={
                   deleteConfirmation !== "DELETE" || isDeletingAccount
                 }
-                className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[1.1rem] bg-vocali-orange px-4 text-base font-black text-white disabled:opacity-45"
+                className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-4 text-base font-black text-white disabled:opacity-45"
               >
                 <Trash2 className="h-5 w-5" strokeWidth={3} />
                 {isDeletingAccount
@@ -552,7 +552,7 @@ function SettingsLink({
   return (
     <Link
       href={href}
-      className="flex w-full items-center justify-between gap-4 rounded-[1.1rem] bg-vocali-cream px-4 py-3 text-left"
+      className="flex w-full items-center justify-between gap-4 rounded-control bg-vocali-cream px-4 py-3 text-left"
     >
       <div className="flex items-center gap-3">
         <Icon className="h-5 w-5 shrink-0 text-vocali-teal" strokeWidth={3} />
@@ -587,7 +587,7 @@ function PreferenceChoices<T extends FocusArea | DailyGoal>({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelect(option)}
-              className={`flex min-h-11 w-full items-center justify-between rounded-[1rem] px-4 py-3 text-left text-sm font-black transition ${
+              className={`flex min-h-11 w-full items-center justify-between rounded-control px-4 py-3 text-left text-sm font-bold transition ${
                 isSelected
                   ? "bg-vocali-teal text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
                   : "bg-vocali-cream text-vocali-muted"
@@ -616,7 +616,7 @@ function SettingsAction({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex w-full items-center justify-between gap-4 rounded-[1.1rem] bg-vocali-cream px-4 py-3 text-left transition disabled:opacity-65"
+      className="flex w-full items-center justify-between gap-4 rounded-control bg-vocali-cream px-4 py-3 text-left transition disabled:opacity-65"
     >
       <div className="flex items-center gap-3">
         <Icon
@@ -664,7 +664,7 @@ function ConfirmDialog({
       aria-labelledby="settings-confirm-title"
       aria-describedby="settings-confirm-body"
     >
-      <div className="w-full max-w-[430px] rounded-[1.75rem] bg-white p-5 shadow-[0_24px_60px_rgb(7_50_71/0.3)]">
+      <div className="w-full max-w-[430px] rounded-panel bg-white p-5 shadow-[0_24px_60px_rgb(7_50_71/0.3)]">
         <h2
           id="settings-confirm-title"
           className="text-2xl font-black text-vocali-teal-deep"
@@ -681,14 +681,14 @@ function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="flex h-12 items-center justify-center rounded-[1rem] border-2 border-vocali-teal bg-white text-base font-black text-vocali-teal"
+            className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-base font-black text-vocali-teal"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="flex h-12 items-center justify-center rounded-[1rem] bg-vocali-orange text-base font-black text-white"
+            className="flex h-12 items-center justify-center rounded-control bg-vocali-orange text-base font-black text-white"
           >
             {confirmation.actionLabel}
           </button>

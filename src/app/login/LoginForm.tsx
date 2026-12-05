@@ -227,21 +227,21 @@ export function LoginForm({
       <section className="vocali-safe-top vocali-safe-top-tight vocali-safe-bottom mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-5 pt-8 sm:min-h-[760px]">
         <div className="flex items-center justify-center gap-2">
           <VocaliLogo size="xs" variant="mark" />
-          <span className="text-xl font-extrabold text-vocali-teal-deep">
+          <span className="text-xl font-black text-vocali-teal-deep">
             Vocali
           </span>
         </div>
 
-        <div className="mt-5 rounded-[1.5rem] bg-white/85 p-4 shadow-[0_18px_40px_rgb(20_64_62/0.08)] ring-1 ring-white/80">
+        <div className="mt-5 rounded-card bg-white/85 p-4 shadow-[0_18px_40px_rgb(20_64_62/0.08)] ring-1 ring-white/80">
           <div className="text-center">
-            <h1 className="text-[1.78rem] font-extrabold leading-tight text-vocali-teal-deep">
+            <h1 className="text-3xl font-black leading-tight text-vocali-teal-deep">
               {isCheckingEmail
                 ? "Check your email"
                 : isSignup
                   ? "Create your account"
                   : "Welcome back"}
             </h1>
-            <p className="mx-auto mt-2 max-w-[18rem] text-[0.93rem] font-medium leading-6 text-vocali-muted">
+            <p className="mx-auto mt-2 max-w-[18rem] text-sm font-medium leading-6 text-vocali-muted">
               {isCheckingEmail
                 ? "Open the confirmation link we sent you."
                 : isSignup
@@ -251,7 +251,7 @@ export function LoginForm({
           </div>
 
           {isCheckingEmail ? (
-            <div className="mt-5 rounded-[1rem] bg-vocali-teal/10 p-4 text-center">
+            <div className="mt-5 rounded-control bg-vocali-teal/10 p-4 text-center">
               <p className="text-sm font-semibold leading-5 text-vocali-teal">
                 {message}
               </p>
@@ -317,7 +317,7 @@ export function LoginForm({
                       type="text"
                       value={displayName}
                       onChange={(event) => setDisplayName(event.target.value)}
-                      className="mt-1.5 h-11 w-full rounded-[1rem] border border-vocali-border bg-vocali-cream/80 px-4 text-base font-semibold text-vocali-teal-deep outline-none transition focus:border-vocali-teal focus:bg-white"
+                      className="mt-1.5 h-11 w-full rounded-control border border-vocali-border bg-vocali-cream/80 px-4 text-base font-semibold text-vocali-teal-deep outline-none transition focus:border-vocali-teal focus:bg-white"
                       maxLength={32}
                       placeholder="Your name"
                       required
@@ -333,7 +333,7 @@ export function LoginForm({
                     type="email"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    className="mt-1.5 h-11 w-full rounded-[1rem] border border-vocali-border bg-vocali-cream/80 px-4 text-base font-semibold text-vocali-teal-deep outline-none transition focus:border-vocali-teal focus:bg-white"
+                    className="mt-1.5 h-11 w-full rounded-control border border-vocali-border bg-vocali-cream/80 px-4 text-base font-semibold text-vocali-teal-deep outline-none transition focus:border-vocali-teal focus:bg-white"
                     autoComplete="email"
                     required
                   />
@@ -383,7 +383,7 @@ export function LoginForm({
                 />
 
                 {message || auth.syncMessage || auth.errorMessage ? (
-                  <p className="rounded-[1rem] bg-vocali-teal/10 p-3 text-sm font-semibold leading-5 text-vocali-teal">
+                  <p className="rounded-control bg-vocali-teal/10 p-3 text-sm font-semibold leading-5 text-vocali-teal">
                     {message ?? auth.syncMessage ?? auth.errorMessage}
                   </p>
                 ) : null}
@@ -397,7 +397,7 @@ export function LoginForm({
                     Boolean(activeOAuthProvider) ||
                     !auth.isReady
                   }
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-[1rem] bg-vocali-orange px-5 text-base font-extrabold text-white shadow-[0_14px_24px_rgb(255_122_26/0.22)] disabled:opacity-70"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta disabled:opacity-70"
                 >
                   {isSubmitting ? (
                     <Loader2 className="h-5 w-5 animate-spin" strokeWidth={3} />
@@ -422,7 +422,7 @@ export function LoginForm({
                 setCaptchaResetKey((value) => value + 1);
                 setMessage(null);
               }}
-              className="font-extrabold text-vocali-teal"
+              className="font-black text-vocali-teal"
             >
               {isSignup ? "Log in" : "Create account"}
             </button>
@@ -431,13 +431,13 @@ export function LoginForm({
 
         <Link
           href="/"
-          className="mt-1 flex min-h-11 w-full items-center justify-center rounded-[1rem] text-sm font-bold text-vocali-teal"
+          className="mt-1 flex min-h-11 w-full items-center justify-center rounded-control text-sm font-bold text-vocali-teal"
         >
           Back to welcome
         </Link>
         <Link
           href={loginPaywallHref(mode, redirectPath)}
-          className="flex min-h-11 w-full items-center justify-center rounded-[1rem] text-sm font-bold text-vocali-muted underline decoration-vocali-border decoration-2 underline-offset-4"
+          className="flex min-h-11 w-full items-center justify-center rounded-control text-sm font-bold text-vocali-muted underline decoration-vocali-border decoration-2 underline-offset-4"
         >
           View subscription plans
         </Link>
@@ -485,7 +485,7 @@ function OAuthButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-11 w-full items-center justify-center gap-3 rounded-[1rem] px-5 text-base font-semibold disabled:opacity-70 ${variantClasses}`}
+      className={`flex h-11 w-full items-center justify-center gap-3 rounded-control px-5 text-base font-semibold disabled:opacity-70 ${variantClasses}`}
     >
       {isLoading ? (
         <Loader2 className="h-5 w-5 animate-spin" strokeWidth={3} />
@@ -557,7 +557,7 @@ function PasswordField({
       <span className="text-sm font-semibold text-vocali-teal-deep">
         {label}
       </span>
-      <div className="mt-1.5 flex h-11 items-center rounded-[1rem] border border-vocali-border bg-vocali-cream/80 transition focus-within:border-vocali-teal focus-within:bg-white">
+      <div className="mt-1.5 flex h-11 items-center rounded-control border border-vocali-border bg-vocali-cream/80 transition focus-within:border-vocali-teal focus-within:bg-white">
         <input
           type={isVisible ? "text" : "password"}
           value={value}
@@ -570,7 +570,7 @@ function PasswordField({
         <button
           type="button"
           onClick={onToggleVisibility}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.9rem] text-vocali-teal"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-vocali-teal"
           aria-label={isVisible ? "Hide password" : "Show password"}
         >
           <Icon className="h-5 w-5" strokeWidth={3} />
