@@ -69,7 +69,7 @@ function Mouth({ mood }: { mood: MascotMood }) {
     case "thinking":
       return (
         <path
-          d="M92 131 Q102 127 112 129"
+          d="M92 129 Q102 135 112 130"
           fill="none"
           stroke={INK}
           strokeLinecap="round"

@@ -264,6 +264,7 @@ export function PracticeSession({
   const [phase, setPhase] = useState<PracticePhase>(
     selectedChallenge ? "planning" : "shuffle",
   );
+  const [isPlanningTimeUp, setIsPlanningTimeUp] = useState(false);
   const [leaveConfirmation, setLeaveConfirmation] =
     useState<LeaveConfirmation | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
@@ -728,7 +729,12 @@ export function PracticeSession({
     durationSeconds: planningSeconds,
     isActive: phase === "planning",
     isPaused: Boolean(leaveConfirmation),
-    onComplete: enterMicrophoneSetup,
+    // Calm mode never starts recording on its own: when planning time runs
+    // out, Vocali waits for the person to tap Start speaking.
+    onComplete:
+      timerStyle === "challenge"
+        ? enterMicrophoneSetup
+        : () => setIsPlanningTimeUp(true),
     resetKey: `plan-${challenge?.id ?? "none"}-${planTimerResetKey}`,
   });
   const countdownTimer = useSmoothCountdown({
@@ -785,10 +791,12 @@ export function PracticeSession({
     setCountdownTimerResetKey((current) => current + 1);
     setSpeakTimerResetKey((current) => current + 1);
     hasStartedMicSetupRef.current = false;
+    setIsPlanningTimeUp(false);
     setPhase(retryChallenge ? "planning" : "shuffle");
   }
 
   function startSpeaking() {
+    setIsPlanningTimeUp(false);
     speakRemainingMsRef.current = speakingSeconds * millisecondsPerSecond;
     setActualDurationSeconds(undefined);
     setTranscript(undefined);
@@ -954,6 +962,7 @@ export function PracticeSession({
         {...backControls}
         challenge={challenge}
         planningSeconds={planningSeconds}
+        isTimeUp={isPlanningTimeUp}
         progress={planTimer.progress}
         secondsLeft={planTimer.displaySeconds}
         speakingSeconds={speakingSeconds}
@@ -1268,6 +1277,7 @@ function SmoothTimerRing({
 
 type PlanningViewProps = {
   challenge: Challenge;
+  isTimeUp?: boolean;
   planningSeconds: number;
   progress: number;
   secondsLeft: number;
@@ -1277,6 +1287,7 @@ type PlanningViewProps = {
 } & BackControlProps;
 
 function PlanningView({
+  isTimeUp = false,
   backHref,
   backLabel,
   onBackRequest,
@@ -1343,10 +1354,16 @@ function PlanningView({
           </div>
         </SmoothTimerRing>
         <p className="vocali-session-status mt-5 text-lg font-black text-vocali-teal">
-          {isSoftTimer ? getSoftTimerLabel("planning", secondsLeft) : "Plan your answer"}
+          {isTimeUp
+            ? "Ready when you are"
+            : isSoftTimer
+              ? getSoftTimerLabel("planning", secondsLeft)
+              : "Plan your answer"}
         </p>
         <p className="vocali-planning-instruction mt-2 max-w-xs text-sm font-bold text-vocali-muted">
-          Think of your opening point and one example.
+          {isTimeUp
+            ? "Take a breath. Tap Start speaking when you feel ready."
+            : "Think of your opening point and one example."}
         </p>
       </div>
 
@@ -1690,7 +1707,7 @@ function SpeakingView({
       : phase === "recording"
       ? null
       : phase === "stopped"
-        ? "Listen back once, then submit when you are ready."
+        ? "Listen back if you like, then get your feedback."
         : `Planning is done. You have ${speakingSeconds} seconds to speak your answer out loud.`;
 
   return (
@@ -1760,17 +1777,13 @@ function SpeakingView({
                 staticProgress={staticProgress}
                 trackColor="#E2F3EF"
               />
-              <button
-                type="button"
-                onClick={phase === "recording" ? onStop : onStart}
-                disabled={isPreparingRecording || isStoppingRecording}
-                aria-label={
-                  phase === "recording" ? "Stop recording answer" : "Record answer"
-                }
+              {/* Decorative: the single action button sits below. */}
+              <div
+                aria-hidden="true"
                 className={
                   phase === "recording"
                     ? "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_18px_34px_rgb(255_122_26/0.24)]"
-                    : "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_18px_34px_rgb(255_122_26/0.24)] disabled:bg-vocali-teal"
+                    : "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_18px_34px_rgb(255_122_26/0.24)] "
                 }
               >
               {phase === "recording" ? (
@@ -1784,7 +1797,7 @@ function SpeakingView({
               ) : (
                   <Mic className="h-[clamp(2.7rem,8dvh,4rem)] w-[clamp(2.7rem,8dvh,4rem)]" strokeWidth={3} />
                 )}
-              </button>
+              </div>
             </div>
 
             {isSoftTimer && isRecordingPhase ? (
@@ -1872,7 +1885,7 @@ function SpeakingActions({
             </p>
             <audio controls src={audioUrl} className="w-full" />
             <p className="vocali-replay-helper mt-2 text-xs font-bold leading-4 text-vocali-muted">
-              Listen back once, then submit when you&apos;re ready.
+              Listen back if you like, then get your feedback.
             </p>
           </div>
         ) : null}
@@ -1891,7 +1904,7 @@ function SpeakingActions({
             className="flex h-12 items-center justify-center gap-2 rounded-[0.9rem] bg-vocali-orange px-3 text-sm font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)]"
           >
             <Send className="h-4 w-4" />
-            Submit
+            Get feedback
           </button>
         </div>
       </div>
@@ -1912,7 +1925,7 @@ function SpeakingActions({
       {phase === "recording" ? (
         <>
           <Square className="h-6 w-6" strokeWidth={3} />
-          {isStoppingRecording ? "Preparing replay..." : "Stop attempt"}
+          {isStoppingRecording ? "Preparing replay..." : "I'm done"}
         </>
       ) : (
         <>

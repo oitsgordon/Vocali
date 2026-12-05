@@ -47,11 +47,13 @@ function SubscriptionGateContent({ children }: { children: ReactNode }) {
           We couldn&apos;t confirm your access
         </h1>
         <p className="mt-3 max-w-sm font-bold leading-6 text-vocali-muted">
-          Check your connection and try again in the Vocali iPhone app. Your subscription has not been changed.
+          Check your connection and try again. Your subscription has not been changed.
         </p>
         <div className="mt-6 flex gap-5 font-black text-vocali-teal">
-          <Link href={`/paywall?${new URLSearchParams({ from: "gate", redirect: destination })}`}>Try again</Link>
-          <Link href="/support">Support</Link>
+          <button type="button" className="min-h-11" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+          <Link className="flex min-h-11 items-center" href="/support">Support</Link>
         </div>
       </div>
     );
