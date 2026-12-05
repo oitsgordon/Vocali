@@ -23,3 +23,21 @@ describe("shared visual scale", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("type weight", () => {
+  const headlineSize = /(^|[\s:"`])text-(xl|2xl|3xl|4xl|5xl|6xl|\[clamp\(|\[(1\.[3-9]|[2-9])[0-9.]*rem\])/;
+  const filledButton = /(^|\s)bg-vocali-(orange|teal|teal-deep)(\s|$)/;
+
+  it("keeps the heaviest weight for headlines and filled buttons", () => {
+    const offenders = files.flatMap((file) => {
+      const source = readFileSync(file, "utf8");
+      const classStrings = source.match(/"[^"\n]*font-black[^"\n]*"|`[^`\n]*font-black[^`\n]*`/g) ?? [];
+      return classStrings
+        .filter((value) => !headlineSize.test(value))
+        .filter((value) => !(filledButton.test(value) && value.includes("text-white")))
+        .filter((value) => !/<h[12]\b[^>]*$/.test(source.slice(Math.max(0, source.indexOf(value) - 300), source.indexOf(value))))
+        .map((value) => `${file}: ${value.slice(0, 80)}`);
+    });
+    expect(offenders).toEqual([]);
+  });
+});

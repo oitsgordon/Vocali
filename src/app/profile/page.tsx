@@ -75,7 +75,7 @@ function GoalSummaryCard({
         {goals.map((goal) => (
           <div
             key={goal}
-            className="rounded-control bg-vocali-cream px-4 py-3 text-sm font-black text-vocali-teal-deep"
+            className="rounded-control bg-vocali-cream px-4 py-3 text-sm font-semibold text-vocali-teal-deep"
           >
             {goal}
           </div>
@@ -120,14 +120,14 @@ function FutureSettingsCard() {
       </p>
       {auth.syncMessage ? (
         <div className="mt-4 rounded-control bg-vocali-orange/10 p-3">
-          <p className="text-sm font-black leading-5 text-vocali-orange">
+          <p className="text-sm font-semibold leading-5 text-vocali-orange">
             {auth.syncMessage}
           </p>
           {auth.user ? (
             <button
               type="button"
               onClick={() => void retryAccountSync()}
-              className="mt-2 text-sm font-black text-vocali-teal"
+              className="mt-2 text-sm font-semibold text-vocali-teal"
             >
               Retry sync
             </button>
@@ -146,7 +146,7 @@ function FutureSettingsCard() {
             >
               <div className="flex items-center gap-3">
                 <Icon className="h-5 w-5" strokeWidth={3} />
-                <span className="text-sm font-black">{row.label}</span>
+                <span className="text-sm font-semibold">{row.label}</span>
               </div>
               <ChevronRight className="h-5 w-5 text-vocali-teal" strokeWidth={3} />
             </Link>
@@ -158,14 +158,14 @@ function FutureSettingsCard() {
             aria-label="Confirm log out"
             className="rounded-control bg-vocali-cream px-4 py-3"
           >
-            <p className="text-sm font-black text-vocali-teal-deep">
+            <p className="text-sm font-semibold text-vocali-teal-deep">
               Log out of Vocali on this device?
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setIsConfirmingLogOut(false)}
-                className="flex min-h-11 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-sm font-black text-vocali-teal"
+                className="flex min-h-11 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-sm font-semibold text-vocali-teal"
               >
                 Stay
               </button>
@@ -186,7 +186,7 @@ function FutureSettingsCard() {
           >
             <div className="flex items-center gap-3">
               <LogOut className="h-5 w-5" strokeWidth={3} />
-              <span className="text-sm font-black">Log out</span>
+              <span className="text-sm font-semibold">Log out</span>
             </div>
             <ChevronRight className="h-5 w-5 text-vocali-teal" strokeWidth={3} />
           </button>
@@ -197,7 +197,7 @@ function FutureSettingsCard() {
           >
             <div className="flex items-center gap-3">
               <LogOut className="h-5 w-5 rotate-180" strokeWidth={3} />
-              <span className="text-sm font-black">Log in</span>
+              <span className="text-sm font-semibold">Log in</span>
             </div>
             <ChevronRight className="h-5 w-5 text-vocali-teal" strokeWidth={3} />
           </Link>

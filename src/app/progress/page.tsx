@@ -29,7 +29,7 @@ export default function ProgressPage() {
       <ScreenFrame withNavPadding>
         <section className="vocali-safe-top px-5 pb-8 pt-7">
           <div>
-            <p className="text-lg font-black text-vocali-teal">
+            <p className="text-lg font-bold text-vocali-teal">
               {hasAttempts ? "Keep going" : "Progress"}
             </p>
             <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
@@ -102,7 +102,7 @@ function PracticeTotalsGrid({
             <p className="mt-3 text-3xl font-black tracking-[-0.05em] text-vocali-teal-deep">
               {item.value}
             </p>
-            <p className="text-xs font-black text-vocali-muted">{item.label}</p>
+            <p className="text-xs font-semibold text-vocali-muted">{item.label}</p>
           </div>
         );
       })}
@@ -137,7 +137,7 @@ function FirstAttemptEmptyState() {
 function MoreAttemptsNeededState() {
   return (
     <div className="mt-4 rounded-control bg-vocali-cream p-4">
-      <p className="text-base font-black text-vocali-teal-deep">
+      <p className="text-base font-semibold text-vocali-teal-deep">
         More attempts needed
       </p>
       <p className="mt-2 text-sm font-semibold leading-5 text-vocali-muted">
@@ -170,7 +170,7 @@ function SpeakingPatternCards({
           </p>
         </div>
         {usableAttemptCount > 0 ? (
-          <span className="rounded-full bg-vocali-teal/10 px-3 py-1 text-xs font-black text-vocali-teal">
+          <span className="rounded-full bg-vocali-teal/10 px-3 py-1 text-xs font-semibold text-vocali-teal">
             {usableAttemptCount} measured
           </span>
         ) : null}
@@ -182,9 +182,9 @@ function SpeakingPatternCards({
         <div className="mt-4 divide-y divide-vocali-border/55">
           {insights.map((pattern) => (
             <div key={pattern.label} className="py-3 first:pt-0 last:pb-0">
-              <div className="flex items-center justify-between gap-3 text-sm font-black">
+              <div className="flex items-center justify-between gap-3 text-sm font-semibold">
                 <span className="text-vocali-teal-deep">{pattern.label}</span>
-                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-black text-vocali-teal">
+                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-semibold text-vocali-teal">
                   {pattern.signal}
                 </span>
               </div>
@@ -255,7 +255,7 @@ function getCompactPatternNote(pattern: {
       return `Around ${seconds[1]} of ${seconds[2]} seconds.`;
     }
 
-    return "Use this as timing context.";
+    return null;
   }
 
   return pattern.note.length > 64
@@ -275,7 +275,7 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
 
       {attempts.length === 0 ? (
         <div className="rounded-control bg-vocali-cream p-4">
-          <p className="text-base font-black text-vocali-teal-deep">
+          <p className="text-base font-semibold text-vocali-teal-deep">
             No completed attempts yet
           </p>
         </div>
@@ -289,15 +289,15 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h3 className="line-clamp-2 text-sm font-black leading-5 text-vocali-teal-deep">
+                  <h3 className="line-clamp-2 text-sm font-bold leading-5 text-vocali-teal-deep">
                     {attempt.prompt}
                   </h3>
-                  <p className="mt-1 text-2xs font-black leading-4 text-vocali-muted/85">
+                  <p className="mt-1 text-2xs font-semibold leading-4 text-vocali-muted/85">
                     {formatRelativeAttemptDate(attempt.completedAt)} / {attempt.category}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="mt-0.5 max-w-[7.5rem] rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-black leading-3 text-vocali-teal">
+                  <span className="mt-0.5 max-w-[7.5rem] rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-semibold leading-3 text-vocali-teal">
                     {attempt.label}
                   </span>
                   <ChevronRight className="h-4 w-4 text-vocali-muted/65" strokeWidth={3} />

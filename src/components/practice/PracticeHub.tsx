@@ -201,7 +201,7 @@ export function PracticeHub({
   return (
     <div className="vocali-safe-top px-5 pb-8 pt-7">
       <header>
-        <p className="text-lg font-black text-vocali-teal">Practice</p>
+        <p className="text-lg font-bold text-vocali-teal">Practice</p>
         <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
           Choose your practice
         </h1>
@@ -234,7 +234,7 @@ export function PracticeHub({
                 <Icon className="h-7 w-7" strokeWidth={3} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-lg font-black leading-5">
+                <span className="block text-lg font-bold leading-5">
                   {item.label}
                 </span>
                 <span
@@ -275,7 +275,7 @@ export function PracticeHub({
             <Shuffle className="h-8 w-8" strokeWidth={3} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-black text-[#8be4dd]">
+            <p className="text-sm font-semibold text-[#8be4dd]">
               Session preview
             </p>
             <h2 className="mt-1 text-2xl font-black leading-7">
@@ -285,11 +285,11 @@ export function PracticeHub({
         </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1.5 text-xs font-black text-[#8be4dd]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1.5 text-xs font-semibold text-[#8be4dd]">
             <Clock3 className="h-3.5 w-3.5" />
             {selectedPlanningTime} sec planning
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-vocali-orange/20 px-3 py-1.5 text-xs font-black text-[#ffd0ad]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-vocali-orange/20 px-3 py-1.5 text-xs font-semibold text-[#ffd0ad]">
             <Mic className="h-3.5 w-3.5" />
             {selectedSpeakingTime} sec speaking
           </span>
@@ -365,13 +365,13 @@ function ChallengeModeToggle() {
       className="flex w-full items-center gap-4 text-left"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-base font-black text-vocali-teal-deep">
+        <span className="block text-base font-semibold text-vocali-teal-deep">
           Challenge mode
         </span>
         <span className="mt-0.5 block text-sm font-bold leading-5 text-vocali-muted">
           {isChallenge
             ? "Big countdown numbers while you plan and speak."
-            : "Off: a calm ring shows your time, no ticking numbers."}
+            : "Off: a calm ring, no ticking numbers."}
         </span>
       </span>
       <span

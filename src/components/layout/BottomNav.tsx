@@ -38,7 +38,7 @@ export function BottomNav() {
               }
             >
               <Icon className="h-7 w-7" strokeWidth={isActive ? 3 : 2.5} />
-              <span className="text-xs font-black">{item.label}</span>
+              <span className="text-xs font-semibold">{item.label}</span>
               <span
                 className={
                   isActive

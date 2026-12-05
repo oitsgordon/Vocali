@@ -51,7 +51,7 @@ export default function StreakCelebrationPage() {
       <SubscriptionGate>
         <ScreenFrame>
           <section className="flex min-h-dvh items-center justify-center bg-vocali-teal-deep px-6 text-center text-white sm:min-h-[860px]">
-            <p className="text-sm font-black uppercase tracking-[0.16em] text-[#8be4dd]">
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#8be4dd]">
               Loading streak
             </p>
           </section>
@@ -85,7 +85,7 @@ export default function StreakCelebrationPage() {
             You&apos;re on a streak!
           </h1>
 
-          <p className="vocali-streak-stat mt-3 flex items-baseline justify-center gap-2.5 font-black leading-none tracking-[-0.07em] text-vocali-orange sm:mt-5 sm:gap-3">
+          <p className="vocali-streak-stat mt-3 flex items-baseline justify-center gap-2.5 font-semibold leading-none tracking-[-0.07em] text-vocali-orange sm:mt-5 sm:gap-3">
             <span className="text-[clamp(3.4rem,9.2dvh,6.2rem)]">
               {streakStatus.count}
             </span>
@@ -107,7 +107,7 @@ export default function StreakCelebrationPage() {
                   key={`${day}-${index}`}
                   className="flex flex-col items-center gap-1.5 sm:gap-2"
                 >
-                  <span className="text-2xs font-black text-white/58 sm:text-xs">
+                  <span className="text-2xs font-semibold text-white/58 sm:text-xs">
                     {day}
                   </span>
                   <span
@@ -136,7 +136,7 @@ export default function StreakCelebrationPage() {
           </Link>
           <Link
             href="/practice"
-            className="flex h-11 min-h-11 w-full items-center justify-center rounded-control border-2 border-white/24 bg-white/7 px-5 text-sm font-black text-white sm:h-13 sm:min-h-13 sm:rounded-control sm:text-base"
+            className="flex h-11 min-h-11 w-full items-center justify-center rounded-control border-2 border-white/24 bg-white/7 px-5 text-sm font-semibold text-white sm:h-13 sm:min-h-13 sm:rounded-control sm:text-base"
           >
             Practice more
           </Link>

@@ -46,7 +46,7 @@ export function StreakCard() {
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-base font-black text-vocali-teal-deep">Your streak</p>
+          <p className="text-base font-semibold text-vocali-teal-deep">Your streak</p>
           <p className="text-4xl font-black tracking-[-0.04em] text-vocali-orange">
             {streakDays} {streakDays === 1 ? "day" : "days"}
           </p>
@@ -61,7 +61,7 @@ export function StreakCard() {
 
           return (
             <div key={`${day}-${index}`} className="flex flex-col items-center gap-1">
-              <span className="text-xs font-black text-vocali-muted">{day}</span>
+              <span className="text-xs font-semibold text-vocali-muted">{day}</span>
               <span
                 className={
                   isComplete
@@ -87,7 +87,7 @@ export function TodayChallengeCard() {
     <section className="rounded-panel border border-white/70 bg-white p-5 shadow-vocali-card">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-black text-vocali-teal">Today&apos;s Challenge</h2>
-        <span className="rounded-full bg-vocali-teal/15 px-4 py-2 text-sm font-black text-vocali-teal">
+        <span className="rounded-full bg-vocali-teal/15 px-4 py-2 text-sm font-semibold text-vocali-teal">
           New
         </span>
       </div>
@@ -101,7 +101,7 @@ export function TodayChallengeCard() {
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-black leading-[1.08] tracking-[-0.01em] text-vocali-teal-deep">
+          <h3 className="text-lg font-bold leading-[1.08] tracking-[-0.01em] text-vocali-teal-deep">
             {challenge.prompt}
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold text-vocali-muted">
@@ -145,7 +145,7 @@ export function DailyChallengeHero() {
       <section className="rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.18)]">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm font-black text-[#8be4dd]">
+            <p className="text-sm font-semibold text-[#8be4dd]">
               Today&apos;s action
             </p>
             <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em]">
@@ -158,7 +158,7 @@ export function DailyChallengeHero() {
         </div>
 
         <div className="mt-5 rounded-card bg-white p-4 text-vocali-teal-deep">
-          <p className="text-sm font-black uppercase tracking-[0.12em] text-vocali-muted">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-vocali-muted">
             Today&apos;s note
           </p>
           <p className="mt-2 text-xl font-black leading-tight tracking-[-0.03em]">
@@ -184,7 +184,7 @@ export function DailyChallengeHero() {
     <section className="rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.18)]">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-black text-[#8be4dd]">
+          <p className="text-sm font-semibold text-[#8be4dd]">
             Today&apos;s challenge
           </p>
           <h1 className="mt-2 text-3xl font-black leading-[1.05] tracking-[-0.04em]">
@@ -194,13 +194,13 @@ export function DailyChallengeHero() {
       </div>
 
       <div className="mt-5 rounded-card bg-white p-4 text-vocali-teal-deep">
-        <p className="text-xs font-black uppercase tracking-[0.12em] text-vocali-muted/85">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-vocali-muted/85">
           Today&apos;s prompt
         </p>
         <p className="mt-2 text-xl font-black leading-tight tracking-[-0.03em] text-vocali-teal-deep">
           {dailyChallenge.prompt}
         </p>
-        <p className="mt-2 text-xs font-black text-vocali-muted">
+        <p className="mt-2 text-xs font-semibold text-vocali-muted">
           30 sec plan &middot; 60 sec speak
         </p>
       </div>
@@ -253,7 +253,7 @@ export function ProgressPreviewCard() {
             <p className="text-2xl font-black tracking-[-0.04em] text-vocali-teal-deep">
               {item.value}
             </p>
-            <p className="mt-1 text-xs font-black text-vocali-muted">
+            <p className="mt-1 text-xs font-semibold text-vocali-muted">
               <span className="text-vocali-teal-deep">{item.label}</span>
             </p>
           </div>
@@ -270,7 +270,7 @@ export function RecentFeedbackCard() {
   const category = latestAttempt?.category ?? "No attempts yet";
   const feedbackCopy = latestAttempt
     ? latestAttempt.nextAction
-    : "Complete a short prompt and your latest coaching note will appear here.";
+    : "Your latest coaching note shows up here.";
 
   return (
     <section className="rounded-panel border border-white/70 bg-white p-5 shadow-vocali-card">
@@ -282,11 +282,11 @@ export function RecentFeedbackCard() {
               Recent feedback
             </h2>
           </div>
-          <p className="mt-1 text-xs font-black leading-4 text-vocali-muted/90">
+          <p className="mt-1 text-xs font-semibold leading-4 text-vocali-muted/90">
             {category}
           </p>
         </div>
-        <span className="mt-0.5 max-w-[7.25rem] shrink-0 rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-black leading-3 text-vocali-teal">
+        <span className="mt-0.5 max-w-[7.25rem] shrink-0 rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-semibold leading-3 text-vocali-teal">
           {label}
         </span>
       </div>

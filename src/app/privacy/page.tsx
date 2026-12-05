@@ -59,17 +59,17 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <VocaliLogo size="xs" variant="mark" />
-            <p className="text-base font-black text-vocali-teal-deep">
+            <p className="text-base font-semibold text-vocali-teal-deep">
               Privacy
             </p>
           </div>
-          <span className="rounded-full bg-vocali-teal/12 px-4 py-2 text-sm font-black text-vocali-teal">
+          <span className="rounded-full bg-vocali-teal/12 px-4 py-2 text-sm font-semibold text-vocali-teal">
             No advertising
           </span>
         </header>
 
         <div className="mt-6">
-          <p className="text-lg font-black text-vocali-teal">Privacy policy</p>
+          <p className="text-lg font-bold text-vocali-teal">Privacy policy</p>
           <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
             How Vocali handles your data.
           </h1>
@@ -121,12 +121,12 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
               {supportEmail ? (
                 <a
                   href={`mailto:${supportEmail}`}
-                  className="mt-3 inline-flex text-sm font-black text-vocali-orange"
+                  className="mt-3 inline-flex text-sm font-semibold text-vocali-orange"
                 >
                   {supportEmail}
                 </a>
               ) : (
-                <p className="mt-3 text-sm font-black text-vocali-orange">
+                <p className="mt-3 text-sm font-semibold text-vocali-orange">
                   Support email must be configured before public release.
                 </p>
               )}

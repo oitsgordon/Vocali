@@ -42,7 +42,7 @@ export function ExpandableTranscript({
           aria-controls={transcriptId}
           aria-expanded={isExpanded}
           onClick={() => setIsExpanded((current) => !current)}
-          className="mt-2 min-h-10 rounded-full px-1 text-sm font-black text-vocali-teal transition hover:text-vocali-teal-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vocali-teal"
+          className="mt-2 min-h-10 rounded-full px-1 text-sm font-semibold text-vocali-teal transition hover:text-vocali-teal-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vocali-teal"
         >
           {isExpanded ? "Show less" : "Show more"}
         </button>

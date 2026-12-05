@@ -21,7 +21,7 @@ export default function HomeDashboard() {
     <SubscriptionGate>
       <ScreenFrame withNavPadding>
         <section className="vocali-safe-top px-5 pb-8 pt-7">
-          <p className="text-lg font-black text-vocali-teal">Hi {greetingName}</p>
+          <p className="text-lg font-bold text-vocali-teal">Hi {greetingName}</p>
 
           <div className="mt-3 space-y-5">
             <DailyChallengeHero />
