@@ -6,8 +6,8 @@ import { Home, Mic, Trophy, UserRound } from "lucide-react";
 
 const items = [
   { label: "Home", href: "/home", icon: Home },
-  { label: "Progress", href: "/progress", icon: Trophy },
   { label: "Practice", href: "/practice", icon: Mic },
+  { label: "Progress", href: "/progress", icon: Trophy },
   { label: "Profile", href: "/profile", icon: UserRound },
 ];
 
@@ -19,12 +19,18 @@ export function BottomNav() {
       <div className="grid grid-cols-4 gap-2">
         {items.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href;
+          // Nested pages (an attempt in Progress, Settings under Profile)
+          // keep their tab highlighted.
+          const isActive =
+            pathname === item.href ||
+            pathname.startsWith(`${item.href}/`) ||
+            (item.href === "/profile" && pathname.startsWith("/settings"));
 
           return (
             <Link
               key={item.label}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               className={
                 isActive
                   ? "flex flex-col items-center gap-1 rounded-2xl text-vocali-teal"

@@ -245,7 +245,7 @@ export function LoginForm({
               {isCheckingEmail
                 ? "Open the confirmation link we sent you."
                 : isSignup
-                  ? "Save your streak."
+                  ? "Save your practice and keep going."
                   : "Pick up where you left off."}
             </p>
           </div>
@@ -431,13 +431,13 @@ export function LoginForm({
 
         <Link
           href="/"
-          className="mt-2 flex h-8 w-full items-center justify-center rounded-[1rem] text-sm font-bold text-vocali-teal"
+          className="mt-1 flex min-h-11 w-full items-center justify-center rounded-[1rem] text-sm font-bold text-vocali-teal"
         >
           Back to welcome
         </Link>
         <Link
           href={loginPaywallHref(mode, redirectPath)}
-          className="flex h-8 w-full items-center justify-center rounded-[1rem] text-sm font-bold text-vocali-muted underline decoration-vocali-border decoration-2 underline-offset-4"
+          className="flex min-h-11 w-full items-center justify-center rounded-[1rem] text-sm font-bold text-vocali-muted underline decoration-vocali-border decoration-2 underline-offset-4"
         >
           View subscription plans
         </Link>
