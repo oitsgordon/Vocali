@@ -170,18 +170,18 @@ describe("account and onboarding navigation", () => {
     mocks.auth.user = null;
     render(<OnboardingFlow />);
     fireEvent.click(screen.getByRole("button", { name: "Get started" }));
-    fireEvent.click(screen.getByRole("button", { name: "Interview practice" }));
+    fireEvent.click(screen.getByRole("button", { name: "Interviews and being put to the test" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("button", { name: "Interview practice" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Interviews and being put to the test" }).getAttribute("aria-pressed")).toBe("true");
   });
   it("starts one guest rep only after the security check", async () => {
     mocks.auth.user = null;
     render(<OnboardingFlow />);
     fireEvent.click(screen.getByRole("button", { name: "Get started" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect((screen.getByRole("button", { name: "Try quick rep" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    expect((screen.getByRole("button", { name: "Getting ready..." }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Complete security check" }));
     fireEvent.click(screen.getByRole("button", { name: "Try quick rep" }));
     await waitFor(() => expect(mocks.signInForGuestTrial).toHaveBeenCalledWith("captcha-token"));

@@ -25,6 +25,7 @@ describe("Turnstile lifecycle", () => {
     const { rerender } = render(<TurnstileChallenge onToken={onToken} onError={vi.fn()} />);
     expect(renderWidget).toHaveBeenCalledTimes(1);
     expect(options.size).toBe("compact");
+    expect(options.appearance).toBe("interaction-only");
     const nextTokenHandler = vi.fn();
     rerender(<TurnstileChallenge onToken={nextTokenHandler} onError={vi.fn()} />);
     expect(renderWidget).toHaveBeenCalledTimes(1);

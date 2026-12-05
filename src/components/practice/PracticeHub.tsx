@@ -14,9 +14,11 @@ import {
 } from "lucide-react";
 import {
   getCategoryBySlug,
+  getCategorySlugForFocus,
   practiceCategories,
   type PracticeCategorySlug,
 } from "@/data/mockChallenges";
+import { useUserPreferences } from "@/lib/useUserPreferences";
 import { setTimerStyle, useTimerStyle } from "@/lib/timerStyle";
 
 const planningTimes = [15, 30, 60] as const;
@@ -129,9 +131,17 @@ export function PracticeHub({
   initialSpeakingTime,
 }: PracticeHubProps) {
   const router = useRouter();
-  const [selectedSlug, setSelectedSlug] = useState<PracticeCategorySlug | null>(
+  const { hasLoadedPreferences, preferences } = useUserPreferences();
+  const [chosenSlug, setSelectedSlug] = useState<PracticeCategorySlug | null>(
     initialCategory ?? null,
   );
+  // Until someone picks a category, start from the focus they chose during
+  // onboarding so Start is ready with one tap.
+  const selectedSlug =
+    chosenSlug ??
+    (hasLoadedPreferences
+      ? getCategorySlugForFocus(preferences.focusArea)
+      : null);
   const [selectedPlanningTime, setSelectedPlanningTime] = useState(
     () =>
       getSavedPracticePreferences({

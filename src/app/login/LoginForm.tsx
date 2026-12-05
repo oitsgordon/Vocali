@@ -21,7 +21,7 @@ import {
   useAuth,
 } from "@/lib/authStore";
 import {
-  defaultUserPreferences,
+  getUserPreferences,
   saveUserPreferences,
 } from "@/lib/userPreferences";
 import { loginPaywallHref } from "@/lib/subscriptionPresentation";
@@ -126,8 +126,9 @@ export function LoginForm({
     }
 
     if (result.ok && isSignup) {
+      // Keep the focus chosen during onboarding; only the name is new.
       saveUserPreferences({
-        ...defaultUserPreferences,
+        ...getUserPreferences(),
         displayName: trimmedDisplayName,
       });
     }

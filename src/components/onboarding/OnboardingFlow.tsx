@@ -2,29 +2,39 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Mic } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Mascot } from "@/components/brand/Mascot";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { TurnstileChallenge } from "@/components/auth/TurnstileChallenge";
 import { signInForGuestTrial, useAuth } from "@/lib/authStore";
 import { hasCompletedGuestTrial, isAnonymousUser } from "@/lib/guestTrial";
+import {
+  getMicrophoneAccessHelp,
+  requestMicrophoneAccess,
+  type MicrophoneAccessResult,
+} from "@/lib/microphoneAccess";
+import {
+  getUserPreferences,
+  saveUserPreferences,
+  type FocusArea,
+} from "@/lib/userPreferences";
 
-const focusOptions = [
-  "Speaking more naturally",
-  "Thinking on the spot",
-  "Explaining ideas clearly",
-  "Social situations",
-  "Interview practice",
-] as const;
-
-const habitOptions = ["1 short prompt", "3 minutes", "5 minutes"] as const;
-
-type FocusOption = (typeof focusOptions)[number];
-type HabitOption = (typeof habitOptions)[number];
+// "What feels hard?" answers, each mapped to the focus area stored in the
+// profile, so prompts and Profile can use it later.
+export const hardestThingOptions: ReadonlyArray<{
+  label: string;
+  focus: FocusArea;
+}> = [
+  { label: "My mind goes blank when I'm put on the spot", focus: "Thinking on the spot" },
+  { label: "Small talk and meeting new people", focus: "Social situations" },
+  { label: "Getting my point across clearly", focus: "Explaining ideas clearly" },
+  { label: "Sounding natural instead of stiff", focus: "Speaking more naturally" },
+  { label: "Interviews and being put to the test", focus: "Interview practice" },
+];
 
 const focusQuickRepPrompts: Record<
-  FocusOption,
+  FocusArea,
   {
     challengeId: string;
     prompt: string;
@@ -52,15 +62,18 @@ const focusQuickRepPrompts: Record<
   },
 };
 
+const stepCount = 4;
+
 export function OnboardingFlow() {
   const auth = useAuth();
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [selectedFocus, setSelectedFocus] = useState<FocusOption>(
-    "Speaking more naturally",
+  const [selectedFocus, setSelectedFocus] = useState<FocusArea>(
+    hardestThingOptions[0].focus,
   );
-  const [selectedHabit, setSelectedHabit] =
-    useState<HabitOption>("1 short prompt");
+  const [micStatus, setMicStatus] = useState<
+    MicrophoneAccessResult | "idle" | "asking"
+  >("idle");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [guestError, setGuestError] = useState<string | null>(null);
   const [isStartingGuestRep, setIsStartingGuestRep] = useState(false);
@@ -89,12 +102,23 @@ export function OnboardingFlow() {
         "vocali:onboarding",
         JSON.stringify({
           focus: selectedFocus,
-          habit: selectedHabit,
           completedAt: new Date().toISOString(),
         }),
       );
     } catch {
       // Safari private mode can block storage; onboarding should still continue.
+    }
+
+    saveUserPreferences({ ...getUserPreferences(), focusArea: selectedFocus });
+  }
+
+  async function askForMicrophone() {
+    setMicStatus("asking");
+    const result = await requestMicrophoneAccess();
+    setMicStatus(result);
+
+    if (result === "granted") {
+      setStep(3);
     }
   }
 
@@ -127,7 +151,7 @@ export function OnboardingFlow() {
 
     if (!isAnonymousUser(auth.user)) {
       if (!captchaToken) {
-        setGuestError("Complete the security check before starting your free rep.");
+        setGuestError("Still getting ready. Try again in a moment.");
         return;
       }
 
@@ -183,24 +207,28 @@ export function OnboardingFlow() {
         <WelcomeStep onNext={() => setStep(1)} />
       ) : step === 1 ? (
         <ChoiceStep
-          eyebrow="Your focus"
-          question="What do you want to practise most?"
-          options={focusOptions}
-          selectedOption={selectedFocus}
-          onSelect={setSelectedFocus}
+          eyebrow="You're not alone"
+          question="What feels hardest when you speak?"
+          supportText="Pick one. You can change it later."
+          options={hardestThingOptions.map((option) => option.label)}
+          selectedOption={
+            hardestThingOptions.find((option) => option.focus === selectedFocus)
+              ?.label ?? hardestThingOptions[0].label
+          }
+          onSelect={(label) =>
+            setSelectedFocus(
+              hardestThingOptions.find((option) => option.label === label)
+                ?.focus ?? hardestThingOptions[0].focus,
+            )
+          }
           onNext={() => setStep(2)}
           buttonLabel="Continue"
         />
       ) : step === 2 ? (
-        <ChoiceStep
-          eyebrow="Daily habit"
-          question="What feels doable each day?"
-          supportText="Start small. Keep showing up."
-          options={habitOptions}
-          selectedOption={selectedHabit}
-          onSelect={setSelectedHabit}
-          onNext={() => setStep(3)}
-          buttonLabel="Continue"
+        <MicCheckStep
+          status={micStatus}
+          onAllow={() => void askForMicrophone()}
+          onContinue={() => setStep(3)}
         />
       ) : (
         <QuickRepStep
@@ -217,6 +245,68 @@ export function OnboardingFlow() {
         />
       )}
     </section>
+  );
+}
+
+function MicCheckStep({
+  status,
+  onAllow,
+  onContinue,
+}: {
+  status: MicrophoneAccessResult | "idle" | "asking";
+  onAllow: () => void;
+  onContinue: () => void;
+}) {
+  const isBlocked = status === "denied" || status === "unsupported" || status === "failed";
+
+  return (
+    <div className="flex flex-1 flex-col pt-10">
+      <div className="text-center">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white text-vocali-orange shadow-vocali-card">
+          <Mic aria-hidden="true" className="h-10 w-10" strokeWidth={3} />
+        </div>
+        <p className="mt-7 text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
+          Quick mic check
+        </p>
+        <h1 className="mx-auto mt-3 max-w-sm text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+          {isBlocked ? "Mic is off for now" : "Vocali listens, then coaches"}
+        </h1>
+        <p className="mx-auto mt-4 max-w-xs text-lg font-bold leading-7 text-vocali-muted">
+          {isBlocked
+            ? getMicrophoneAccessHelp(status)
+            : "We only record while you practise, and only you hear the replay."}
+        </p>
+      </div>
+
+      <div className="mt-auto space-y-4 pt-7">
+        {isBlocked ? (
+          <button
+            type="button"
+            onClick={onAllow}
+            className="flex h-16 w-full items-center justify-center rounded-[1.15rem] bg-vocali-orange px-6 text-xl font-black text-white shadow-[0_14px_24px_rgb(255_122_26/0.26)]"
+          >
+            Try again
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onAllow}
+            disabled={status === "asking"}
+            className="flex h-16 w-full items-center justify-center gap-2 rounded-[1.15rem] bg-vocali-orange px-6 text-xl font-black text-white shadow-[0_14px_24px_rgb(255_122_26/0.26)] disabled:opacity-55"
+          >
+            {status === "asking" ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
+            {status === "asking" ? "Waiting for permission..." : "Allow microphone"}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onContinue}
+          className="flex h-16 w-full items-center justify-center rounded-[1.15rem] border-2 border-vocali-teal bg-white/55 px-6 text-lg font-black text-vocali-teal"
+        >
+          {isBlocked ? "Continue without mic" : "Not now"}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -281,8 +371,8 @@ function ChoiceStep<T extends string>({
   return (
     <div className="flex flex-1 flex-col pt-10">
       <div>
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[1.35rem] bg-vocali-teal/12 text-vocali-teal">
-          <Sparkles className="h-8 w-8" strokeWidth={3} />
+        <div className="mx-auto flex justify-center">
+          <Mascot mood="thinking" size="5rem" />
         </div>
         <p className="mt-7 text-center text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           {eyebrow}
@@ -355,7 +445,7 @@ function QuickRepStep({
 }: {
   captchaToken: string | null;
   error: string | null;
-  focus: FocusOption;
+  focus: FocusArea;
   hasGuestSession: boolean;
   isStarting: boolean;
   onCaptchaError: (message: string | null) => void;
@@ -367,17 +457,17 @@ function QuickRepStep({
   return (
     <div className="flex flex-1 flex-col pt-10">
       <div>
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[1.35rem] bg-vocali-teal/12 text-vocali-teal">
-          <Sparkles className="h-8 w-8" strokeWidth={3} />
+        <div className="mx-auto flex justify-center">
+          <Mascot mood="celebrating" size="5rem" />
         </div>
         <p className="mt-7 text-center text-sm font-black uppercase tracking-[0.14em] text-vocali-teal">
           First rep
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-center text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
-          Try your first prompt?
+          Ready for a tiny first rep?
         </h1>
         <p className="mx-auto mt-4 max-w-xs text-center text-lg font-bold leading-7 text-vocali-muted">
-          We&apos;ll give you a short prompt based on your focus.
+          15 seconds to think, 30 seconds to talk. Then a few gentle notes.
         </p>
       </div>
 
@@ -407,7 +497,11 @@ function QuickRepStep({
           className="flex h-16 w-full items-center justify-center gap-2 rounded-[1.15rem] bg-vocali-orange px-6 text-xl font-black text-white shadow-[0_14px_24px_rgb(255_122_26/0.26)] disabled:opacity-55"
         >
           {isStarting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
-          {isStarting ? "Starting..." : "Try quick rep"}
+          {isStarting
+            ? "Starting..."
+            : !captchaToken && !hasGuestSession
+              ? "Getting ready..."
+              : "Try quick rep"}
         </button>
         <button
           type="button"
@@ -423,8 +517,8 @@ function QuickRepStep({
 
 function StepDots({ activeStep }: { activeStep: number }) {
   return (
-    <div className="flex items-center gap-2" aria-label={`Step ${activeStep + 1} of 4`}>
-      {[0, 1, 2, 3].map((index) => (
+    <div className="flex items-center gap-2" aria-label={`Step ${activeStep + 1} of ${stepCount}`}>
+      {Array.from({ length: stepCount }, (_, index) => (
         <span
           key={index}
           className={

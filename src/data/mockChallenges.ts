@@ -1,3 +1,4 @@
+import type { FocusArea } from "@/lib/userPreferences";
 import type { Challenge, PromptCategory } from "@/lib/types";
 
 export type PracticeCategorySlug =
@@ -878,4 +879,16 @@ export function getChallengeById(id: string | undefined) {
       (challenge) => challenge.id === id,
     ) ?? mockChallenges[0]
   );
+}
+
+const focusAreaCategorySlugs: Record<FocusArea, PracticeCategorySlug> = {
+  "Speaking more naturally": "talk-about-yourself",
+  "Thinking on the spot": "think-on-the-spot",
+  "Explaining ideas clearly": "explain-an-idea",
+  "Social situations": "social-situations",
+  "Interview practice": "interview-practice",
+};
+
+export function getCategorySlugForFocus(focusArea: FocusArea) {
+  return focusAreaCategorySlugs[focusArea];
 }
