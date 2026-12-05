@@ -282,34 +282,16 @@ export function getFeedbackInsights(metrics: SpeakingMetrics): FeedbackInsights 
   };
 }
 
-export function getLimitedFeedbackRows(feedback?: FeedbackResult) {
-  const rows = [
-    {
-      title: "Filler words" as const,
-      type: "filler" as const,
-      signal: feedback?.fillerWords,
-    },
-    {
-      title: "Repetition" as const,
-      type: "repetition" as const,
-      signal: feedback?.repetition,
-    },
-    {
-      title: "Pace" as const,
-      type: "pace" as const,
-      signal: feedback?.pace,
-    },
-  ];
+const notMeasuredNote =
+  "No transcript came through for this rep, so Vocali did not measure it.";
 
-  return rows.flatMap((row): MeasuredFeedbackRow[] =>
-    row.signal
-      ? [
-          {
-            title: row.title,
-            type: row.type,
-            signal: row.signal,
-          },
-        ]
-      : [],
-  );
-}
+export const unmeasuredFeedback: FeedbackResult = {
+  pace: { label: "Not measured", note: notMeasuredNote },
+  fillerWords: { label: "Not measured", note: notMeasuredNote },
+  repetition: { label: "Not measured", note: notMeasuredNote },
+  clarity: { label: "Not measured", note: notMeasuredNote },
+  structure: { label: "Not measured", note: notMeasuredNote },
+  nextAction: "Try this prompt again so Vocali can hear your answer.",
+};
+
+export const unmeasuredAttemptLabel = "Not measured";

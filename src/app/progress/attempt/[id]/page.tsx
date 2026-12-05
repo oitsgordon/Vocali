@@ -11,7 +11,6 @@ import { ExpandableTranscript } from "@/components/shared/ExpandableTranscript";
 import { formatAttemptDate, formatAttemptDuration } from "@/lib/attemptFormat";
 import {
   getFeedbackInsights,
-  getLimitedFeedbackRows,
 } from "@/lib/feedbackInsights";
 import { getRecording } from "@/lib/recordingStorage";
 import {
@@ -210,7 +209,7 @@ function FeedbackSection({ attempt }: { attempt: LocalAttempt }) {
     breakdown?: string | null;
     signal?: FeedbackSignal;
     title: string;
-  }> = (measuredInsights?.feedbackRows ?? getLimitedFeedbackRows(attempt.feedback)).map(
+  }> = (measuredInsights?.feedbackRows ?? []).map(
     (row) => ({
       ...row,
       breakdown:
@@ -232,7 +231,7 @@ function FeedbackSection({ attempt }: { attempt: LocalAttempt }) {
         />
       ) : (
         <p className="mt-3 rounded-[1rem] bg-vocali-cream/75 p-4 text-sm font-bold leading-5 text-vocali-muted">
-          Detailed feedback was limited for this attempt.
+          No transcript came through for this attempt, so nothing was measured.
         </p>
       )}
       <div className="mt-4 divide-y divide-vocali-border/55">

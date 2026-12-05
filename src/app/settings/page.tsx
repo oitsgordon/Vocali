@@ -129,7 +129,7 @@ function SettingsContent({
   function handleResetOnboarding() {
     if (
       !confirmAction(
-        "Reset your onboarding choices? You can go through onboarding again from the welcome screen.",
+        "Reset your onboarding choices?",
       )
     ) {
       return;

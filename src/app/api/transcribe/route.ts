@@ -313,7 +313,7 @@ export async function POST(request: Request) {
           transcript: "",
           transcriptStatus: "failed",
           errorCode: "provider_unavailable",
-          error: "Transcription is temporarily unavailable. You can still continue with basic feedback.",
+          error: "Transcription is temporarily unavailable. Your rep is still saved.",
         },
         502,
       );
@@ -351,7 +351,7 @@ export async function POST(request: Request) {
         transcript: "",
         transcriptStatus: "failed",
         errorCode: "provider_unavailable",
-        error: "Transcription failed. You can still continue with basic feedback.",
+        error: "Transcription failed. Your rep is still saved.",
       },
       502,
     );

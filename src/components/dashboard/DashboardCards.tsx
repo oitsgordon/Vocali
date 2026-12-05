@@ -11,7 +11,6 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { mockChallenges } from "@/data/mockChallenges";
-import { mockProgress, mockRecentFeedback, mockUser } from "@/data/mockDashboard";
 import {
   getCompletedWeekdays,
   getCurrentStreak,
@@ -31,19 +30,12 @@ const practiceRoute = "/practice/session?source=home";
 
 export function StreakCard() {
   const { attempts, hasLoadedAttempts } = useLocalAttempts();
-  const streakStatus = hasLoadedAttempts
-    ? getStreakStatus(attempts)
-    : {
-        count: mockUser.streakDays,
-        message: mockUser.streakDays > 0 ? "Continue it today" : "Start with one prompt",
-        status: "due_today" as const,
-      };
+  const streakStatus = getStreakStatus(attempts);
   const streakDays = streakStatus.count;
   const completedWeekdays = hasLoadedAttempts
     ? getCompletedWeekdays(attempts)
     : new Set<number>();
   const week = ["M", "T", "W", "T", "F", "S", "S"];
-  const fallbackCompletedDays = mockUser.completedThisWeek;
 
   return (
     <section className="rounded-[1.75rem] border border-white/70 bg-white p-5 shadow-vocali-card">
@@ -65,9 +57,7 @@ export function StreakCard() {
       </div>
       <div className="mt-4 grid grid-cols-7 gap-2">
         {week.map((day, index) => {
-          const isComplete = hasLoadedAttempts
-            ? completedWeekdays.has(index)
-            : index < fallbackCompletedDays;
+          const isComplete = completedWeekdays.has(index);
 
           return (
             <div key={`${day}-${index}`} className="flex flex-col items-center gap-1">
@@ -207,6 +197,9 @@ export function DailyChallengeHero() {
         <p className="text-xs font-black uppercase tracking-[0.12em] text-vocali-muted/85">
           Today&apos;s prompt
         </p>
+        <p className="mt-2 text-xl font-black leading-tight tracking-[-0.03em] text-vocali-teal-deep">
+          {dailyChallenge.prompt}
+        </p>
         <p className="mt-2 text-xs font-black text-vocali-muted">
           30 sec plan &middot; 60 sec speak
         </p>
@@ -242,16 +235,11 @@ export function ProgressPreviewCard() {
     );
   }
 
-  const localProgress = totals
-    ? [
-        { label: "Attempts", value: totals.attemptsCompleted },
-        { label: "Minutes", value: totals.minutesSpoken },
-        { label: "Streak", value: streakDays },
-      ]
-    : mockProgress.map((item) => ({
-        label: item.label,
-        value: item.value,
-      }));
+  const localProgress = [
+    { label: "Attempts", value: totals?.attemptsCompleted ?? 0 },
+    { label: "Minutes", value: totals?.minutesSpoken ?? 0 },
+    { label: "Streak", value: streakDays },
+  ];
 
   return (
     <section className="rounded-[1.75rem] border border-white/70 bg-white p-5 shadow-vocali-card">
@@ -278,14 +266,11 @@ export function ProgressPreviewCard() {
 export function RecentFeedbackCard() {
   const { attempts, hasLoadedAttempts } = useLocalAttempts();
   const latestAttempt = hasLoadedAttempts ? attempts[0] : null;
-  const hasNoAttempts = hasLoadedAttempts && attempts.length === 0;
-  const label = latestAttempt?.label ?? (hasNoAttempts ? "New" : mockRecentFeedback.score);
-  const category = latestAttempt?.category ?? (hasNoAttempts ? "No attempts yet" : mockRecentFeedback.title);
+  const label = latestAttempt?.label ?? "New";
+  const category = latestAttempt?.category ?? "No attempts yet";
   const feedbackCopy = latestAttempt
     ? latestAttempt.nextAction
-    : hasNoAttempts
-      ? "Complete a short prompt and your latest coaching note will appear here."
-      : mockRecentFeedback.summary;
+    : "Complete a short prompt and your latest coaching note will appear here.";
 
   return (
     <section className="rounded-[1.75rem] border border-white/70 bg-white p-5 shadow-vocali-card">

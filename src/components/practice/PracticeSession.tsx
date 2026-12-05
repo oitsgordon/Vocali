@@ -23,14 +23,14 @@ import {
   getRandomChallenge,
   mockChallenges,
 } from "@/data/mockChallenges";
-import { mockDailyFeedback } from "@/data/mockFeedback";
-import { getAttempts, getTodayAttempt, saveAttempt } from "@/lib/attemptStorage";
-import { getTodayKey } from "@/lib/dailyChallenge";
 import {
   getFeedbackInsights,
-  getLimitedFeedbackRows,
+  unmeasuredFeedback,
 } from "@/lib/feedbackInsights";
-import { saveRecording } from "@/lib/recordingStorage";
+import {
+  persistPracticeAttempt,
+  type SavedPracticeAttempt,
+} from "@/lib/practiceAttempt";
 import {
   getFillerBreakdownText,
   getRepetitionBreakdownText,
@@ -89,7 +89,8 @@ const recordingFailedMessage =
 const recordingSaveFailedMessage =
   "Recording could not be saved. Please try again.";
 const transcriptionFallbackMessage =
-  "Transcript preparation did not finish, but you can still continue with basic feedback.";
+  "The transcript did not finish. Your rep is still saved, so check your connection and try again when you're ready.";
+const transcriptionTimeoutMs = 45_000;
 const recorderMimeTypeCandidates = [
   "audio/webm;codecs=opus",
   "audio/webm",
@@ -125,10 +126,6 @@ function getSupportedRecorderMimeType() {
       return false;
     }
   });
-}
-
-function createAttemptId() {
-  return `attempt-${new Date().getTime()}`;
 }
 
 function clampProgress(value: number) {
@@ -710,7 +707,7 @@ export function PracticeSession({
       setChallenge(getRandomChallenge(category.slug));
       setPlanTimerResetKey((current) => current + 1);
       setPhase("planning");
-    }, 2200);
+    }, 1200);
 
     return () => {
       window.clearInterval(carouselTimer);
@@ -782,14 +779,16 @@ export function PracticeSession({
   function resetFlow() {
     stopRecording();
     clearRecording();
-    setChallenge(selectedChallenge);
+    // Try again retries the same prompt instead of shuffling a new one.
+    const retryChallenge = challenge ?? selectedChallenge;
+    setChallenge(retryChallenge);
     setCarouselIndex(0);
     speakRemainingMsRef.current = speakingSeconds * millisecondsPerSecond;
     setPlanTimerResetKey((current) => current + 1);
     setCountdownTimerResetKey((current) => current + 1);
     setSpeakTimerResetKey((current) => current + 1);
     hasStartedMicSetupRef.current = false;
-    setPhase(selectedChallenge ? "planning" : "shuffle");
+    setPhase(retryChallenge ? "planning" : "shuffle");
   }
 
   function startSpeaking() {
@@ -1045,11 +1044,18 @@ async function requestTranscription(audioBlob: Blob) {
     }),
   );
 
+  const abortController = new AbortController();
+  const timeoutId = window.setTimeout(
+    () => abortController.abort(),
+    transcriptionTimeoutMs,
+  );
+
   try {
     const response = await fetch("/api/transcribe", {
       method: "POST",
       headers: { Authorization: `Bearer ${accessToken}` },
       body: formData,
+      signal: abortController.signal,
     });
     const data = (await response.json()) as {
       transcript?: unknown;
@@ -1082,6 +1088,8 @@ async function requestTranscription(audioBlob: Blob) {
       transcriptStatus: "failed" as const,
       error: transcriptionFallbackMessage,
     };
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 }
 
@@ -1211,7 +1219,7 @@ function ShuffleView({
           {categoryLabel}
         </p>
         <h1 className="vocali-session-heading mt-2 font-black tracking-[-0.04em] text-vocali-teal-deep">
-          Finding today&apos;s prompt...
+          Picking a prompt...
         </h1>
         <div className="vocali-session-prompt-card w-full bg-white shadow-vocali-card">
           <p className="text-sm font-black uppercase tracking-[0.12em] text-vocali-muted">
@@ -1709,7 +1717,7 @@ function SpeakingView({
       >
         <div className="vocali-session-chip-row flex flex-wrap">
           <span className="vocali-session-chip vocali-session-chip--teal">
-            Daily 60-second prompt
+            {challenge.category}
           </span>
           <span className="vocali-session-chip vocali-session-chip--orange">
             {planningSeconds} sec plan
@@ -1944,8 +1952,8 @@ function TranscribingView({
           Listening back to your answer...
         </h1>
         <p className="mt-4 max-w-xs text-base font-bold leading-6 text-vocali-muted">
-          Your audio is being sent for transcription only. Vocali will still
-          show limited feedback if this step fails.
+          Your audio is sent for transcription only. This usually takes a few
+          seconds.
         </p>
       </div>
     </section>
@@ -1985,7 +1993,8 @@ function FeedbackView({
 }: FeedbackViewProps) {
   const router = useRouter();
   const [isFinishing, setIsFinishing] = useState(false);
-  const hasSavedAttemptRef = useRef(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const savedAttemptRef = useRef<Promise<SavedPracticeAttempt> | null>(null);
   const measuredInsights = speakingMetrics
     ? getFeedbackInsights(speakingMetrics)
     : null;
@@ -1993,80 +2002,68 @@ function FeedbackView({
     breakdown?: string | null;
     signal: FeedbackSignal;
     title: string;
-  }> = (measuredInsights?.feedbackRows ?? getLimitedFeedbackRows(mockDailyFeedback)).map(
-    (row) => ({
-      ...row,
-      breakdown:
-        row.type === "filler"
-          ? getFillerBreakdownText(speakingMetrics)
-          : row.type === "repetition"
-            ? getRepetitionBreakdownText(speakingMetrics)
-            : null,
-    }),
-  );
-  const nextAction = measuredInsights?.nextAction ?? mockDailyFeedback.nextAction;
+  }> = (measuredInsights?.feedbackRows ?? []).map((row) => ({
+    ...row,
+    breakdown:
+      row.type === "filler"
+        ? getFillerBreakdownText(speakingMetrics)
+        : row.type === "repetition"
+          ? getRepetitionBreakdownText(speakingMetrics)
+          : null,
+  }));
+  const nextAction =
+    measuredInsights?.nextAction ?? unmeasuredFeedback.nextAction;
+
+  // Save the attempt as soon as feedback is shown, so leaving with the back
+  // button, Try again, or closing the app never loses a finished rep.
+  useEffect(() => {
+    if (savedAttemptRef.current) {
+      return;
+    }
+
+    savedAttemptRef.current = persistPracticeAttempt({
+      actualDurationSeconds,
+      audioBlob,
+      challenge,
+      isDailyChallenge,
+      isGuestTrial,
+      measuredInsights,
+      speakingMetrics,
+      speakingSeconds,
+      transcript,
+      transcriptStatus,
+    });
+    void savedAttemptRef.current.then(() => setIsSaved(true));
+    // The attempt is saved exactly once, with the values shown on first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function finishPractice() {
-    if (hasSavedAttemptRef.current) {
-      if (isGuestTrial) {
-        router.push("/login?mode=signup&redirect=%2Fpaywall%3Ffrom%3Donboarding%26redirect%3D%252Fhome");
-      } else {
-        router.push("/home");
-      }
+    if (isFinishing) {
       return;
     }
 
     setIsFinishing(true);
+    const savedAttempt = savedAttemptRef.current
+      ? await savedAttemptRef.current
+      : null;
 
-    if (!hasSavedAttemptRef.current) {
-      hasSavedAttemptRef.current = true;
-      const attemptId = createAttemptId();
-      const todayKey = getTodayKey();
-      const shouldShowStreakCelebration =
-        !getTodayAttempt(getAttempts());
-      const hasLocalRecording = audioBlob
-        ? await saveRecording(attemptId, audioBlob)
-        : false;
+    if (isGuestTrial) {
+      markGuestTrialCompleted();
+      await closeGuestTrialSession();
+      router.replace(
+        "/login?mode=signup&redirect=%2Fpaywall%3Ffrom%3Donboarding%26redirect%3D%252Fhome",
+      );
+      return;
+    }
 
-      saveAttempt({
-        id: attemptId,
-        challengeId: challenge.id,
-        prompt: challenge.prompt,
-        category: challenge.category,
-        completedAt: new Date().toISOString(),
-        speakingDurationSeconds: speakingSeconds,
-        actualDurationSeconds,
-        feedback: measuredInsights?.feedback ?? mockDailyFeedback,
-        nextAction,
-        label: measuredInsights?.attemptLabel ?? "Limited feedback",
-        hasLocalRecording,
-        recordingId: hasLocalRecording ? attemptId : undefined,
-        transcript,
-        transcriptStatus,
-        speakingMetrics,
-        isDailyChallenge,
-        dailyChallengeDate: isDailyChallenge ? todayKey : undefined,
-        source: isDailyChallenge ? "daily" : "practice",
-        guestTrial: isGuestTrial || undefined,
+    if (savedAttempt?.isFirstAttemptToday) {
+      queueStreakCelebration({
+        attemptId: savedAttempt.attemptId,
+        dateKey: savedAttempt.dateKey,
       });
-
-      if (isGuestTrial) {
-        markGuestTrialCompleted();
-        await closeGuestTrialSession();
-        router.replace(
-          "/login?mode=signup&redirect=%2Fpaywall%3Ffrom%3Donboarding%26redirect%3D%252Fhome",
-        );
-        return;
-      }
-
-      if (shouldShowStreakCelebration) {
-        queueStreakCelebration({
-          attemptId,
-          dateKey: todayKey,
-        });
-        router.push("/streak");
-        return;
-      }
+      router.push("/streak");
+      return;
     }
 
     router.push("/home");
@@ -2095,8 +2092,17 @@ function FeedbackView({
         <p className="mt-5 text-base font-bold leading-6 text-vocali-muted">
           {speakingMetrics
             ? "Measured from your transcript and recording time. No grades, just useful signals for the next attempt."
-            : "Detailed feedback was limited for this attempt, so these are gentle practice notes rather than measured judgements."}
+            : "Vocali could not get a transcript this time, so nothing was measured. Your rep still counts toward your streak."}
         </p>
+
+        {!isGuestTrial ? (
+          <p
+            role="status"
+            className="mt-3 text-sm font-black text-vocali-teal"
+          >
+            {isSaved ? "Saved to your progress" : "Saving to your progress..."}
+          </p>
+        ) : null}
 
         {transcript ? (
           <div className="mt-5 rounded-[1.25rem] bg-vocali-cream/70 p-4">
@@ -2108,7 +2114,7 @@ function FeedbackView({
         ) : transcriptionError ? (
           <div className="mt-5 rounded-[1.25rem] border border-vocali-orange/25 bg-vocali-orange/8 p-4">
             <p className="text-sm font-black text-vocali-orange">
-              Transcript skipped
+              No transcript this time
             </p>
             <p className="mt-1 text-sm font-semibold leading-5 text-vocali-muted">
               {transcriptionError}
@@ -2176,7 +2182,7 @@ function FeedbackView({
           disabled={isFinishing}
           className="flex h-16 w-full items-center justify-center rounded-[1.2rem] bg-vocali-orange text-lg font-black text-white shadow-[0_14px_26px_rgb(255_122_26/0.28)]"
         >
-          {isFinishing ? "Saving..." : isGuestTrial ? "Continue" : "Finish"}
+          {isFinishing ? "One moment..." : isGuestTrial ? "Continue" : "Finish"}
         </button>
       </div>
     </section>

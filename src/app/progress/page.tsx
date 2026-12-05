@@ -12,7 +12,6 @@ import { SubscriptionGate } from "@/components/auth/SubscriptionGate";
 import { StreakCard } from "@/components/dashboard/DashboardCards";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
-import { mockPracticeTotals } from "@/data/mockProgress";
 import { getPracticeTotals } from "@/lib/attemptStorage";
 import { formatRelativeAttemptDate } from "@/lib/attemptFormat";
 import { getSpeakingPatternInsights } from "@/lib/speakingPatternInsights";
@@ -21,9 +20,7 @@ import { useLocalAttempts } from "@/lib/useLocalAttempts";
 
 export default function ProgressPage() {
   const { attempts, hasLoadedAttempts } = useLocalAttempts();
-  const totals = hasLoadedAttempts
-    ? getPracticeTotals(attempts)
-    : mockPracticeTotals;
+  const totals = getPracticeTotals(attempts);
   const hasAttempts = attempts.length > 0;
   const patternInsights = getSpeakingPatternInsights(attempts);
 
@@ -32,9 +29,13 @@ export default function ProgressPage() {
       <ScreenFrame withNavPadding>
         <section className="vocali-safe-top px-5 pb-8 pt-7">
           <div>
-            <p className="text-lg font-black text-vocali-teal">Keep going</p>
+            <p className="text-lg font-black text-vocali-teal">
+              {hasAttempts ? "Keep going" : "Progress"}
+            </p>
             <h1 className="mt-2 text-[2.35rem] font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
-              Your speaking habit is taking shape.
+              {hasAttempts
+                ? "Your speaking habit is taking shape."
+                : "Your progress starts with one rep."}
             </h1>
           </div>
 

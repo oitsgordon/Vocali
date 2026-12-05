@@ -167,6 +167,7 @@ describe("account and onboarding navigation", () => {
     expect(screen.getByRole("textbox", { name: "Email" })).toBeTruthy();
   });
   it("preserves onboarding choices when going back", () => {
+    mocks.auth.user = null;
     render(<OnboardingFlow />);
     fireEvent.click(screen.getByRole("button", { name: "Get started" }));
     fireEvent.click(screen.getByRole("button", { name: "Interview practice" }));
