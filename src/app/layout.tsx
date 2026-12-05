@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito_Sans } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { NativeShell } from "@/components/layout/NativeShell";
 import { RevenueCatProvider } from "@/components/subscriptions/RevenueCatProvider";
 import "./globals.css";
 
@@ -53,6 +54,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${nunitoSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <NativeShell />
         <AuthProvider>
           <RevenueCatProvider>{children}</RevenueCatProvider>
         </AuthProvider>

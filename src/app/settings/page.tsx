@@ -17,10 +17,11 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { BottomSheet } from "@/components/shared/BottomSheet";
+import { canUseHaptics, confirmWithActionSheet, hapticsEnabled, setHapticsEnabled } from "@/lib/nativeFeel";
 import { SubscriptionControls } from "@/components/subscriptions/SubscriptionControls";
 import { deleteAccount, signOut, useAuth } from "@/lib/authStore";
 import { clearAllLocalVocaliData } from "@/lib/localDataCleanup";
@@ -89,8 +90,26 @@ function SettingsContent({
   const [pendingConfirmation, setPendingConfirmation] =
     useState<PendingConfirmation | null>(null);
 
+  // The real iOS action sheet in the app, the in-app sheet everywhere else.
+  async function askToConfirm(confirmation: PendingConfirmation) {
+    const answer = await confirmWithActionSheet({
+      title: confirmation.title,
+      message: confirmation.body,
+      confirmLabel: confirmation.actionLabel,
+    });
+
+    if (answer === null) {
+      setPendingConfirmation(confirmation);
+      return;
+    }
+
+    if (answer) {
+      void confirmation.onConfirm();
+    }
+  }
+
   function handleClearAttempts() {
-    setPendingConfirmation({
+    void askToConfirm({
       title: "Clear practice history?",
       body: "Removes history on this device. Replays stay.",
       actionLabel: "Clear history",
@@ -107,7 +126,7 @@ function SettingsContent({
   }
 
   function handleClearRecordings() {
-    setPendingConfirmation({
+    void askToConfirm({
       title: "Clear saved replays?",
       body: "Removes replays on this device. History stays.",
       actionLabel: "Clear replays",
@@ -152,7 +171,7 @@ function SettingsContent({
   }
 
   function handleResetAll() {
-    setPendingConfirmation({
+    void askToConfirm({
       title: "Reset Vocali on this device?",
       body: "Clears history, replays and preferences on this device. Your account stays.",
       actionLabel: "Reset device data",
@@ -314,6 +333,7 @@ function SettingsContent({
                 Preferences saved on this device.
               </p>
             ) : null}
+            <HapticsToggle />
           </div>
         </section>
 
@@ -696,5 +716,49 @@ function ConfirmDialog({
         </>
       )}
     </BottomSheet>
+  );
+}
+
+function HapticsToggle() {
+  const [isAvailable, setIsAvailable] = useState(false);
+  const [isOn, setIsOn] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setIsAvailable(canUseHaptics());
+      setIsOn(hapticsEnabled());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!isAvailable) return null;
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isOn}
+      onClick={() => {
+        setHapticsEnabled(!isOn);
+        setIsOn(!isOn);
+      }}
+      className="flex w-full items-center gap-4 text-left"
+    >
+      <span className="min-w-0 flex-1 text-base font-semibold text-vocali-teal-deep">
+        Haptics
+      </span>
+      <span
+        aria-hidden="true"
+        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
+          isOn ? "bg-vocali-teal" : "bg-vocali-border"
+        }`}
+      >
+        <span
+          className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgb(7_50_71/0.2)] transition-[left] ${
+            isOn ? "left-7" : "left-1"
+          }`}
+        />
+      </span>
+    </button>
   );
 }

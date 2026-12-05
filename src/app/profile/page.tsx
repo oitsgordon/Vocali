@@ -14,6 +14,7 @@ import { AuthGate } from "@/components/auth/AuthGate";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { BottomSheet } from "@/components/shared/BottomSheet";
+import { confirmWithActionSheet } from "@/lib/nativeFeel";
 import { retryAccountSync, signOut, useAuth } from "@/lib/authStore";
 import { useUserPreferences } from "@/lib/useUserPreferences";
 import { navForward } from "@/components/layout/PageTransition";
@@ -107,6 +108,20 @@ function MotivationCard() {
 function FutureSettingsCard() {
   const auth = useAuth();
   const [isConfirmingLogOut, setIsConfirmingLogOut] = useState(false);
+
+  // The real iOS action sheet in the app, the in-app sheet everywhere else.
+  async function askToLogOut() {
+    const answer = await confirmWithActionSheet({
+      title: "Log out of Vocali?",
+      confirmLabel: "Log out",
+    });
+
+    if (answer === null) {
+      setIsConfirmingLogOut(true);
+    } else if (answer) {
+      void signOut();
+    }
+  }
   const rows = [
     { label: "Settings", icon: Settings, href: "/settings" },
     { label: "Privacy", icon: ShieldCheck, href: "/privacy" },
@@ -189,7 +204,7 @@ function FutureSettingsCard() {
         {auth.user ? (
           <button
             type="button"
-            onClick={() => setIsConfirmingLogOut(true)}
+            onClick={() => void askToLogOut()}
             className="flex min-h-12 w-full items-center justify-between rounded-control bg-vocali-cream px-4 py-3 text-vocali-muted"
           >
             <div className="flex items-center gap-3">

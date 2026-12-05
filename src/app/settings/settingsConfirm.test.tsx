@@ -37,13 +37,13 @@ afterEach(() => {
 });
 
 describe("Settings device data", () => {
-  it("confirms in the app instead of a system pop-up", () => {
+  it("confirms in the app instead of a system pop-up", async () => {
     render(<SettingsPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "Clear practice history" }));
 
     expect(mocks.confirm).not.toHaveBeenCalled();
-    expect(screen.getByRole("alertdialog", { name: "Clear practice history?" })).toBeTruthy();
+    expect(await screen.findByRole("alertdialog", { name: "Clear practice history?" })).toBeTruthy();
     expect(mocks.clearAttempts).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
@@ -52,11 +52,11 @@ describe("Settings device data", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
-  it("does nothing when cancelled", () => {
+  it("does nothing when cancelled", async () => {
     render(<SettingsPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "Clear practice history" }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
 
     expect(mocks.clearAttempts).not.toHaveBeenCalled();
   });
