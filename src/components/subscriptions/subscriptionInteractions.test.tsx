@@ -185,6 +185,6 @@ describe("account and onboarding navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Complete security check" }));
     fireEvent.click(screen.getByRole("button", { name: "Try quick rep" }));
     await waitFor(() => expect(mocks.signInForGuestTrial).toHaveBeenCalledWith("captcha-token"));
-    expect(mocks.push).toHaveBeenCalledWith(expect.stringContaining("source=onboarding"));
+    expect(mocks.push).toHaveBeenCalledWith(expect.stringContaining("source=onboarding"), { transitionTypes: ["nav-forward"] });
   });
 });

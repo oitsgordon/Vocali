@@ -15,6 +15,7 @@ import {
 import { Celebration } from "@/components/brand/Celebration";
 import { Mascot } from "@/components/brand/Mascot";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
+import { BottomSheet } from "@/components/shared/BottomSheet";
 import { ExpandableTranscript } from "@/components/shared/ExpandableTranscript";
 import {
   getCategoryBySlug,
@@ -48,6 +49,7 @@ import type {
   SpeakingMetrics,
   TranscriptStatus,
 } from "@/lib/types";
+import { navBack, navForward } from "@/components/layout/PageTransition";
 
 type AudioContextWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
@@ -878,7 +880,7 @@ export function PracticeSession({
     const confirmation = getLeaveConfirmationForPhase(phase);
 
     if (!confirmation) {
-      router.push(backHref);
+      router.push(backHref, { transitionTypes: navBack });
       return;
     }
 
@@ -892,7 +894,7 @@ export function PracticeSession({
   function confirmLeave() {
     discardCurrentAttempt();
     setLeaveConfirmation(null);
-    router.push(backHref);
+    router.push(backHref, { transitionTypes: navBack });
   }
 
   function renderWithLeaveConfirmation(content: ReactNode) {
@@ -1134,7 +1136,7 @@ function PracticeHeader({
           <ArrowLeft className="h-5 w-5" strokeWidth={3} />
         </button>
       ) : (
-        <Link href={backHref} className={backClassName} aria-label={backLabel}>
+        <Link href={backHref} transitionTypes={navBack} className={backClassName} aria-label={backLabel}>
           <ArrowLeft className="h-5 w-5" strokeWidth={3} />
         </Link>
       )}
@@ -1154,15 +1156,13 @@ function LeaveAttemptDialog({
   onConfirm: () => void;
 }) {
   return (
-    <div
-      className="vocali-safe-dialog fixed inset-0 z-50 flex items-end justify-center bg-vocali-teal-deep/36 px-4 pb-5 pt-8 backdrop-blur-[2px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="leave-attempt-title"
-      aria-describedby="leave-attempt-description"
+    <BottomSheet
+      labelledBy="leave-attempt-title"
+      describedBy="leave-attempt-description"
+      onClose={onCancel}
     >
-      <div className="w-full max-w-[430px] rounded-panel bg-vocali-cream p-5 shadow-[0_24px_70px_rgb(7_50_71/0.28)]">
-        <div className="rounded-card bg-white p-5 shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
+      {(close) => (
+        <>
           <p
             id="leave-attempt-title"
             className="text-2xl font-black tracking-[-0.04em] text-vocali-teal-deep"
@@ -1171,30 +1171,30 @@ function LeaveAttemptDialog({
           </p>
           <p
             id="leave-attempt-description"
-            className="mt-2 text-base font-bold leading-6 text-vocali-muted"
+            className="mt-2 text-base font-semibold leading-6 text-vocali-muted"
           >
             {confirmation.description}
           </p>
-        </div>
 
-        <div className="mt-4 space-y-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex h-16 min-h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
-          >
-            Stay and continue
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="flex h-14 w-full items-center justify-center rounded-control border-2 border-vocali-orange/55 bg-white px-5 text-base font-semibold text-vocali-orange"
-          >
-            {confirmation.actionLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+          <div className="mt-5 space-y-3">
+            <button
+              type="button"
+              onClick={close}
+              className="flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
+            >
+              Stay and continue
+            </button>
+            <button
+              type="button"
+              onClick={onConfirm}
+              className="flex h-14 w-full items-center justify-center rounded-control px-5 text-base font-semibold text-vocali-orange"
+            >
+              {confirmation.actionLabel}
+            </button>
+          </div>
+        </>
+      )}
+    </BottomSheet>
   );
 }
 
@@ -2074,11 +2074,11 @@ function FeedbackView({
         attemptId: savedAttempt.attemptId,
         dateKey: savedAttempt.dateKey,
       });
-      router.push("/streak");
+      router.push("/streak", { transitionTypes: navForward });
       return;
     }
 
-    router.push("/home");
+    router.push("/home", { transitionTypes: navBack });
   }
 
   return (

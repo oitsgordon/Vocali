@@ -13,8 +13,10 @@ import { useState } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
+import { BottomSheet } from "@/components/shared/BottomSheet";
 import { retryAccountSync, signOut, useAuth } from "@/lib/authStore";
 import { useUserPreferences } from "@/lib/useUserPreferences";
+import { navForward } from "@/components/layout/PageTransition";
 
 export default function ProfilePage() {
   const { hasLoadedPreferences, preferences } = useUserPreferences();
@@ -142,6 +144,7 @@ function FutureSettingsCard() {
             <Link
               key={row.label}
               href={row.href}
+              transitionTypes={navForward}
               className="flex min-h-12 items-center justify-between rounded-control bg-vocali-cream px-4 py-3 text-vocali-muted"
             >
               <div className="flex items-center gap-3">
@@ -153,32 +156,37 @@ function FutureSettingsCard() {
           );
         })}
         {auth.user && isConfirmingLogOut ? (
-          <div
-            role="group"
-            aria-label="Confirm log out"
-            className="rounded-control bg-vocali-cream px-4 py-3"
+          <BottomSheet
+            role="alertdialog"
+            labelledBy="log-out-title"
+            onClose={() => setIsConfirmingLogOut(false)}
           >
-            <p className="text-sm font-semibold text-vocali-teal-deep">
-              Log out of Vocali on this device?
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setIsConfirmingLogOut(false)}
-                className="flex min-h-11 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-sm font-semibold text-vocali-teal"
-              >
-                Stay
-              </button>
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                className="flex min-h-11 items-center justify-center rounded-control bg-vocali-orange text-sm font-black text-white"
-              >
-                Log out
-              </button>
-            </div>
-          </div>
-        ) : auth.user ? (
+            {(close) => (
+              <>
+                <h2 id="log-out-title" className="text-2xl font-black text-vocali-teal-deep">
+                  Log out of Vocali?
+                </h2>
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={close}
+                    className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-base font-semibold text-vocali-teal"
+                  >
+                    Stay
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void signOut()}
+                    className="flex h-12 items-center justify-center rounded-control bg-vocali-orange text-base font-black text-white"
+                  >
+                    Log out
+                  </button>
+                </div>
+              </>
+            )}
+          </BottomSheet>
+        ) : null}
+        {auth.user ? (
           <button
             type="button"
             onClick={() => setIsConfirmingLogOut(true)}

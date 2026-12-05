@@ -25,7 +25,8 @@
   --color-vocali-muted: var(--vocali-muted);
   --color-vocali-border: var(--vocali-border);
   --font-sans: var(--font-nunito-sans);
-  --shadow-vocali-card: 0 18px 45px rgb(7 50 71 / 0.1);
+  /* Soft, close shadow. Calm surfaces read as more premium than deep drop shadows. */
+  --shadow-vocali-card: 0 1px 2px rgb(7 50 71 / 0.04), 0 8px 24px rgb(7 50 71 / 0.06);
   /* Shared visual scale. Use these instead of one-off values so screens match.
      control: buttons, inputs, chips with text. card: content cards.
      panel: large hero panels and sheets. */
@@ -917,5 +918,133 @@ a,
 
   .vocali-celebration {
     display: none;
+  }
+}
+
+/* Page transitions (see PageTransition.tsx). iOS-style push and pop:
+   forward slides in from the right, back from the left, tabs cross-fade. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.nav-forward) {
+  --vocali-slide: -30%;
+  animation: 340ms cubic-bezier(0.32, 0.72, 0, 1) both vocali-slide-out;
+}
+::view-transition-new(.nav-forward) {
+  --vocali-slide: 100%;
+  animation: 340ms cubic-bezier(0.32, 0.72, 0, 1) both vocali-slide-in;
+}
+::view-transition-old(.nav-back) {
+  --vocali-slide: 100%;
+  animation: 300ms cubic-bezier(0.32, 0.72, 0, 1) both vocali-slide-out;
+  z-index: 1;
+}
+::view-transition-new(.nav-back) {
+  --vocali-slide: -30%;
+  animation: 300ms cubic-bezier(0.32, 0.72, 0, 1) both vocali-slide-in;
+}
+::view-transition-old(.nav-tab) {
+  animation: 120ms ease-out both vocali-fade-out;
+}
+::view-transition-new(.nav-tab) {
+  animation: 180ms ease-out both vocali-fade-in;
+}
+
+/* The tab bar stays put while pages move under it. */
+::view-transition-group(vocali-bottom-nav) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(vocali-bottom-nav) {
+  display: none;
+}
+::view-transition-new(vocali-bottom-nav) {
+  animation: none;
+}
+
+@keyframes vocali-slide-in {
+  from {
+    translate: var(--vocali-slide) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes vocali-slide-out {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--vocali-slide) 0;
+  }
+}
+@keyframes vocali-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vocali-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Bottom sheets (see BottomSheet.tsx). */
+.vocali-sheet-backdrop {
+  animation: vocali-fade-in 220ms ease-out both;
+}
+.vocali-sheet-backdrop[data-closing="true"] {
+  animation: vocali-fade-out 200ms ease-in both;
+}
+.vocali-sheet {
+  animation: vocali-sheet-up 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.vocali-sheet [data-sheet-handle] {
+  touch-action: none;
+}
+.vocali-sheet[data-dragging="true"] {
+  animation: none;
+  transition: none;
+}
+.vocali-sheet[data-closing="true"] {
+  animation: vocali-sheet-down 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes vocali-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes vocali-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Mascot speech bubble tail. */
+.vocali-speech-bubble::before {
+  content: "";
+  position: absolute;
+  left: -0.4rem;
+  bottom: 0.35rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: inherit;
+  border-bottom-left-radius: 0.25rem;
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  .vocali-sheet,
+  .vocali-sheet[data-closing="true"],
+  .vocali-sheet-backdrop,
+  .vocali-sheet-backdrop[data-closing="true"] {
+    animation-duration: 1ms;
   }
 }
