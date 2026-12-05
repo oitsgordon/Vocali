@@ -21,10 +21,7 @@ import {
 import { useUserPreferences } from "@/lib/useUserPreferences";
 import { setTimerStyle, useTimerStyle } from "@/lib/timerStyle";
 import { navForward } from "@/components/layout/PageTransition";
-<<<<<<< HEAD
 import { haptic } from "@/lib/nativeFeel";
-=======
->>>>>>> origin/main
 
 const planningTimes = [15, 30, 60] as const;
 const speakingTimes = [30, 60, 90] as const;
