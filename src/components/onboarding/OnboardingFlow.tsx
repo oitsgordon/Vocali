@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Loader2, Sparkles } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Mascot } from "@/components/brand/Mascot";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { TurnstileChallenge } from "@/components/auth/TurnstileChallenge";
@@ -65,6 +65,15 @@ export function OnboardingFlow() {
   const [guestError, setGuestError] = useState<string | null>(null);
   const [isStartingGuestRep, setIsStartingGuestRep] = useState(false);
   const paywallDestination = "/paywall?from=onboarding&redirect=%2Fhome";
+  const hasPermanentUser = Boolean(auth.user && !isAnonymousUser(auth.user));
+
+  // Signed-in people opening the app go straight to Home instead of the
+  // welcome screen. Home sends anyone without access on to the paywall.
+  useEffect(() => {
+    if (auth.isReady && hasPermanentUser) {
+      router.replace("/home");
+    }
+  }, [auth.isReady, hasPermanentUser, router]);
 
   const updateCaptchaToken = useCallback((token: string | null) => {
     setCaptchaToken(token);
@@ -142,6 +151,19 @@ export function OnboardingFlow() {
     });
 
     router.push(`/practice/session?${params.toString()}`);
+  }
+
+  if (!auth.isReady || hasPermanentUser) {
+    return (
+      <section
+        role="status"
+        aria-label="Opening Vocali"
+        className="flex min-h-dvh flex-col items-center justify-center gap-6 sm:min-h-[860px]"
+      >
+        <VocaliLogo size="sm" />
+        <Mascot mood="idle" size="8rem" />
+      </section>
+    );
   }
 
   return (
