@@ -30,7 +30,7 @@ export default function ProgressPage() {
     <SubscriptionGate>
       <ScreenFrame withNavPadding>
         <section className="vocali-safe-top px-5 pb-8 pt-7">
-          <h1 className="text-4xl font-black tracking-[-0.04em] text-vocali-teal-deep">
+          <h1 className="text-4xl font-display text-vocali-teal-deep">
             Progress
           </h1>
 
@@ -94,10 +94,10 @@ function PracticeTotalsGrid({
             className="rounded-card bg-white p-4 text-center shadow-[0_12px_28px_rgb(7_50_71/0.08)]"
           >
             <Icon className="mx-auto h-6 w-6 text-vocali-teal" strokeWidth={3} />
-            <p className="mt-3 text-3xl font-black tracking-[-0.05em] text-vocali-teal-deep">
+            <p className="mt-3 text-3xl font-display text-vocali-teal-deep">
               {item.value}
             </p>
-            <p className="text-xs font-semibold text-vocali-muted">{item.label}</p>
+            <p className="text-xs font-medium text-vocali-muted">{item.label}</p>
           </div>
         );
       })}
@@ -109,10 +109,10 @@ function FirstAttemptEmptyState() {
   return (
     <section className="rounded-panel bg-white p-5 text-center shadow-vocali-card">
       <Mascot mood="thinking" size="7rem" className="mx-auto" />
-      <h2 className="mt-3 text-2xl font-black tracking-[-0.03em] text-vocali-teal-deep">
+      <h2 className="mt-3 text-2xl font-display text-vocali-teal-deep">
         Your first rep starts here
       </h2>
-      <p className="mt-1 text-sm font-semibold text-vocali-muted">
+      <p className="mt-1 text-sm font-medium text-vocali-muted">
         Patterns show up after one prompt.
       </p>
       <Link
@@ -132,7 +132,7 @@ function MoreAttemptsNeededState() {
       <p className="text-base font-semibold text-vocali-teal-deep">
         More attempts needed
       </p>
-      <p className="mt-2 text-sm font-semibold leading-5 text-vocali-muted">
+      <p className="mt-2 text-sm font-medium leading-5 text-vocali-muted">
         Complete one recorded attempt to see patterns.
       </p>
     </div>
@@ -154,10 +154,10 @@ function SpeakingPatternCards({
     <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-black text-vocali-teal-deep">
+          <h2 className="text-xl font-display text-vocali-teal-deep">
             Speaking patterns
           </h2>
-          <p className="mt-1 text-xs font-bold text-vocali-muted">
+          <p className="mt-1 text-xs font-medium text-vocali-muted">
             Based on completed attempts
           </p>
         </div>
@@ -180,7 +180,7 @@ function SpeakingPatternCards({
                   {pattern.signal}
                 </span>
               </div>
-              <p className="mt-1 text-xs font-semibold leading-5 text-vocali-muted">
+              <p className="mt-1 text-xs font-medium leading-5 text-vocali-muted">
                 {getCompactPatternNote(pattern)}
               </p>
             </div>
@@ -259,7 +259,7 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
   return (
     <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xl font-black text-vocali-teal-deep">
+        <h2 className="text-xl font-display text-vocali-teal-deep">
           Recent attempts
         </h2>
         <Flame className="h-6 w-6 fill-vocali-orange text-vocali-orange" />
@@ -285,7 +285,7 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
                   <h3 className="line-clamp-2 text-sm font-bold leading-5 text-vocali-teal-deep">
                     {attempt.prompt}
                   </h3>
-                  <p className="mt-1 text-2xs font-semibold leading-4 text-vocali-muted/85">
+                  <p className="mt-1 text-2xs font-medium leading-4 text-vocali-muted/85">
                     {formatRelativeAttemptDate(attempt.completedAt)} / {attempt.category}
                   </p>
                 </div>

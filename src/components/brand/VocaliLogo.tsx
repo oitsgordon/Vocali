@@ -53,8 +53,8 @@ export function VocaliLogo({ size = "lg", variant = "full" }: VocaliLogoProps) {
         <span
           className={
             isLarge
-              ? "text-5xl font-black tracking-[-0.03em] text-vocali-teal-deep"
-              : "text-3xl font-black tracking-[-0.03em] text-vocali-teal-deep"
+              ? "text-5xl font-display text-vocali-teal-deep"
+              : "text-3xl font-display text-vocali-teal-deep"
           }
         >
           Vocali

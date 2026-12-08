@@ -57,11 +57,11 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         </header>
 
         <div className="mt-6">
-          <p className="text-lg font-bold text-vocali-teal">Vocali support</p>
-          <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+          <p className="eyebrow text-vocali-teal">Vocali support</p>
+          <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
             Help when you need it.
           </h1>
-          <p className="mt-4 text-base font-bold leading-6 text-vocali-muted">
+          <p className="mt-4 text-base font-medium leading-6 text-vocali-muted">
             Start with these common fixes, then contact support if the problem
             continues.
           </p>
@@ -81,10 +81,10 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                     <Icon className="h-6 w-6" strokeWidth={3} />
                   </div>
                   <div>
-                    <h2 className="text-lg font-black text-vocali-teal-deep">
+                    <h2 className="text-lg font-display text-vocali-teal-deep">
                       {topic.title}
                     </h2>
-                    <p className="mt-2 text-sm font-semibold leading-5 text-vocali-muted">
+                    <p className="mt-2 text-sm font-medium leading-5 text-vocali-muted">
                       {topic.copy}
                     </p>
                   </div>
@@ -102,7 +102,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
               <CircleHelp className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" strokeWidth={3} />
             )}
             <div>
-              <h2 className="text-lg font-black">Contact Vocali</h2>
+              <h2 className="text-lg font-display">Contact Vocali</h2>
               {supportEmail ? (
                 <>
                   <p className="mt-2 text-sm font-semibold leading-5 text-white/75">

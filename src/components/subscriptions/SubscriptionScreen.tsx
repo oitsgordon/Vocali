@@ -64,15 +64,15 @@ function SubscriptionScreenContent() {
         </header>
 
         <div className="mt-6">
-          <p className="text-lg font-bold text-vocali-teal">Vocali Pro</p>
-          <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">Your plan, clearly.</h1>
+          <p className="eyebrow text-vocali-teal">Vocali Pro</p>
+          <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">Your plan, clearly.</h1>
         </div>
 
         <section className="mt-6 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-vocali-card">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-white/10 text-vocali-orange"><Crown className="h-6 w-6" strokeWidth={3} /></span>
             <div>
-              <h2 className="text-xl font-black">{subscriptionStatus(state)}</h2>
+              <h2 className="text-xl font-display">{subscriptionStatus(state)}</h2>
               {currentPlan ? <p className="mt-1 text-sm font-bold text-white/75">{currentPlan === "annual" ? "Annual plan" : "Monthly plan"}</p> : null}
               {dateLine ? <p className="mt-2 flex items-center gap-2 text-sm font-bold text-white/75"><CalendarDays className="h-4 w-4" />{dateLine}</p> : null}
               {entitlement?.billingIssueDetectedAt ? <p className="mt-2 text-sm font-semibold text-vocali-orange">Billing issue. Update your payment in Apple settings.</p> : null}
@@ -83,11 +83,11 @@ function SubscriptionScreenContent() {
         <a href={managementUrl} target="_blank" rel="noreferrer" className="mt-4 flex min-h-12 items-center justify-center rounded-control border border-vocali-teal/25 bg-white px-4 text-center text-sm font-semibold text-vocali-teal">
           Cancel subscription
         </a>
-        <p className="mt-2 text-center text-xs font-semibold leading-5 text-vocali-muted">Opens Apple’s subscription settings.</p>
+        <p className="mt-2 text-center text-xs font-medium leading-5 text-vocali-muted">Opens Apple’s subscription settings.</p>
 
         <section className="mt-5 rounded-panel bg-white p-5 shadow-vocali-card">
-          <h2 className="text-xl font-black text-vocali-teal-deep">Change plan</h2>
-          <p className="mt-1 text-sm font-semibold leading-5 text-vocali-muted">Both plans include full Vocali Pro.</p>
+          <h2 className="text-xl font-display text-vocali-teal-deep">Change plan</h2>
+          <p className="mt-1 text-sm font-medium leading-5 text-vocali-muted">Both plans include full Vocali Pro.</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {PAYWALL_PLANS.map((plan) => {
               const item = getRevenueCatPackage(plan.id, state.offering);
@@ -99,7 +99,7 @@ function SubscriptionScreenContent() {
                   {isSelected ? <Check aria-hidden="true" className="absolute right-3 top-3 h-5 w-5 rounded-full bg-vocali-teal p-1 text-white" strokeWidth={4} /> : null}
                   <p className="pr-6 text-base font-semibold text-vocali-teal-deep">{plan.name}</p>
                   <p className="mt-4 text-lg font-bold text-vocali-teal-deep">{copy.price}<span className="text-2xs text-vocali-muted">{copy.cadence ? " / " + copy.cadence : ""}</span></p>
-                  <p className="mt-1 text-xs font-bold text-vocali-muted">{isCurrent ? "Current plan" : copy.offer}</p>
+                  <p className="mt-1 text-xs font-medium text-vocali-muted">{isCurrent ? "Current plan" : copy.offer}</p>
                 </button>
               );
             })}
@@ -119,7 +119,7 @@ function SubscriptionScreenContent() {
         </section>
 
         <section className="mt-5 rounded-panel bg-white p-5 shadow-vocali-card">
-          <h2 className="text-xl font-black text-vocali-teal-deep">Subscription help</h2>
+          <h2 className="text-xl font-display text-vocali-teal-deep">Subscription help</h2>
           <div className="mt-4"><SubscriptionControls /></div>
           <a href={managementUrl} target="_blank" rel="noreferrer" className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-control border border-vocali-teal/25 text-sm font-semibold text-vocali-teal">
             <RefreshCcw className="h-4 w-4" /> Check changes in Apple settings

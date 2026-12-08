@@ -97,7 +97,7 @@ export default function StreakCelebrationPage() {
             </div>
           </div>
 
-          <h1 className="vocali-streak-heading mt-4 text-[clamp(1.9rem,4.5dvh,3rem)] font-black leading-none tracking-[-0.05em] sm:mt-7">
+          <h1 className="vocali-streak-heading mt-4 text-[clamp(1.9rem,4.5dvh,3rem)] font-display leading-none sm:mt-7">
             You&apos;re on a streak!
           </h1>
 

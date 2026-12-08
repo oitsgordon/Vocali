@@ -34,7 +34,7 @@ export default function ProfilePage() {
             <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-panel bg-gradient-to-br from-[#5adfd4] to-vocali-teal text-white shadow-[0_18px_35px_rgb(0_167_165/0.22)]">
               <Mic className="h-14 w-14" strokeWidth={3} />
             </div>
-            <h1 className="mt-5 text-4xl font-black tracking-[-0.04em] text-vocali-teal-deep">
+            <h1 className="mt-5 text-4xl font-display text-vocali-teal-deep">
               {displayName}
             </h1>
           </div>
@@ -72,7 +72,7 @@ function GoalSummaryCard({
         <div className="flex h-12 w-12 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
           <Target className="h-7 w-7" strokeWidth={3} />
         </div>
-        <h2 className="text-xl font-black text-vocali-teal-deep">Your goal</h2>
+        <h2 className="text-xl font-display text-vocali-teal-deep">Your goal</h2>
       </div>
       <div className="mt-4 space-y-2">
         {goals.map((goal) => (
@@ -96,7 +96,7 @@ function MotivationCard() {
           <ShieldCheck className="h-7 w-7" strokeWidth={3} />
         </div>
         <div>
-          <p className="text-xl font-black leading-7">
+          <p className="text-xl font-display leading-7">
             Confidence comes from reps. One short answer today is enough.
           </p>
         </div>
@@ -129,8 +129,8 @@ function FutureSettingsCard() {
 
   return (
     <section className="rounded-panel bg-white p-5 shadow-vocali-card">
-      <h2 className="text-xl font-black text-vocali-teal-deep">Settings</h2>
-      <p className="mt-1 text-sm font-bold leading-5 text-vocali-muted">
+      <h2 className="text-xl font-display text-vocali-teal-deep">Settings</h2>
+      <p className="mt-1 text-sm font-medium leading-5 text-vocali-muted">
         {auth.user
           ? `Signed in as ${auth.user.email ?? "your account"}`
           : "Sign in to sync progress across devices."}
@@ -178,7 +178,7 @@ function FutureSettingsCard() {
           >
             {(close) => (
               <>
-                <h2 id="log-out-title" className="text-2xl font-black text-vocali-teal-deep">
+                <h2 id="log-out-title" className="text-2xl font-display text-vocali-teal-deep">
                   Log out of Vocali?
                 </h2>
                 <div className="mt-5 grid grid-cols-2 gap-3">

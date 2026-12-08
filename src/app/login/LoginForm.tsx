@@ -228,14 +228,14 @@ export function LoginForm({
       <section className="vocali-safe-top vocali-safe-top-tight vocali-safe-bottom mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-5 pt-8 sm:min-h-[760px]">
         <div className="flex items-center justify-center gap-2">
           <VocaliLogo size="xs" variant="mark" />
-          <span className="text-xl font-black text-vocali-teal-deep">
+          <span className="text-xl font-display text-vocali-teal-deep">
             Vocali
           </span>
         </div>
 
         <div className="mt-5 rounded-card bg-white/85 p-4 shadow-[0_18px_40px_rgb(20_64_62/0.08)] ring-1 ring-white/80">
           <div className="text-center">
-            <h1 className="text-3xl font-black leading-tight text-vocali-teal-deep">
+            <h1 className="text-3xl font-display leading-tight text-vocali-teal-deep">
               {isCheckingEmail
                 ? "Check your email"
                 : isSignup

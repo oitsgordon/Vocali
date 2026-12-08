@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
         <section className="vocali-safe-top vocali-safe-bottom mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-7 pt-8 sm:min-h-[760px]">
           <div className="flex items-center justify-center gap-2">
             <VocaliLogo size="xs" variant="mark" />
-            <span className="text-xl font-black text-vocali-teal-deep">
+            <span className="text-xl font-display text-vocali-teal-deep">
               Vocali
             </span>
           </div>
@@ -63,10 +63,10 @@ export default function ResetPasswordPage() {
                 <KeyRound className="h-7 w-7" strokeWidth={3} />
               )}
             </div>
-            <h1 className="mt-5 text-3xl font-black tracking-[-0.04em] text-vocali-teal-deep">
+            <h1 className="mt-5 text-3xl font-display text-vocali-teal-deep">
               Update password
             </h1>
-            <p className="mt-2 text-sm font-bold leading-6 text-vocali-muted">
+            <p className="mt-2 text-sm font-medium leading-6 text-vocali-muted">
               Choose a password with at least 8 characters.
             </p>
 

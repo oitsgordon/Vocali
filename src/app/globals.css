@@ -8,7 +8,7 @@
   --vocali-orange: #ff7a1a;
   --vocali-cream: #fff8ec;
   --vocali-card: #ffffff;
-  --vocali-muted: #64748b;
+  --vocali-muted: #5b6b7a;
   --vocali-border: #bfedea;
   --vocali-safe-area-top: env(safe-area-inset-top, 0px);
   --vocali-safe-area-bottom: env(safe-area-inset-bottom, 0px);
@@ -25,6 +25,7 @@
   --color-vocali-muted: var(--vocali-muted);
   --color-vocali-border: var(--vocali-border);
   --font-sans: var(--font-nunito-sans);
+  --font-display: var(--font-fraunces), Georgia, serif;
   /* Soft, close shadow. Calm surfaces read as more premium than deep drop shadows. */
   --shadow-vocali-card: 0 1px 2px rgb(7 50 71 / 0.04), 0 8px 24px rgb(7 50 71 / 0.06);
   /* Shared visual scale. Use these instead of one-off values so screens match.
@@ -41,7 +42,33 @@
   --ease-vocali-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* Headlines: Fraunces with soft serifs, display optical size at every size.
+   Weight 600 and gentle tracking read calm and premium; the heavy 800 sans
+   stays for filled buttons. */
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "opsz" 72;
+  letter-spacing: -0.015em;
+}
+
+/* Small uppercase label above a headline, e.g. "Today's prompt". */
+@utility eyebrow {
+  font-size: var(--text-2xs);
+  line-height: var(--text-2xs--line-height);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 @layer base {
+  /* No lonely last word on headlines. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   /* Small squish on press so taps feel physical. Uses the standalone
      scale property so it never fights Tailwind translate utilities. */
   button:not(:disabled),

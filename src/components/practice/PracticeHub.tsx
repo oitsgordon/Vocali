@@ -203,8 +203,8 @@ export function PracticeHub({
   return (
     <div className="vocali-safe-top px-5 pb-8 pt-7">
       <header>
-        <p className="text-lg font-bold text-vocali-teal">Practice</p>
-        <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <p className="eyebrow text-vocali-teal">Practice</p>
+        <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
           Choose your practice
         </h1>
       </header>
@@ -283,7 +283,7 @@ export function PracticeHub({
             <p className="text-sm font-semibold text-[#8be4dd]">
               Session preview
             </p>
-            <h2 className="mt-1 text-2xl font-black leading-7">
+            <h2 className="mt-1 text-2xl font-display leading-7">
               {category?.label ?? "Choose a prompt type"}
             </h2>
           </div>
@@ -329,7 +329,7 @@ function TimeSegmentedControl<T extends number>({
 }) {
   return (
     <div>
-      <h2 className="text-base font-black text-vocali-teal-deep">{label}</h2>
+      <h2 className="text-base font-display text-vocali-teal-deep">{label}</h2>
       <div className="mt-3 grid grid-cols-3 gap-2 rounded-control bg-vocali-cream p-1.5">
         {options.map((time) => {
           const isSelected = selectedValue === time;

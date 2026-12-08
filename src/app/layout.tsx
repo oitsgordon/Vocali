@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito_Sans } from "next/font/google";
+import { Fraunces, Nunito_Sans } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { NativeShell } from "@/components/layout/NativeShell";
 import { RevenueCatProvider } from "@/components/subscriptions/RevenueCatProvider";
@@ -8,6 +8,13 @@ import "./globals.css";
 const nunitoSans = Nunito_Sans({
   variable: "--font-nunito-sans",
   subsets: ["latin"],
+});
+
+// Soft serif for headlines. SOFT rounds the serifs so it reads warm, not formal.
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  axes: ["SOFT", "opsz"],
 });
 
 export const metadata: Metadata = {
@@ -52,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${nunitoSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${nunitoSans.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <NativeShell />
         <AuthProvider>
