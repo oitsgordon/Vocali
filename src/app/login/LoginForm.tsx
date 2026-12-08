@@ -27,6 +27,7 @@ import {
 import { loginPaywallHref } from "@/lib/subscriptionPresentation";
 import { isAnonymousUser } from "@/lib/guestTrial";
 import { TurnstileChallenge } from "@/components/auth/TurnstileChallenge";
+import { navBack } from "@/components/layout/PageTransition";
 
 type AuthMode = "login" | "signup";
 type OAuthProvider = "apple" | "google";
@@ -431,6 +432,8 @@ export function LoginForm({
 
         <Link
           href="/"
+          transitionTypes={navBack}
+          data-swipe-back
           className="mt-1 flex min-h-11 w-full items-center justify-center rounded-control text-sm font-bold text-vocali-teal"
         >
           Back to welcome

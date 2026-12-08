@@ -89,10 +89,29 @@ export function haptic(kind: HapticKind) {
   });
 }
 
-/** Turn the iOS edge swipe back off while a rep is recording. */
+let swipeBackAllowed = true;
+
+/**
+ * Turn swipe back off while a rep is recording, and on again after.
+ * The gesture itself lives in SwipeBackGesture.tsx.
+ */
 export function setSwipeBackEnabled(enabled: boolean) {
+  swipeBackAllowed = enabled;
+}
+
+export function isSwipeBackEnabled() {
+  return swipeBackAllowed;
+}
+
+/**
+ * WebKit's own back swipe only walks the web view's history, so it did
+ * nothing on screens opened with a redirect or at launch, and it jumped
+ * between tabs. Vocali uses its own edge swipe instead, so the native one
+ * is switched off.
+ */
+export function disableNativeSwipeBack() {
   if (!canUse("SwipeBack")) return;
-  void quietly(() => SwipeBack.setEnabled({ enabled }));
+  void quietly(() => SwipeBack.setEnabled({ enabled: false }));
 }
 
 /** Light status bar text on dark screens, dark text everywhere else. */

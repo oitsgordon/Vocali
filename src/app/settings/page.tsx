@@ -232,6 +232,7 @@ function SettingsContent({
           <Link
             href="/profile"
             transitionTypes={navBack}
+            data-swipe-back
             className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
             aria-label="Back to profile"
           >

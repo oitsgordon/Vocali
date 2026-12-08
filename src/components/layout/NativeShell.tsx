@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { hideKeyboardAccessoryBar, setStatusBarOnDark } from "@/lib/nativeFeel";
+import {
+  disableNativeSwipeBack,
+  hideKeyboardAccessoryBar,
+  setStatusBarOnDark,
+} from "@/lib/nativeFeel";
+import { SwipeBackGesture } from "@/components/layout/SwipeBackGesture";
 
 /**
  * One-time native setup for the iOS app. Vocali is light only, so the
@@ -11,7 +16,8 @@ export function NativeShell() {
   useEffect(() => {
     setStatusBarOnDark(false);
     hideKeyboardAccessoryBar();
+    disableNativeSwipeBack();
   }, []);
 
-  return null;
+  return <SwipeBackGesture />;
 }

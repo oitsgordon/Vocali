@@ -76,7 +76,7 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
     <ScreenFrame>
       <section className="relative flex min-h-dvh flex-col overflow-hidden bg-vocali-cream sm:min-h-[860px]">
         <header className="vocali-safe-top vocali-safe-top-tight relative z-10 grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 pb-1 [@media(max-height:600px)]:[--vocali-safe-top-base:1rem]">
-          <Link href={returnHref} transitionTypes={navBack} aria-label="Back" className="flex min-h-11 items-center gap-1.5 justify-self-start text-xs font-semibold text-vocali-teal">
+          <Link href={returnHref} transitionTypes={navBack} data-swipe-back aria-label="Back" className="flex min-h-11 items-center gap-1.5 justify-self-start text-xs font-semibold text-vocali-teal">
             <ArrowLeft className="h-4 w-4" strokeWidth={3} /> Back
           </Link>
           <span className="text-xl font-black tracking-[-0.02em] text-vocali-teal-deep">Vocali</span>

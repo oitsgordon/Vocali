@@ -1158,13 +1158,14 @@ function PracticeHeader({
         <button
           type="button"
           onClick={onBackRequest}
+          data-swipe-back
           className={backClassName}
           aria-label={backLabel}
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={3} />
         </button>
       ) : (
-        <Link href={backHref} transitionTypes={navBack} className={backClassName} aria-label={backLabel}>
+        <Link href={backHref} transitionTypes={navBack} data-swipe-back className={backClassName} aria-label={backLabel}>
           <ArrowLeft className="h-5 w-5" strokeWidth={3} />
         </Link>
       )}

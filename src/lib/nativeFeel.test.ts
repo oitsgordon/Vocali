@@ -41,7 +41,7 @@ import {
   haptic,
   maybeRequestReview,
   setHapticsEnabled,
-  setSwipeBackEnabled,
+  disableNativeSwipeBack,
 } from "./nativeFeel";
 
 beforeEach(() => {
@@ -53,7 +53,7 @@ beforeEach(() => {
 describe("native feel on the web", () => {
   it("does nothing and asks the caller to use the in-app sheet", async () => {
     haptic("tap");
-    setSwipeBackEnabled(false);
+    disableNativeSwipeBack();
     expect(mocks.impact).not.toHaveBeenCalled();
     expect(mocks.setEnabled).not.toHaveBeenCalled();
     expect(await confirmWithActionSheet({ title: "Log out?", confirmLabel: "Log out" })).toBeNull();
@@ -74,8 +74,8 @@ describe("native feel in the iOS app", () => {
     expect(mocks.impact).not.toHaveBeenCalled();
   });
 
-  it("toggles the edge swipe", () => {
-    setSwipeBackEnabled(false);
+  it("turns off WebKit's own back swipe in favour of Vocali's", () => {
+    disableNativeSwipeBack();
     expect(mocks.setEnabled).toHaveBeenCalledWith({ enabled: false });
   });
 
