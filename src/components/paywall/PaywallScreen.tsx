@@ -79,14 +79,14 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
           <Link href={returnHref} transitionTypes={navBack} data-swipe-back aria-label="Back" className="flex min-h-11 items-center gap-1.5 justify-self-start text-xs font-semibold text-vocali-teal">
             <ArrowLeft className="h-4 w-4" strokeWidth={3} /> Back
           </Link>
-          <span className="text-xl font-black tracking-[-0.02em] text-vocali-teal-deep">Vocali</span>
+          <span className="text-xl font-display text-vocali-teal-deep">Vocali</span>
           <button type="button" disabled={!auth.isReady || !hasPermanentUser || retrying || revenueCat.busy || isBrowserPreview} onClick={() => void run("restore")} className="min-h-11 justify-self-end text-xs font-semibold text-vocali-teal disabled:opacity-55">Restore</button>
         </header>
 
         <div className="relative z-10 flex min-h-0 flex-1 -translate-y-2 flex-col items-center justify-center px-6 pb-2 text-center [@media(max-height:600px)]:-translate-y-1">
           <Mascot mood="celebrating" size="clamp(4.5rem, 13dvh, 7rem)" className="mb-2" />
-          <h1 className="max-w-[19rem] text-[clamp(1.75rem,4.25dvh,2.25rem)] font-black leading-[1.04] tracking-[-0.045em] text-vocali-teal-deep">Keep your streak going</h1>
-          <p className="mt-2.5 max-w-[19rem] text-sm font-bold leading-5 text-vocali-muted [@media(max-height:600px)]:mt-1.5 [@media(max-height:600px)]:text-xs">Unlock daily prompts, transcripts, and streaks.</p>
+          <h1 className="max-w-[19rem] text-[clamp(1.75rem,4.25dvh,2.25rem)] font-display leading-[1.04] text-vocali-teal-deep">Keep your streak going</h1>
+          <p className="mt-2.5 max-w-[19rem] text-sm font-medium leading-5 text-vocali-muted [@media(max-height:600px)]:mt-1.5 [@media(max-height:600px)]:text-xs">Unlock daily prompts, transcripts, and streaks.</p>
         </div>
 
         <div className="vocali-safe-bottom relative z-10 flex min-h-[clamp(24rem,51dvh,27rem)] shrink-0 flex-col rounded-t-panel border-t border-vocali-teal-deep/[0.06] bg-white px-4 pt-5 shadow-[0_-16px_40px_rgb(7_50_71/0.1)] min-[351px]:px-5 [@media(max-height:600px)]:min-h-[21.5rem] [@media(max-height:600px)]:pt-3" style={safeBottomStyle}>
@@ -123,7 +123,7 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
             )}
             {isBrowserPreview ? <p className="mt-2 text-center text-2xs font-bold text-vocali-teal">Prices in AUD. Subscribe in the iPhone app.</p> : null}
             {!hasPermanentUser ? <p className="mt-2 text-center text-2xs font-bold text-vocali-teal">Sign in to subscribe.</p> : null}
-            <p className="mx-auto mt-2 max-w-[19.5rem] text-center text-2xs font-bold leading-[1.45] text-vocali-muted">{selectedCopy.renewal}</p>
+            <p className="mx-auto mt-2 max-w-[19.5rem] text-center text-2xs font-medium leading-[1.45] text-vocali-muted">{selectedCopy.renewal}</p>
             <p role="status" aria-live="polite" className="mx-auto min-h-4 max-w-[19.5rem] text-center text-xs font-bold leading-5 text-vocali-teal">{message ?? connectionError ?? (!isBrowserPreview && revenueCat.status === "loading" ? "Loading plans..." : "")}</p>
             {connectionError && !completed ? <div className="flex justify-center gap-4 text-sm font-bold text-vocali-teal"><button type="button" disabled={retrying || revenueCat.busy} onClick={() => void retryConnection()} className="min-h-11">{retrying ? "Retrying..." : "Retry connection"}</button><Link className="flex min-h-11 items-center" href={publicPageHref("/support", paywallHref(entry, selectedPlanId))}>Support</Link></div> : null}
             <nav className="mt-1.5 flex justify-center gap-6 text-xs font-semibold text-vocali-teal-deep" aria-label="Subscription information">

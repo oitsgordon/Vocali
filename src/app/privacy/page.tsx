@@ -69,15 +69,15 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         </header>
 
         <div className="mt-6">
-          <p className="text-lg font-bold text-vocali-teal">Privacy policy</p>
-          <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+          <p className="eyebrow text-vocali-teal">Privacy policy</p>
+          <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
             How Vocali handles your data.
           </h1>
-          <p className="mt-4 text-base font-bold leading-6 text-vocali-muted">
+          <p className="mt-4 text-base font-medium leading-6 text-vocali-muted">
             This policy explains what Vocali stores, when audio leaves your
             device, who processes it, and how to remove your information.
           </p>
-          <p className="mt-3 text-sm font-bold text-vocali-muted">
+          <p className="mt-3 text-sm font-medium text-vocali-muted">
             Last updated: 2 October 2026
           </p>
         </div>
@@ -96,10 +96,10 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
                     <Icon className="h-6 w-6" strokeWidth={3} />
                   </div>
                   <div>
-                    <h2 className="text-lg font-black text-vocali-teal-deep">
+                    <h2 className="text-lg font-display text-vocali-teal-deep">
                       {section.title}
                     </h2>
-                    <p className="mt-2 text-sm font-semibold leading-5 text-vocali-muted">
+                    <p className="mt-2 text-sm font-medium leading-5 text-vocali-muted">
                       {section.copy}
                     </p>
                   </div>
@@ -113,7 +113,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
           <div className="flex items-start gap-4">
             <Mail className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" strokeWidth={3} />
             <div>
-              <h2 className="text-lg font-black">Questions and requests</h2>
+              <h2 className="text-lg font-display">Questions and requests</h2>
               <p className="mt-2 text-sm font-semibold leading-5 text-white/75">
                 Use Settings to delete your account. For privacy questions or
                 help with a request, contact Vocali support.

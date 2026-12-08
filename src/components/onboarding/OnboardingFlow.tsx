@@ -269,10 +269,10 @@ function MicCheckStep({
         <p className="mt-7 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           Quick mic check
         </p>
-        <h1 className="mx-auto mt-3 max-w-sm text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="mx-auto mt-3 max-w-sm text-4xl font-display leading-[1.05] text-vocali-teal-deep">
           {isBlocked ? "Mic is off for now" : "Vocali listens, then coaches"}
         </h1>
-        <p className="mx-auto mt-4 max-w-xs text-lg font-bold leading-7 text-vocali-muted">
+        <p className="mx-auto mt-4 max-w-xs text-lg font-medium leading-7 text-vocali-muted">
           {isBlocked
             ? getMicrophoneAccessHelp(status)
             : "Only you hear your replay."}
@@ -315,10 +315,10 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
   return (
     <div className="vocali-onboarding-welcome flex flex-1 flex-col justify-between text-center">
       <div>
-        <h1 className="vocali-onboarding-welcome-heading text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="vocali-onboarding-welcome-heading text-4xl font-display leading-[1.05] text-vocali-teal-deep">
           Build speaking confidence, one short prompt at a time.
         </h1>
-        <p className="vocali-onboarding-welcome-copy mx-auto mt-5 max-w-xs text-lg font-bold leading-7 text-vocali-muted">
+        <p className="vocali-onboarding-welcome-copy mx-auto mt-5 max-w-xs text-lg font-medium leading-7 text-vocali-muted">
           Practise thinking out loud and speaking naturally.
         </p>
       </div>
@@ -378,11 +378,11 @@ function ChoiceStep<T extends string>({
         <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           {eyebrow}
         </p>
-        <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-display leading-[1.05] text-vocali-teal-deep">
           {question}
         </h1>
         {supportText ? (
-          <p className="mx-auto mt-4 max-w-xs text-center text-lg font-bold leading-7 text-vocali-muted">
+          <p className="mx-auto mt-4 max-w-xs text-center text-lg font-medium leading-7 text-vocali-muted">
             {supportText}
           </p>
         ) : null}
@@ -464,10 +464,10 @@ function QuickRepStep({
         <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
           First rep
         </p>
-        <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+        <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-display leading-[1.05] text-vocali-teal-deep">
           Ready for a tiny first rep?
         </h1>
-        <p className="mx-auto mt-4 max-w-xs text-center text-lg font-bold leading-7 text-vocali-muted">
+        <p className="mx-auto mt-4 max-w-xs text-center text-lg font-medium leading-7 text-vocali-muted">
           15 seconds to think, 30 seconds to talk. Then a few gentle notes.
         </p>
       </div>
@@ -476,10 +476,10 @@ function QuickRepStep({
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-vocali-teal">
           {focus}
         </p>
-        <p className="mt-3 text-2xl font-black leading-tight tracking-[-0.04em] text-vocali-teal-deep">
+        <p className="mt-3 text-2xl font-display leading-tight text-vocali-teal-deep">
           {prompt}
         </p>
-        <p className="mt-4 text-sm font-bold text-vocali-muted">
+        <p className="mt-4 text-sm font-medium text-vocali-muted">
           15 sec plan &middot; 30 sec speak
         </p>
       </div>

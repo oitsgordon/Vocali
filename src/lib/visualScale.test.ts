@@ -41,3 +41,29 @@ describe("type weight", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("typography", () => {
+  const filledButton = /(^|\s)bg-vocali-(orange|teal|teal-deep)(\s|$)/;
+
+  it("sets headlines in the display serif and keeps heavy sans for filled buttons only", () => {
+    const offenders = files.flatMap((file) => {
+      const source = readFileSync(file, "utf8");
+      const classStrings = source.match(/"[^"\n]*font-black[^"\n]*"|`[^`\n]*font-black[^`\n]*`/g) ?? [];
+      return classStrings
+        .filter((value) => !(filledButton.test(value) && value.includes("text-white")))
+        .map((value) => `${file}: ${value.slice(0, 80)}`);
+    });
+    expect(offenders).toEqual([]);
+  });
+
+  it("does not squeeze the display serif with tight sans tracking", () => {
+    const offenders = files.flatMap((file) => {
+      const source = readFileSync(file, "utf8");
+      const classStrings = source.match(/"[^"\n]*font-display[^"\n]*"|`[^`\n]*font-display[^`\n]*`/g) ?? [];
+      return classStrings
+        .filter((value) => /tracking-(\[-|tight)/.test(value))
+        .map((value) => `${file}: ${value.slice(0, 80)}`);
+    });
+    expect(offenders).toEqual([]);
+  });
+});

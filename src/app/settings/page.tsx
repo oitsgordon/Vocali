@@ -243,8 +243,8 @@ function SettingsContent({
         </header>
 
         <div className="mt-6">
-          <p className="text-lg font-bold text-vocali-teal">Settings</p>
-          <h1 className="mt-2 text-4xl font-black leading-[1.05] tracking-[-0.04em] text-vocali-teal-deep">
+          <p className="eyebrow text-vocali-teal">Settings</p>
+          <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
             Personalise Vocali.
           </h1>
         </div>
@@ -267,7 +267,7 @@ function SettingsContent({
               <Pencil className="h-6 w-6" strokeWidth={3} />
             </div>
             <div>
-              <h2 className="text-xl font-black text-vocali-teal-deep">
+              <h2 className="text-xl font-display text-vocali-teal-deep">
                 Personalisation
               </h2>
             </div>
@@ -344,10 +344,10 @@ function SettingsContent({
               <Crown className="h-6 w-6" strokeWidth={2.75} />
             </div>
             <div>
-              <h2 className="text-xl font-black text-vocali-teal-deep">
+              <h2 className="text-xl font-display text-vocali-teal-deep">
                 Subscription
               </h2>
-              <p className="mt-1 text-sm font-bold leading-5 text-vocali-muted">
+              <p className="mt-1 text-sm font-medium leading-5 text-vocali-muted">
                 {subscriptionStatus(revenueCat)}
               </p>
             </div>
@@ -370,10 +370,10 @@ function SettingsContent({
               <ShieldCheck className="h-6 w-6" strokeWidth={2.75} />
             </div>
             <div>
-              <h2 className="text-xl font-black text-vocali-teal-deep">
+              <h2 className="text-xl font-display text-vocali-teal-deep">
                 Account and privacy
               </h2>
-              <p className="mt-1 text-sm font-bold leading-5 text-vocali-muted">
+              <p className="mt-1 text-sm font-medium leading-5 text-vocali-muted">
                 {auth.user?.email ?? "Your signed-in Vocali account"}
               </p>
             </div>
@@ -409,7 +409,7 @@ function SettingsContent({
                   <p className="text-sm font-semibold text-vocali-orange">
                     Delete account permanently
                   </p>
-                  <p className="mt-1 text-xs font-bold leading-4 text-vocali-muted">
+                  <p className="mt-1 text-xs font-medium leading-4 text-vocali-muted">
                     Removes your account and synced data, not just this device.
                   </p>
                 </div>
@@ -425,10 +425,10 @@ function SettingsContent({
               <HardDrive className="h-6 w-6" strokeWidth={2.75} />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-xl font-black text-vocali-teal-deep">
+              <h2 className="text-xl font-display text-vocali-teal-deep">
                 Data on this device
               </h2>
-              <p className="text-sm font-bold text-vocali-muted">
+              <p className="text-sm font-medium text-vocali-muted">
                 Advanced. Tap to show.
               </p>
             </div>
@@ -487,7 +487,7 @@ function SettingsContent({
                   </p>
                   <h2
                     id="delete-account-title"
-                    className="mt-1 text-2xl font-black text-vocali-teal-deep"
+                    className="mt-1 text-2xl font-display text-vocali-teal-deep"
                   >
                     Delete your account?
                   </h2>
@@ -502,7 +502,7 @@ function SettingsContent({
                   <X className="h-5 w-5" strokeWidth={3} />
                 </button>
               </div>
-              <p className="mt-4 text-sm font-bold leading-6 text-vocali-muted">
+              <p className="mt-4 text-sm font-medium leading-6 text-vocali-muted">
                 Removes your account, synced history, transcripts and metrics.
                 This can&apos;t be undone. Type DELETE to continue.
               </p>
@@ -688,7 +688,7 @@ function ConfirmDialog({
         <>
           <h2
             id="settings-confirm-title"
-            className="text-2xl font-black text-vocali-teal-deep"
+            className="text-2xl font-display text-vocali-teal-deep"
           >
             {confirmation.title}
           </h2>

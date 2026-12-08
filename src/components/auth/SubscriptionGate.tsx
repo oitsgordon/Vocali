@@ -43,10 +43,10 @@ function SubscriptionGateContent({ children }: { children: ReactNode }) {
   if (accessState === "error" || accessState === "unavailable") {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-vocali-cream px-6 text-center">
-        <h1 className="text-2xl font-black text-vocali-teal-deep">
+        <h1 className="text-2xl font-display text-vocali-teal-deep">
           We couldn&apos;t confirm your access
         </h1>
-        <p className="mt-3 max-w-sm font-bold leading-6 text-vocali-muted">
+        <p className="mt-3 max-w-sm font-medium leading-6 text-vocali-muted">
           Check your connection and try again. Your subscription has not been changed.
         </p>
         <div className="mt-6 flex gap-5 font-semibold text-vocali-teal">

@@ -21,7 +21,7 @@ export default async function EmailConfirmedPage({
       <section className="vocali-safe-top vocali-safe-bottom mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-7 pt-8 text-center sm:min-h-[760px]">
         <div className="flex items-center justify-center gap-2">
           <VocaliLogo size="xs" variant="mark" />
-          <span className="text-xl font-black text-vocali-teal-deep">
+          <span className="text-xl font-display text-vocali-teal-deep">
             Vocali
           </span>
         </div>
@@ -30,7 +30,7 @@ export default async function EmailConfirmedPage({
           <div className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-card bg-white/85 text-vocali-teal shadow-[0_18px_40px_rgb(20_64_62/0.08)] ring-1 ring-white/80">
             <CheckCircle2 className="h-9 w-9" strokeWidth={3} />
           </div>
-          <h1 className="mt-7 text-3xl font-black leading-tight text-vocali-teal-deep">
+          <h1 className="mt-7 text-3xl font-display leading-tight text-vocali-teal-deep">
             Email confirmed
           </h1>
           <p className="mx-auto mt-4 max-w-xs text-base font-medium leading-7 text-vocali-muted">
