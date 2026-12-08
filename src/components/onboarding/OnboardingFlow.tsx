@@ -202,7 +202,7 @@ export function OnboardingFlow() {
         <StepDots activeStep={step} />
       </div>
 
-      {step > 0 ? <button type="button" onClick={() => setStep((current) => Math.max(0, current - 1))} className="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-vocali-teal"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back</button> : null}
+      {step > 0 ? <button type="button" data-swipe-back onClick={() => setStep((current) => Math.max(0, current - 1))} className="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-vocali-teal"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back</button> : null}
 
       {step === 0 ? (
         <WelcomeStep onNext={() => setStep(1)} />
