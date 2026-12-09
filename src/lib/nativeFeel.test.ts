@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   showActions: vi.fn(async () => ({ index: 0 })),
   requestReview: vi.fn(async () => undefined),
   setEnabled: vi.fn(async () => undefined),
+  setState: vi.fn(async () => ({ native: true })),
+  capture: vi.fn(async () => undefined),
 }));
 
 vi.mock("@capacitor/core", () => ({
@@ -17,7 +19,11 @@ vi.mock("@capacitor/core", () => ({
     getPlatform: () => (mocks.native ? "ios" : "web"),
     isPluginAvailable: () => mocks.native,
   },
-  registerPlugin: () => ({ setEnabled: mocks.setEnabled }),
+  registerPlugin: () => ({
+    setEnabled: mocks.setEnabled,
+    setState: mocks.setState,
+    capture: mocks.capture,
+  }),
 }));
 vi.mock("@capacitor/haptics", () => ({
   Haptics: {
@@ -42,6 +48,8 @@ import {
   maybeRequestReview,
   setHapticsEnabled,
   disableNativeSwipeBack,
+  captureScreenForSwipe,
+  sendNativeSwipeState,
 } from "./nativeFeel";
 
 beforeEach(() => {
@@ -58,6 +66,13 @@ describe("native feel on the web", () => {
     expect(mocks.setEnabled).not.toHaveBeenCalled();
     expect(await confirmWithActionSheet({ title: "Log out?", confirmLabel: "Log out" })).toBeNull();
   });
+
+  it("uses the web swipe, not the native one", async () => {
+    expect(await sendNativeSwipeState({ enabled: true, path: "/settings" })).toBe(false);
+    captureScreenForSwipe("/settings", true);
+    expect(mocks.setState).not.toHaveBeenCalled();
+    expect(mocks.capture).not.toHaveBeenCalled();
+  });
 });
 
 describe("native feel in the iOS app", () => {
@@ -72,6 +87,16 @@ describe("native feel in the iOS app", () => {
     setHapticsEnabled(false);
     haptic("tap");
     expect(mocks.impact).not.toHaveBeenCalled();
+  });
+
+  it("hands the swipe to the native gesture when the app build has it", async () => {
+    const state = { enabled: true, path: "/settings", backPath: "/profile" };
+    expect(await sendNativeSwipeState(state)).toBe(true);
+    expect(mocks.setState).toHaveBeenCalledWith(state);
+
+    // Older app builds don't know setState and keep the web swipe.
+    mocks.setState.mockRejectedValueOnce(new Error("not implemented"));
+    expect(await sendNativeSwipeState(state)).toBe(false);
   });
 
   it("turns off WebKit's own back swipe in favour of Vocali's", () => {

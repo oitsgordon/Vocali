@@ -4,11 +4,15 @@ import { cleanup, render } from "@testing-library/react";
 import { setSwipeBackEnabled } from "@/lib/nativeFeel";
 import {
   SwipeBackGesture,
+  describeSwipeState,
   findBackControl,
+  runNativeBack,
   shouldCompleteSwipe,
 } from "./SwipeBackGesture";
 
 afterEach(() => {
+  vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
   cleanup();
   document.body.innerHTML = "";
   setSwipeBackEnabled(true);
@@ -86,5 +90,73 @@ describe("SwipeBackGesture", () => {
     touch("touchmove", 200, 300, 100);
     touch("touchend", 200, 300, 150);
     expect(onBack).not.toHaveBeenCalled();
+  });
+});
+
+/** Put controls on the page and treat every element as visible (jsdom has no layout). */
+function showPage(html: string) {
+  document.body.innerHTML = html;
+  vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
+}
+
+describe("describeSwipeState", () => {
+  it("reports the screen and where its back link goes", () => {
+    window.history.replaceState(null, "", "/settings");
+    showPage('<a href="/profile" data-swipe-back>Back</a>');
+    expect(describeSwipeState()).toEqual({ enabled: true, path: "/settings", backPath: "/profile" });
+  });
+
+  it("reads a back button's destination and turns off while recording or a sheet is open", () => {
+    window.history.replaceState(null, "", "/practice/session");
+    showPage('<button data-swipe-back data-swipe-back-href="/practice?tab=quick">Back</button>');
+    expect(describeSwipeState()).toEqual({ enabled: true, path: "/practice/session", backPath: "/practice" });
+
+    setSwipeBackEnabled(false);
+    expect(describeSwipeState().enabled).toBe(false);
+    setSwipeBackEnabled(true);
+
+    document.body.insertAdjacentHTML("beforeend", '<div aria-modal="true"></div>');
+    expect(describeSwipeState().enabled).toBe(false);
+  });
+
+  it("is off on tab screens with no back button", () => {
+    showPage("<nav>Tabs</nav>");
+    expect(describeSwipeState()).toEqual({ enabled: false, path: "/" });
+  });
+});
+
+describe("runNativeBack", () => {
+  it("presses the back button and waits for the previous screen", async () => {
+    window.history.replaceState(null, "", "/progress/attempt/1");
+    showPage('<button data-swipe-back data-swipe-back-href="/progress">Back</button>');
+    document.querySelector("button")!.addEventListener("click", () => {
+      window.setTimeout(() => window.history.pushState(null, "", "/progress"), 30);
+    });
+
+    const result = runNativeBack();
+    expect(document.documentElement.dataset.nativeSwipe).toBe("true");
+    expect(await result).toBe("done");
+    expect(window.location.pathname).toBe("/progress");
+  });
+
+  it("stays when the screen asks before leaving", async () => {
+    showPage('<button data-swipe-back data-swipe-back-href="/practice">Back</button>');
+    document.querySelector("button")!.addEventListener("click", () => {
+      document.body.insertAdjacentHTML("beforeend", '<div aria-modal="true">Leave this rep?</div>');
+    });
+    expect(await runNativeBack()).toBe("stayed");
+  });
+
+  it("finishes right away for a step back on the same screen", async () => {
+    const onBack = vi.fn();
+    showPage("<button data-swipe-back>Back</button>");
+    document.querySelector("button")!.addEventListener("click", onBack);
+    expect(await runNativeBack()).toBe("done");
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  it("stays when there is nothing to go back to", async () => {
+    showPage("<nav>Tabs</nav>");
+    expect(await runNativeBack()).toBe("stayed");
   });
 });

@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 import { ActionSheet, ActionSheetButtonStyle } from "@capacitor/action-sheet";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { InAppReview } from "@capacitor-community/in-app-review";
@@ -11,8 +11,21 @@ import { StatusBar, Style } from "@capacitor/status-bar";
  * on older app builds that lack a plugin: it quietly does nothing.
  */
 
+export type NativeSwipeState = {
+  enabled: boolean;
+  path: string;
+  backPath?: string;
+};
+
+export type NativeSwipeResult = "done" | "stayed";
+
 type SwipeBackPlugin = {
   setEnabled(options: { enabled: boolean }): Promise<void>;
+  // Added with the native edge swipe; older app builds reject these.
+  setState(options: NativeSwipeState): Promise<{ native?: boolean }>;
+  capture(options: { path: string; atTop: boolean }): Promise<void>;
+  finishBack(options: { result: NativeSwipeResult }): Promise<void>;
+  addListener(eventName: "back", listener: () => void): Promise<PluginListenerHandle>;
 };
 
 // Lives in the iOS shell (ios/App/App/AppDelegate.swift).
@@ -90,17 +103,27 @@ export function haptic(kind: HapticKind) {
 }
 
 let swipeBackAllowed = true;
+const swipeAllowedListeners = new Set<() => void>();
 
 /**
  * Turn swipe back off while a rep is recording, and on again after.
  * The gesture itself lives in SwipeBackGesture.tsx.
  */
 export function setSwipeBackEnabled(enabled: boolean) {
+  if (swipeBackAllowed === enabled) return;
   swipeBackAllowed = enabled;
+  for (const listener of swipeAllowedListeners) listener();
 }
 
 export function isSwipeBackEnabled() {
   return swipeBackAllowed;
+}
+
+export function onSwipeBackAllowedChange(listener: () => void) {
+  swipeAllowedListeners.add(listener);
+  return () => {
+    swipeAllowedListeners.delete(listener);
+  };
 }
 
 /**
@@ -112,6 +135,51 @@ export function isSwipeBackEnabled() {
 export function disableNativeSwipeBack() {
   if (!canUse("SwipeBack")) return;
   void quietly(() => SwipeBack.setEnabled({ enabled: false }));
+}
+
+/**
+ * Tell the iOS app which screen is showing and whether it can swipe back.
+ * Resolves true when the installed app has the native 120Hz edge swipe,
+ * false on the web and on older app builds (they use the web swipe).
+ */
+export async function sendNativeSwipeState(state: NativeSwipeState): Promise<boolean> {
+  if (!canUse("SwipeBack")) return false;
+  try {
+    await SwipeBack.setState(state);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Let the app keep a picture of this screen to show under a later swipe back. */
+export function captureScreenForSwipe(path: string, atTop: boolean) {
+  if (!canUse("SwipeBack")) return;
+  void quietly(() => SwipeBack.capture({ path, atTop }));
+}
+
+export function finishNativeSwipe(result: NativeSwipeResult) {
+  if (!canUse("SwipeBack")) return;
+  void quietly(() => SwipeBack.finishBack({ result }));
+}
+
+/** Runs when a native swipe back lands. Returns a function that stops listening. */
+export function onNativeSwipeBack(listener: () => void) {
+  if (!canUse("SwipeBack")) return () => {};
+
+  let handle: PluginListenerHandle | null = null;
+  let stopped = false;
+  SwipeBack.addListener("back", listener)
+    .then((added) => {
+      if (stopped) void added.remove();
+      else handle = added;
+    })
+    .catch(() => {});
+
+  return () => {
+    stopped = true;
+    void handle?.remove();
+  };
 }
 
 /** Light status bar text on dark screens, dark text everywhere else. */
