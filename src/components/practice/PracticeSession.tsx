@@ -1159,6 +1159,7 @@ function PracticeHeader({
           type="button"
           onClick={onBackRequest}
           data-swipe-back
+          data-swipe-back-href={backHref}
           className={backClassName}
           aria-label={backLabel}
         >

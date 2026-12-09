@@ -960,6 +960,13 @@ nav {
   animation: 180ms ease-out both vocali-fade-in;
 }
 
+/* A native iOS swipe back already moved the page, so skip the web slide. */
+:root[data-native-swipe]::view-transition-group(*),
+:root[data-native-swipe]::view-transition-old(*),
+:root[data-native-swipe]::view-transition-new(*) {
+  animation: none !important;
+}
+
 /* The tab bar stays put while pages move under it. */
 ::view-transition-group(vocali-bottom-nav) {
   animation: none;
