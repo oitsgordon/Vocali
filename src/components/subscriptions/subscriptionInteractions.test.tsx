@@ -43,8 +43,8 @@ import { PublicPageLinks } from "@/components/shared/PublicPageLinks";
 import SettingsPage from "@/app/settings/page";
 
 const packages = [
-  { identifier: "annual", product: { identifier: "yearly", priceString: "A$69.99", subscriptionPeriod: "P1Y", introPrice: null } },
-  { identifier: "monthly", product: { identifier: "monthly", priceString: "A$9.99", subscriptionPeriod: "P1M", introPrice: null } },
+  { identifier: "annual", product: { identifier: "com.vocali.app.premium.annual", priceString: "A$69.99", subscriptionPeriod: "P1Y", introPrice: null } },
+  { identifier: "monthly", product: { identifier: "com.vocali.app.premium.monthly", priceString: "A$9.99", subscriptionPeriod: "P1M", introPrice: null } },
 ] as PurchasesPackage[];
 
 beforeEach(() => {
@@ -54,7 +54,7 @@ beforeEach(() => {
   mocks.state = {
     status: "ready", customerStatus: "ready", isPro: true, busy: false, eligibility: {},
     customerError: null, offeringError: null, errorMessage: null,
-    customerInfo: { entitlements: { all: { vocali_pro: { isActive: true, productIdentifier: "yearly", willRenew: true } }, active: { vocali_pro: { isActive: true } } } } as unknown as CustomerInfo,
+    customerInfo: { entitlements: { all: { vocali_pro: { isActive: true, productIdentifier: "com.vocali.app.premium.annual", willRenew: true } }, active: { vocali_pro: { isActive: true } } } } as unknown as CustomerInfo,
     offering: { availablePackages: packages } as RevenueCatSnapshot["offering"],
   };
   mocks.initialize.mockResolvedValue({ ok: true });

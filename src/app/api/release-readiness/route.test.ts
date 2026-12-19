@@ -46,6 +46,10 @@ describe("GET /api/release-readiness", () => {
     const body = await response.json();
 
     expect(body.revenueCat.productionKey).toBe(true);
+    expect(body.revenueCat.products).toEqual([
+      "com.vocali.app.premium.annual",
+      "com.vocali.app.premium.monthly",
+    ]);
     expect(JSON.stringify(body)).not.toContain("appl_example");
   });
 

@@ -2,8 +2,8 @@ import type { PaywallPlanId } from "@/lib/paywallPlans";
 
 export const REVENUECAT_ENTITLEMENT_ID = "vocali_pro";
 export const REVENUECAT_PRODUCT_IDS: Record<PaywallPlanId, string> = {
-  annual: "yearly",
-  monthly: "monthly",
+  annual: "com.vocali.app.premium.annual",
+  monthly: "com.vocali.app.premium.monthly",
 };
 
 type CustomerInfoEntitlements = {
@@ -29,6 +29,12 @@ export function isRevenueCatIosPublicKey(apiKey: string | null | undefined) {
   return apiKey?.trim().startsWith("appl_") === true;
 }
 
-export function getRevenueCatProductId(planId: PaywallPlanId) {
+export function getRevenueCatProductId(
+  planId: PaywallPlanId,
+  apiKey = process.env.NEXT_PUBLIC_REVENUECAT_API_KEY,
+) {
+  if (isRevenueCatTestStoreKey(apiKey)) {
+    return planId === "annual" ? "yearly" : "monthly";
+  }
   return REVENUECAT_PRODUCT_IDS[planId];
 }
