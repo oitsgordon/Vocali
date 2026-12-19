@@ -1,3 +1,4 @@
+import { accountKey } from "@/lib/accountStorage";
 import { syncProfilePreferences } from "@/lib/supabaseRemote";
 
 const userPreferencesStorageKey = "vocali:user-preferences:v1";
@@ -83,7 +84,7 @@ export function getUserPreferences(): UserPreferences {
   }
 
   try {
-    const rawPreferences = window.localStorage.getItem(userPreferencesStorageKey);
+    const rawPreferences = window.localStorage.getItem(accountKey(userPreferencesStorageKey));
 
     if (!rawPreferences) {
       return defaultUserPreferences;
@@ -110,13 +111,33 @@ export function getUserPreferences(): UserPreferences {
 }
 
 export function saveUserPreferences(preferences: UserPreferences) {
+  const saved = cacheUserPreferences(preferences);
+  if (saved && accountKey(userPreferencesStorageKey) !== userPreferencesStorageKey) {
+    // Preserve offline edits until the matching write succeeds.
+    const pending = accountKey("vocali:pending-preferences:v1");
+    const revision = JSON.stringify(preferences);
+    try {
+      window.localStorage.setItem(pending, revision);
+    } catch {
+      // Still attempt the network write if the local cache is full.
+    }
+    void syncProfilePreferences(preferences).then(result => {
+      if (result.ok && window.localStorage.getItem(pending) === revision) {
+        window.localStorage.removeItem(pending);
+      }
+    }).catch(() => { /* Retry on account sync. */ });
+  }
+  return saved;
+}
+
+export function cacheUserPreferences(preferences: UserPreferences) {
   if (!canUseStorage()) {
     return false;
   }
 
   try {
     window.localStorage.setItem(
-      userPreferencesStorageKey,
+      accountKey(userPreferencesStorageKey),
       JSON.stringify({
         dailyGoal: preferences.dailyGoal,
         displayName: normalizeDisplayName(preferences.displayName),
@@ -124,7 +145,6 @@ export function saveUserPreferences(preferences: UserPreferences) {
       }),
     );
     dispatchUserPreferencesChanged();
-    void syncProfilePreferences(preferences);
     return true;
   } catch {
     return false;
@@ -137,7 +157,7 @@ export function clearUserPreferences() {
   }
 
   try {
-    window.localStorage.removeItem(userPreferencesStorageKey);
+    window.localStorage.removeItem(accountKey(userPreferencesStorageKey));
     dispatchUserPreferencesChanged();
     return true;
   } catch {
@@ -151,7 +171,7 @@ export function subscribeToUserPreferences(listener: () => void) {
   }
 
   const handleStorage = (event: StorageEvent) => {
-    if (event.key === userPreferencesStorageKey) {
+    if (event.key === accountKey(userPreferencesStorageKey)) {
       listener();
     }
   };

@@ -73,7 +73,20 @@ describe("POST /api/transcribe", () => {
     const response = await POST(createAudioRequest(4, "text/plain"));
 
     expect(response.status).toBe(400);
+    expect(getRevenueCatEntitlement).not.toHaveBeenCalled();
     expect(auth.auth.client.rpc).not.toHaveBeenCalled();
+  });
+
+  it("never calls the provider when the guest reservation is spent", async () => {
+    const auth = createAuthenticatedResult({ allowed: false, limit_reason: "guest" });
+    auth.auth.user.is_anonymous = true;
+    authenticateSupabaseRequest.mockResolvedValue(auth);
+    const provider = vi.fn();
+    vi.stubGlobal("fetch", provider);
+    const response = await POST(createAudioRequest());
+    expect(response.status).toBe(429);
+    expect(response.headers.has("retry-after")).toBe(false);
+    expect(provider).not.toHaveBeenCalled();
   });
 
   it("returns quota details and Retry-After", async () => {

@@ -60,7 +60,7 @@ select ok(
         id, user_id, prompt, category, completed_at,
         speaking_duration_seconds, feedback, next_action, label
       ) values (
-        'guest-attempt',
+        'ba7c4a8e-13c1-4ee6-8e96-83f2624abb03',
         '46c24856-e0c4-4f70-b398-d5b2dcb76ef4',
         'Guest prompt', 'guest', pg_catalog.now(), 30, '{}'::jsonb,
         'Continue', 'Guest'

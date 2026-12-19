@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   timerStyle: "soft" as "soft" | "challenge",
   getUserMedia: vi.fn(),
+  renew: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -20,8 +21,8 @@ vi.mock("@/lib/timerStyle", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/timerStyle")>()),
   useTimerStyle: () => mocks.timerStyle,
 }));
-vi.mock("@/lib/authStore", () => ({ closeGuestTrialSession: vi.fn() }));
-vi.mock("@/lib/supabaseClient", () => ({ getSupabaseClient: () => null }));
+vi.mock("@/lib/authStore", () => ({ closeGuestTrialSession: vi.fn(), signInForGuestTrial: mocks.renew }));
+vi.mock("@/lib/supabaseClient", () => ({ getSupabaseClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "guest" } } }) } }) }));
 
 import { PracticeSession } from "./PracticeSession";
 import { mockChallenges } from "@/data/mockChallenges";
@@ -86,4 +87,54 @@ describe("planning time running out", () => {
 
     expect(mocks.getUserMedia).toHaveBeenCalledOnce();
   });
+});
+
+vi.mock("@/components/auth/TurnstileChallenge", () => ({
+  TurnstileChallenge: ({ onToken }: { onToken: (token: string) => void }) =>
+    <button onClick={() => onToken("verified")}>Verify</button>,
+}));
+
+it("asks before uploading and lets guests retry the same recording after an outage", async () => {
+  localStorage.clear();
+  mocks.timerStyle = "soft";
+  mocks.renew.mockResolvedValue({ ok: true });
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ error: "Unavailable" }, { status: 502 }))
+    .mockResolvedValueOnce(Response.json({ transcriptStatus: "ready", transcript: "I like playing music." }));
+  vi.stubGlobal("fetch", fetchMock);
+  URL.createObjectURL = vi.fn(() => "blob:rep");
+  URL.revokeObjectURL = vi.fn();
+  vi.stubGlobal("MediaRecorder", class {
+    state = "inactive";
+    mimeType = "audio/webm";
+    ondataavailable?: (event: { data: Blob }) => void;
+    onstop?: () => void;
+    start() { this.state = "recording"; }
+    stop() {
+      this.state = "inactive";
+      this.ondataavailable?.({ data: new Blob(["rep"]) });
+      this.onstop?.();
+    }
+  });
+  render(<PracticeSession isGuestTrial challengeId={mockChallenges[0].id} planningSeconds={15} speakingSeconds={30} />);
+  const tap = async (name: RegExp) => act(async () => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  });
+  await tap(/Start speaking/);
+  await act(async () => { vi.advanceTimersByTime(5000); });
+  await tap(/done/i);
+  await act(async () => { vi.advanceTimersByTime(2000); });
+  expect(screen.getByText(/send this recording to OpenAI/)).toBeTruthy();
+  expect(fetchMock).not.toHaveBeenCalled();
+  await tap(/Allow & send/);
+  expect(screen.getByText(/free try is still available/)).toBeTruthy();
+  expect(localStorage.getItem("vocali:guest-trial-completed:v1")).toBeNull();
+  await tap(/Allow & send/);
+  expect(fetchMock).toHaveBeenCalledOnce();
+  await tap(/Verify/);
+  await tap(/Allow & send/);
+  expect(mocks.renew).toHaveBeenCalledWith("verified");
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(mocks.getUserMedia).toHaveBeenCalledOnce();
+  expect(localStorage.getItem("vocali:guest-trial-completed:v1")).toBe("true");
 });

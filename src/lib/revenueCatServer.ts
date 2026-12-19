@@ -24,6 +24,7 @@ export async function getRevenueCatEntitlement(
           Authorization: `Bearer ${apiKey}`,
         },
         cache: "no-store",
+        signal: AbortSignal.timeout(5_000),
       },
     );
 

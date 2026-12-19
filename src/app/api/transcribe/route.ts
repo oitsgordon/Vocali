@@ -32,19 +32,6 @@ type TranscriptionResponse = {
   error?: string;
 };
 
-type OpenAiErrorResponse = {
-  error?: {
-    code?: unknown;
-    message?: unknown;
-    type?: unknown;
-  };
-};
-
-type ParsedOpenAiError = {
-  data: OpenAiErrorResponse;
-  rawMessage: string;
-};
-
 function jsonResponse(body: TranscriptionResponse, status = 200) {
   return Response.json(body, { status });
 }
@@ -81,23 +68,6 @@ function getAudioExtension(mimeType: string) {
   return "webm";
 }
 
-async function parseOpenAiError(response: Response): Promise<ParsedOpenAiError> {
-  const rawMessage = await response.text().catch(() => "");
-
-  if (!rawMessage) {
-    return { data: {}, rawMessage: "" };
-  }
-
-  try {
-    return {
-      data: JSON.parse(rawMessage) as OpenAiErrorResponse,
-      rawMessage,
-    };
-  } catch {
-    return { data: {}, rawMessage };
-  }
-}
-
 export async function POST(request: Request) {
   const authResult = await authenticateSupabaseRequest(request);
 
@@ -117,37 +87,6 @@ export async function POST(request: Request) {
       },
       authResult.status,
     );
-  }
-
-  if (
-    process.env.NEXT_PUBLIC_ACCESS_GATE_ENABLED === "true" &&
-    authResult.auth.user.is_anonymous !== true
-  ) {
-    const entitlement = await getRevenueCatEntitlement(authResult.auth.user.id);
-
-    if (!entitlement.ok) {
-      return jsonResponse(
-        {
-          transcript: "",
-          transcriptStatus: "failed",
-          errorCode: "service_unavailable",
-          error: "Subscription access could not be confirmed. Please try again.",
-        },
-        503,
-      );
-    }
-
-    if (!entitlement.active) {
-      return jsonResponse(
-        {
-          transcript: "",
-          transcriptStatus: "failed",
-          errorCode: "subscription_required",
-          error: "Vocali Pro is required to transcribe another practice rep.",
-        },
-        403,
-      );
-    }
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
@@ -221,6 +160,37 @@ export async function POST(request: Request) {
     );
   }
 
+  if (
+    process.env.NEXT_PUBLIC_ACCESS_GATE_ENABLED === "true" &&
+    authResult.auth.user.is_anonymous !== true
+  ) {
+    const entitlement = await getRevenueCatEntitlement(authResult.auth.user.id);
+
+    if (!entitlement.ok) {
+      return jsonResponse(
+        {
+          transcript: "",
+          transcriptStatus: "failed",
+          errorCode: "service_unavailable",
+          error: "Subscription access could not be confirmed. Please try again.",
+        },
+        503,
+      );
+    }
+
+    if (!entitlement.active) {
+      return jsonResponse(
+        {
+          transcript: "",
+          transcriptStatus: "failed",
+          errorCode: "subscription_required",
+          error: "Vocali Pro is required to transcribe another practice rep.",
+        },
+        403,
+      );
+    }
+  }
+
   const { data: quotaRows, error: quotaError } = await authResult.auth.client.rpc(
     "reserve_transcription_request",
     {
@@ -248,6 +218,14 @@ export async function POST(request: Request) {
   }
 
   if (!quota.allowed) {
+    if (quota.limit_reason === "guest") {
+      return jsonResponse({
+        transcript: "",
+        transcriptStatus: "failed",
+        errorCode: "quota_exceeded",
+        error: "This guest session has already submitted a recording.",
+      }, 429);
+    }
     const retryAfter =
       typeof quota.retry_after_seconds === "number"
         ? Math.max(1, Math.ceil(quota.retry_after_seconds))
@@ -275,7 +253,7 @@ export async function POST(request: Request) {
 
   const normalizedMimeType = audioMimeType || "audio/webm";
   const normalizedAudioFile = new File(
-    [await audioFile.arrayBuffer()],
+    [audioFile],
     `vocali-recording.${getAudioExtension(normalizedMimeType)}`,
     { type: normalizedMimeType },
   );
@@ -296,15 +274,15 @@ export async function POST(request: Request) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: openAiFormData,
+      signal: AbortSignal.timeout(30_000),
     });
 
     if (!response.ok) {
-      const parsedError = await parseOpenAiError(response);
+      await response.body?.cancel();
       console.error("OpenAI transcription failed", {
         model:
           process.env.OPENAI_TRANSCRIPTION_MODEL?.trim() ||
           defaultTranscriptionModel,
-        rawResponse: parsedError.rawMessage,
         status: response.status,
       });
 
@@ -313,7 +291,7 @@ export async function POST(request: Request) {
           transcript: "",
           transcriptStatus: "failed",
           errorCode: "provider_unavailable",
-          error: "Transcription is temporarily unavailable. Your rep is still saved.",
+          error: "Transcription is temporarily unavailable.",
         },
         502,
       );
@@ -351,7 +329,7 @@ export async function POST(request: Request) {
         transcript: "",
         transcriptStatus: "failed",
         errorCode: "provider_unavailable",
-        error: "Transcription failed. Your rep is still saved.",
+        error: "Transcription failed.",
       },
       502,
     );
