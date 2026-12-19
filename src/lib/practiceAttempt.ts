@@ -1,4 +1,5 @@
 import { getAttempts, getTodayAttempt, saveAttempt } from "@/lib/attemptStorage";
+import { createAttemptId } from "@/lib/attemptId";
 import { getTodayKey } from "@/lib/dailyChallenge";
 import {
   unmeasuredAttemptLabel,
@@ -12,10 +13,6 @@ import type {
   SpeakingMetrics,
   TranscriptStatus,
 } from "@/lib/types";
-
-export function createAttemptId() {
-  return `attempt-${new Date().getTime()}`;
-}
 
 export type SavedPracticeAttempt = {
   attemptId: string;
@@ -82,7 +79,7 @@ export async function persistPracticeAttempt({
     guestTrial: isGuestTrial || undefined,
   });
 
-  if (isGuestTrial) {
+  if (isGuestTrial && transcriptStatus === "ready" && transcript?.trim()) {
     markGuestTrialCompleted();
   }
 

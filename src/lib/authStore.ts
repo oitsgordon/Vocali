@@ -40,6 +40,7 @@ const listeners = new Set<() => void>();
 let hasInitialized = false;
 let hasInitializedNativeAppleSignIn = false;
 let syncUserId: string | null = null;
+let lastSyncAt = 0;
 let snapshot: AuthSnapshot = {
   errorMessage: null,
   isReady: false,
@@ -95,6 +96,8 @@ export function initializeAuthStore() {
       void runUserSync(user.id);
     } else {
       syncUserId = null;
+      lastSyncAt = 0;
+      updateSnapshot({ isSyncing: false, syncMessage: null });
     }
   });
 }
@@ -531,7 +534,7 @@ export async function retryAccountSync() {
     return;
   }
 
-  await runUserSync(snapshot.user.id);
+  await runUserSync(snapshot.user.id, true);
 }
 
 function subscribeToAuth(listener: () => void) {
@@ -546,15 +549,20 @@ function getAuthSnapshot() {
   return snapshot;
 }
 
-async function runUserSync(userId: string) {
-  if (syncUserId === userId && snapshot.isSyncing) {
+async function runUserSync(userId: string, force = false) {
+  // Auth can emit INITIAL_SESSION and repeated SIGNED_IN on focus.
+  if (syncUserId === userId && (snapshot.isSyncing ||
+      (!force && lastSyncAt > 0 && Date.now() - lastSyncAt < 60_000))) {
     return;
   }
 
   syncUserId = userId;
+  lastSyncAt = 0;
   updateSnapshot({ isSyncing: true, syncMessage: null });
 
   const result = await syncSignedInUserData(userId);
+  if (syncUserId !== userId) return;
+  if (result.ok) lastSyncAt = Date.now();
 
   updateSnapshot({
     isSyncing: false,

@@ -18,8 +18,9 @@ Complete this checklist against the production project before enabling subscript
 2. Keep `NEXT_PUBLIC_ACCESS_GATE_ENABLED=false` until Supabase and RevenueCat are verified.
 3. Confirm the production support email and RevenueCat iOS public SDK key are present.
 4. Deploy, verify the guest flow and subscriptions, then set `NEXT_PUBLIC_ACCESS_GATE_ENABLED=true` and redeploy.
-5. Confirm `/api/release-readiness` returns `"ready": true` without exposing configuration values.
-6. Confirm `/`, `/privacy`, and `/support` are reachable and review Vercel function logs for transcription or entitlement failures.
+5. Confirm the server has OpenAI and Supabase credentials, including the service role key, and all five Apple settings listed in `.env.example`. The preflight checks presence only. Test Apple sign-in followed by deletion with a dedicated test account to verify revocation.
+6. Confirm `/api/release-readiness` returns `"ready": true` without exposing configuration values.
+7. Confirm `/`, `/privacy`, and `/support` are reachable and review Vercel function logs for transcription or entitlement failures.
 
 ## RevenueCat
 
@@ -41,8 +42,8 @@ Complete this checklist against the production project before enabling subscript
 
 ## Exact TestFlight candidate
 
-1. Verify fresh-install guest practice, account creation, email confirmation, Apple sign-in, and the account-to-paywall handoff.
-2. Test monthly and annual purchase, trial eligibility wording, restore after reinstall, plan switching in both directions, cancellation, expiry, billing issues, and relaunch.
+1. Verify that recording and replay do not upload audio. Confirm the OpenAI disclosure appears before sending. Simulate a failed transcription and retry the same guest recording. Verify fresh-install guest practice, account creation, email confirmation, Apple sign-in, and the account-to-paywall handoff.
+2. Verify signed-in practice history on a second device and check that switching accounts hides the previous history. Test monthly and annual purchase, trial eligibility wording, restore after reinstall, plan switching in both directions, cancellation, expiry, billing issues, and relaunch.
 3. Test microphone allowed/denied, offline behavior, transcription quota/provider failures, and account deletion with the Apple-billing warning.
 4. Test iPhone SE sizing, a Dynamic Island iPhone, iOS 15, and the current iOS release.
 5. Compare the final archive privacy report with `PrivacyInfo.xcprivacy`; change the manifest only if the archive reports a missing declaration.

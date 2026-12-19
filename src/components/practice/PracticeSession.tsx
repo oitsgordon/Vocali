@@ -41,7 +41,8 @@ import { calculateSpeakingMetrics } from "@/lib/speakingMetrics";
 import { getSoftTimerLabel, useTimerStyle, type TimerStyle } from "@/lib/timerStyle";
 import { queueStreakCelebration } from "@/lib/streakCelebration";
 import { getSupabaseClient } from "@/lib/supabaseClient";
-import { closeGuestTrialSession } from "@/lib/authStore";
+import { TurnstileChallenge } from "@/components/auth/TurnstileChallenge";
+import { closeGuestTrialSession, signInForGuestTrial } from "@/lib/authStore";
 import { markGuestTrialCompleted } from "@/lib/guestTrial";
 import type {
   Challenge,
@@ -280,6 +281,9 @@ export function PracticeSession({
   const [speakTimerResetKey, setSpeakTimerResetKey] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [renewGuest, setRenewGuest] = useState(false);
+  const [retryToken, setRetryToken] = useState<string | null>(null);
+  const submitting = useRef(false);
   const [recordingError, setRecordingError] = useState<string | null>(null);
   const [recordingErrorKind, setRecordingErrorKind] =
     useState<RecordingErrorKind | null>(null);
@@ -822,6 +826,7 @@ export function PracticeSession({
     setSpeakTimerResetKey((current) => current + 1);
     hasStartedMicSetupRef.current = false;
     setIsPlanningTimeUp(false);
+    setRetryToken(null);
     setPhase(retryChallenge ? "planning" : "shuffle");
   }
 
@@ -837,24 +842,28 @@ export function PracticeSession({
   }
 
   async function submitAttempt() {
-    if (!audioBlob) {
-      setTranscript(undefined);
-      setTranscriptStatus("failed");
-      setTranscriptionError(transcriptionFallbackMessage);
-      setPhase("feedback");
-      return;
-    }
-
+    if (!audioBlob || submitting.current || (renewGuest && !retryToken)) return;
+    submitting.current = true;
     setTranscript(undefined);
     setTranscriptStatus("processing");
     setTranscriptionError(null);
     setPhase("transcribing");
 
-    if (isGuestTrial) {
-      markGuestTrialCompleted();
+    const transcription = await requestTranscription(audioBlob, renewGuest ? retryToken : null)
+      .catch(() => ({ transcript: "", transcriptStatus: "failed" as const,
+        error: transcriptionFallbackMessage, renew: true }));
+    submitting.current = false;
+    setRetryToken(null);
+    if (isGuestTrial && !transcription.transcript) {
+      // A provider error can occur after the database reserved the only rep.
+      // Keep the recording and require a fresh challenge for a new guest session.
+      setRenewGuest(transcription.renew === true);
+      setTranscriptStatus("failed");
+      setTranscriptionError("Feedback didn’t come through. Your free try is still available.");
+      setPhase("stopped");
+      return;
     }
-
-    const transcription = await requestTranscription(audioBlob);
+    if (isGuestTrial) markGuestTrialCompleted();
 
     setTranscript(transcription.transcript || undefined);
     setTranscriptStatus(transcription.transcriptStatus);
@@ -1034,6 +1043,13 @@ export function PracticeSession({
       audioMeterStream={recordingStream}
       {...backControls}
       errorMessage={recordingError}
+      retryNotice={isGuestTrial && phase === "stopped" ? (
+        <>
+          {transcriptionError && <p role="alert" className="rounded-control bg-white p-3 text-center text-sm font-semibold text-vocali-teal-deep">{transcriptionError}</p>}
+          {renewGuest && <TurnstileChallenge onToken={setRetryToken} onError={() => { /* The widget displays its own errors. */ }} />}
+        </>
+      ) : null}
+      waitingForToken={renewGuest && !retryToken}
       errorKind={recordingErrorKind}
       isPreparingRecording={isPreparingRecording}
       isStoppingRecording={isStoppingRecording}
@@ -1050,7 +1066,18 @@ export function PracticeSession({
   );
 }
 
-async function requestTranscription(audioBlob: Blob) {
+async function requestTranscription(audioBlob: Blob, retryToken: string | null): Promise<{
+  transcript: string;
+  transcriptStatus: "ready" | "failed";
+  error?: string;
+  renew?: boolean;
+}> {
+  if (retryToken) {
+    const session = await signInForGuestTrial(retryToken);
+    if (!session.ok) {
+      return { transcript: "", transcriptStatus: "failed", renew: true, error: session.error ?? undefined };
+    }
+  }
   const supabase = getSupabaseClient();
   const { data: sessionData } = supabase
     ? await supabase.auth.getSession()
@@ -1062,6 +1089,7 @@ async function requestTranscription(audioBlob: Blob) {
       transcript: "",
       transcriptStatus: "failed" as const,
       error: "Please sign in again before transcribing.",
+      renew: true,
     };
   }
 
@@ -1102,7 +1130,7 @@ async function requestTranscription(audioBlob: Blob) {
     if (
       response.ok &&
       data.transcriptStatus === "ready" &&
-      typeof data.transcript === "string"
+      typeof data.transcript === "string" && data.transcript.trim()
     ) {
       return {
         transcript: data.transcript,
@@ -1113,6 +1141,7 @@ async function requestTranscription(audioBlob: Blob) {
     return {
       transcript: "",
       transcriptStatus: "failed" as const,
+      renew: [401, 429, 502, 504].includes(response.status),
       error:
         typeof data.error === "string"
           ? data.error
@@ -1123,6 +1152,7 @@ async function requestTranscription(audioBlob: Blob) {
       transcript: "",
       transcriptStatus: "failed" as const,
       error: transcriptionFallbackMessage,
+      renew: true,
     };
   } finally {
     window.clearTimeout(timeoutId);
@@ -1580,6 +1610,8 @@ type SpeakingViewProps = {
   timerStyle: TimerStyle;
   onStart: () => void;
   onStop: () => void;
+  retryNotice: ReactNode;
+  waitingForToken: boolean;
   onSubmit: () => void;
   onTryAgain: () => void;
 } & BackControlProps;
@@ -1715,6 +1747,8 @@ function SpeakingView({
   timerStyle,
   onStart,
   onStop,
+  retryNotice,
+  waitingForToken,
   onSubmit,
   onTryAgain,
 }: SpeakingViewProps) {
@@ -1744,7 +1778,7 @@ function SpeakingView({
     <section
       className={
         isRecordingPhase || isStoppedPhase
-          ? "vocali-session-timed"
+          ? "vocali-session-timed overflow-y-auto"
           : "vocali-safe-top vocali-safe-top-tight vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-6 sm:min-h-[860px]"
       }
     >
@@ -1784,7 +1818,7 @@ function SpeakingView({
       <div
         className={
           isRecordingPhase || isStoppedPhase
-            ? "vocali-session-center"
+            ? isStoppedPhase ? "vocali-session-center vocali-replay-center" : "vocali-session-center"
             : "flex flex-1 flex-col items-center justify-center py-8 text-center"
         }
       >
@@ -1850,7 +1884,7 @@ function SpeakingView({
             : phase === "recording"
             ? "Recording"
             : phase === "stopped"
-              ? "Attempt ready"
+              ? "Ready for feedback?"
               : "Ready to speak"}
         </p>
         {helperText && !isStoppedPhase ? (
@@ -1877,6 +1911,8 @@ function SpeakingView({
         isStoppingRecording={isStoppingRecording}
         onStart={onStart}
         onStop={onStop}
+        retryNotice={retryNotice}
+        waitingForToken={waitingForToken}
         onSubmit={onSubmit}
         onTryAgain={onTryAgain}
       />
@@ -1891,6 +1927,8 @@ type SpeakingActionsProps = {
   isStoppingRecording: boolean;
   onStart: () => void;
   onStop: () => void;
+  retryNotice: ReactNode;
+  waitingForToken: boolean;
   onSubmit: () => void;
   onTryAgain: () => void;
 };
@@ -1902,6 +1940,8 @@ function SpeakingActions({
   isStoppingRecording,
   onStart,
   onStop,
+  retryNotice,
+  waitingForToken,
   onSubmit,
   onTryAgain,
 }: SpeakingActionsProps) {
@@ -1914,27 +1954,30 @@ function SpeakingActions({
               Your recording
             </p>
             <audio controls src={audioUrl} className="w-full" />
-            <p className="vocali-replay-helper mt-2 text-xs font-medium leading-4 text-vocali-muted">
-              Listen back if you like, then get your feedback.
-            </p>
           </div>
         ) : null}
-        <div className="grid grid-cols-2 gap-3">
+        {retryNotice}
+        <p id="audio-disclosure" className="text-center text-sm leading-5 text-vocali-teal-deep">
+          Allow Vocali to send this recording to OpenAI for a transcript and feedback?
+        </p>
+        <div className="grid grid-cols-[1fr_1.45fr] gap-2">
           <button
             type="button"
             onClick={onTryAgain}
-            className="flex h-12 items-center justify-center gap-2 rounded-control border-2 border-vocali-teal bg-white px-3 text-sm font-semibold text-vocali-teal"
+            className="flex h-12 items-center justify-center gap-2 rounded-control border-2 border-vocali-teal bg-white px-3 text-sm font-semibold text-vocali-teal-deep"
           >
             <RotateCcw className="h-4 w-4" />
-            Try again
+            Redo
           </button>
           <button
             type="button"
+            aria-describedby="audio-disclosure"
+            disabled={waitingForToken}
             onClick={onSubmit}
-            className="flex h-12 items-center justify-center gap-2 rounded-control bg-vocali-orange px-3 text-sm font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)]"
+            className="flex h-12 items-center justify-center gap-2 rounded-control bg-vocali-orange px-3 text-sm font-extrabold text-vocali-teal-deep shadow-[0_12px_24px_rgb(255_122_26/0.24)] disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
-            Get feedback
+            Allow &amp; send
           </button>
         </div>
       </div>
@@ -2099,7 +2142,6 @@ function FeedbackView({
       : null;
 
     if (isGuestTrial) {
-      markGuestTrialCompleted();
       await closeGuestTrialSession();
       router.replace(
         "/login?mode=signup&redirect=%2Fpaywall%3Ffrom%3Donboarding%26redirect%3D%252Fhome",

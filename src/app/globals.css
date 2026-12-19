@@ -242,6 +242,10 @@ nav {
   text-align: center;
 }
 
+.vocali-replay-center {
+  min-height: fit-content;
+}
+
 .vocali-session-action {
   min-height: 3rem;
   height: clamp(3rem, 6.4dvh, 3.75rem);
@@ -630,10 +634,6 @@ nav {
   .vocali-replay-card p:first-child {
     margin-bottom: 0.25rem;
     font-size: 0.8rem;
-  }
-
-  .vocali-replay-helper {
-    display: none;
   }
 }
 

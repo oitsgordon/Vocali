@@ -1,5 +1,6 @@
 "use client";
 
+import { selectAccount } from "@/lib/accountStorage";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import type { LocalAttempt, PromptCategory, TranscriptStatus } from "@/lib/types";
 import {
@@ -16,6 +17,7 @@ let activeUserId: string | null = null;
 
 export function setSupabaseSyncUserId(userId: string | null) {
   activeUserId = userId;
+  selectAccount(userId);
 }
 
 export async function syncProfilePreferences(
@@ -49,7 +51,7 @@ export async function fetchRemoteProfile(userId = activeUserId) {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("*")
+    .select("display_name,focus_area,daily_goal")
     .eq("id", userId)
     .maybeSingle();
 
@@ -64,18 +66,26 @@ export async function syncPracticeAttempt(
   attempt: LocalAttempt,
   userId = activeUserId,
 ) {
-  if (attempt.guestTrial) {
-    return { ok: true, error: null };
-  }
+  return syncPracticeAttempts([attempt], userId);
+}
+
+export async function syncPracticeAttempts(
+  attempts: LocalAttempt[],
+  userId = activeUserId,
+) {
+  const unique = new Map(attempts.filter(a => !a.guestTrial).map(a => [a.id, a]));
+  if (!unique.size) return { ok: true, error: null };
 
   const supabase = getSupabaseClient();
-
   if (!supabase || !userId) {
     return { ok: false, error: "Sign in to sync practice attempts." };
   }
 
-  const { error } = await supabase.from("practice_attempts").upsert(
-    {
+  // Keep requests bounded even when migrating a large offline history.
+  const pending = Array.from(unique.values());
+  const batchSize = 50;
+  for (let start = 0; start < pending.length; start += batchSize) {
+    const rows = pending.slice(start, start + batchSize).map(attempt => ({
       id: attempt.id,
       user_id: userId,
       challenge_id: attempt.challengeId ?? null,
@@ -93,25 +103,10 @@ export async function syncPracticeAttempt(
       is_daily_challenge: attempt.isDailyChallenge ?? false,
       daily_challenge_date: attempt.dailyChallengeDate ?? null,
       source: attempt.source ?? "practice",
-    },
-    { onConflict: "id" },
-  );
-
-  return error
-    ? { ok: false, error: error.message }
-    : { ok: true, error: null };
-}
-
-export async function syncPracticeAttempts(
-  attempts: LocalAttempt[],
-  userId = activeUserId,
-) {
-  for (const attempt of attempts) {
-    const result = await syncPracticeAttempt(attempt, userId);
-
-    if (!result.ok) {
-      return result;
-    }
+    }));
+    const { error } = await supabase.from("practice_attempts")
+      .upsert(rows, { onConflict: "id" });
+    if (error) return { ok: false, error: error.message };
   }
 
   return { ok: true, error: null };
@@ -124,20 +119,21 @@ export async function fetchRemoteAttempts(userId = activeUserId) {
     return { attempts: [] as LocalAttempt[], error: "Sign in to load attempts." };
   }
 
-  const { data, error } = await supabase
-    .from("practice_attempts")
-    .select("*")
-    .eq("user_id", userId)
-    .order("completed_at", { ascending: false });
+  const attempts: LocalAttempt[] = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from("practice_attempts")
+      .select("id,challenge_id,prompt,category,completed_at,speaking_duration_seconds,actual_duration_seconds,feedback,next_action,label,transcript,transcript_status,speaking_metrics,is_daily_challenge,daily_challenge_date,source")
+      .eq("user_id", userId)
+      .order("completed_at", { ascending: false })
+      .order("id")
+      .range(offset, offset + pageSize - 1);
 
-  if (error) {
-    return { attempts: [] as LocalAttempt[], error: error.message };
+    if (error) return { attempts: [], error: error.message };
+    attempts.push(...data.map(mapRemoteAttempt).filter(isLocalAttempt));
+    if (data.length < pageSize) return { attempts, error: null };
   }
-
-  return {
-    attempts: (data ?? []).map(mapRemoteAttempt).filter(isLocalAttempt),
-    error: null,
-  };
 }
 
 function mapRemoteProfile(row: RemoteProfileRow | null): UserPreferences | null {

@@ -2,7 +2,7 @@
 
 import {
   cacheSyncedAttempts,
-  getAttempts,
+  upgradeAttemptIds,
 } from "@/lib/attemptStorage";
 import {
   fetchRemoteAttempts,
@@ -13,19 +13,18 @@ import {
 import {
   defaultUserPreferences,
   getUserPreferences,
-  saveUserPreferences,
+  cacheUserPreferences,
   type UserPreferences,
 } from "@/lib/userPreferences";
+import { accountKey, isCurrentAccount, migrationKeyPrefix } from "@/lib/accountStorage";
 
 type SyncResult = {
   message: string | null;
   ok: boolean;
 };
 
-const migrationKeyPrefix = "vocali:supabase-migration:v1:";
-
 export async function syncSignedInUserData(userId: string): Promise<SyncResult> {
-  const localAttempts = getAttempts().filter((attempt) => !attempt.guestTrial);
+  if (!isCurrentAccount(userId)) return { ok: false, message: null };
   const localPreferences = getUserPreferences();
   const migrationKey = `${migrationKeyPrefix}${userId}`;
   const hasCompletedMigration = getMigrationComplete(migrationKey);
@@ -35,58 +34,47 @@ export async function syncSignedInUserData(userId: string): Promise<SyncResult> 
   );
 
   try {
-    const remoteProfileResult = await fetchRemoteProfile(userId);
-
-    if (remoteProfileResult.error) {
-      return {
-        ok: false,
-        message:
-          "Your account is connected, but profile sync could not finish. You can retry by reopening the app.",
-      };
+    // The two reads are independent. Upload only missing local IDs, including
+    // attempts whose immediate write failed while the device was offline.
+    const [remoteProfileResult, remoteAttemptsResult] = await Promise.all([
+      fetchRemoteProfile(userId),
+      fetchRemoteAttempts(userId),
+    ]);
+    if (!isCurrentAccount(userId)) return { ok: false, message: null };
+    if (remoteProfileResult.error || remoteAttemptsResult.error) {
+      return { ok: false, message: "Unable to load your synced data. Please retry in a moment." };
     }
 
-    if (!remoteProfileResult.profile || hasLocalPreferences) {
-      const profileSyncResult = await syncProfilePreferences(
-        localPreferences,
-        userId,
-      );
-
-      if (!profileSyncResult.ok) {
-        return {
-          ok: false,
-          message:
-            "Your account is connected, but profile preferences could not sync yet.",
-        };
-      }
-    } else {
-      saveUserPreferences(remoteProfileResult.profile);
-    }
-
-    if (!hasCompletedMigration && localAttempts.length > 0) {
-      const attemptsSyncResult = await syncPracticeAttempts(
-        localAttempts,
-        userId,
-      );
-
-      if (!attemptsSyncResult.ok) {
-        return {
-          ok: false,
-          message:
-            "Your local progress is still on this device. We could not sync it yet, but you can retry by signing in again.",
-        };
+    const remote = remoteProfileResult.profile;
+    const pendingKey = accountKey("vocali:pending-preferences:v1");
+    const pending = window.localStorage.getItem(pendingKey);
+    if (arePreferencesEqual(localPreferences, getUserPreferences()) &&
+        (!remote || !arePreferencesEqual(localPreferences, remote))) {
+      if (!remote || pending || (!hasCompletedMigration && hasLocalPreferences)) {
+        const result = await syncProfilePreferences(localPreferences, userId);
+        if (!result.ok) {
+          return { ok: false, message: "Your profile preferences could not sync yet." };
+        }
+      } else {
+        cacheUserPreferences(remote);
       }
     }
 
-    const remoteAttemptsResult = await fetchRemoteAttempts(userId);
-
-    if (remoteAttemptsResult.error) {
-      return {
-        ok: false,
-        message:
-          "Your account is connected, but synced progress could not load yet.",
-      };
+    if (!isCurrentAccount(userId)) return { ok: false, message: null };
+    if (pending && pending === window.localStorage.getItem(pendingKey) &&
+        arePreferencesEqual(localPreferences, getUserPreferences())) {
+      window.localStorage.removeItem(pendingKey);
+    }
+    const known = new Set(remoteAttemptsResult.attempts.map(attempt => attempt.id));
+    const missing = upgradeAttemptIds().filter(attempt => !attempt.guestTrial && !known.has(attempt.id));
+    if (missing.length) {
+      const result = await syncPracticeAttempts(missing, userId);
+      if (!result.ok) {
+        return { ok: false, message: "Your progress is still on this device. Please retry sync." };
+      }
     }
 
+    if (!isCurrentAccount(userId)) return { ok: false, message: null };
     cacheSyncedAttempts(remoteAttemptsResult.attempts);
     setMigrationComplete(migrationKey);
 

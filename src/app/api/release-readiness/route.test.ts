@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
 
 const originalKey = process.env.NEXT_PUBLIC_REVENUECAT_API_KEY;
@@ -7,6 +7,7 @@ const originalSupport = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
 const originalTurnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   if (originalKey === undefined) {
     delete process.env.NEXT_PUBLIC_REVENUECAT_API_KEY;
   } else {
@@ -54,9 +55,24 @@ describe("GET /api/release-readiness", () => {
     process.env.NEXT_PUBLIC_SUPPORT_EMAIL = "vocalisupport@gmail.com";
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "turnstile-public-example";
 
-    const response = GET();
-
-    await expect(response.json()).resolves.toMatchObject({
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.test");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "example-anon");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "private-admin-example");
+    vi.stubEnv("APPLE_CLIENT_ID", "private-client");
+    vi.stubEnv("APPLE_KEY_ID", "private-key-id");
+    vi.stubEnv("APPLE_TOKEN_ENCRYPTION_KEY", "private-encryption");
+    vi.stubEnv("APPLE_PRIVATE_KEY", "private-apple");
+    vi.stubEnv("APPLE_TEAM_ID", "");
+    vi.stubEnv("OPENAI_API_KEY", "private-provider-example");
+    expect((await GET().json()).ready).toBe(false);
+    vi.stubEnv("APPLE_TEAM_ID", "private-team");
+    vi.stubEnv("OPENAI_API_KEY", "");
+    expect((await GET().json()).ready).toBe(false);
+    vi.stubEnv("OPENAI_API_KEY", "private-provider-example");
+    const body = await GET().json();
+    expect(JSON.stringify(body)).not.toContain("private-");
+    expect(body).toMatchObject({
+      backendConfigured: true,
       ready: true,
       accessGateEnabled: true,
       supportEmailConfigured: true,

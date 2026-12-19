@@ -20,7 +20,22 @@ export function GET() {
   );
   const productionRevenueCatKey = isRevenueCatIosPublicKey(revenueCatApiKey);
   const products = Object.values(REVENUECAT_PRODUCT_IDS);
+  const backendConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() &&
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() &&
+    process.env.OPENAI_API_KEY?.trim(),
+  );
+  const appleRevocationConfigured = Boolean(
+    process.env.APPLE_CLIENT_ID?.trim() &&
+    process.env.APPLE_KEY_ID?.trim() &&
+    process.env.APPLE_TEAM_ID?.trim() &&
+    process.env.APPLE_PRIVATE_KEY?.trim() &&
+    process.env.APPLE_TOKEN_ENCRYPTION_KEY?.trim(),
+  );
   const ready =
+    appleRevocationConfigured &&
+    backendConfigured &&
     accessGateEnabled &&
     supportEmailConfigured &&
     turnstileConfigured &&
@@ -32,6 +47,8 @@ export function GET() {
   return NextResponse.json(
     {
       ready,
+      backendConfigured,
+      appleRevocationConfigured,
       accessGateEnabled,
       supportEmailConfigured,
       turnstileConfigured,

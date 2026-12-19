@@ -1,3 +1,5 @@
+import { createAttemptId } from "@/lib/attemptId";
+import { accountKey } from "@/lib/accountStorage";
 import type { LocalAttempt } from "@/lib/types";
 import { syncPracticeAttempt } from "@/lib/supabaseRemote";
 
@@ -171,7 +173,7 @@ export function getAttempts(): LocalAttempt[] {
   }
 
   try {
-    const rawAttempts = window.localStorage.getItem(attemptsStorageKey);
+    const rawAttempts = window.localStorage.getItem(accountKey(attemptsStorageKey));
 
     if (rawAttempts === cachedRawAttempts) {
       return cachedAttempts;
@@ -204,7 +206,30 @@ export function getAttempts(): LocalAttempt[] {
   }
 }
 
+// Persist new IDs before uploading so interrupted syncs retry the same rows.
+// IndexedDB replay keys remain unchanged.
+export function upgradeAttemptIds() {
+  const attempts = getAttempts();
+  const updated = attempts.map(attempt => {
+    if (attempt.guestTrial || !/^attempt-\d+$/.test(attempt.id)) return attempt;
+    return {
+      ...attempt,
+      id: createAttemptId(),
+      recordingId: attempt.recordingId ?? (attempt.hasLocalRecording ? attempt.id : undefined),
+    };
+  });
+  if (updated.some((attempt, index) => attempt !== attempts[index])) {
+    window.localStorage.setItem(accountKey(attemptsStorageKey), JSON.stringify(updated));
+    dispatchAttemptsChanged();
+  }
+  return updated;
+}
+
 export function saveAttempt(attempt: LocalAttempt) {
+  // Cloud saves must still run when device storage is full or disabled.
+  if (!attempt.guestTrial) {
+    void syncPracticeAttempt(attempt).catch(() => { /* Retry on account sync. */ });
+  }
   if (!canUseStorage()) {
     return;
   }
@@ -220,11 +245,8 @@ export function saveAttempt(attempt: LocalAttempt) {
     const rawAttempts = JSON.stringify(nextAttempts);
     cachedRawAttempts = rawAttempts;
     cachedAttempts = nextAttempts;
-    window.localStorage.setItem(attemptsStorageKey, rawAttempts);
+    window.localStorage.setItem(accountKey(attemptsStorageKey), rawAttempts);
     dispatchAttemptsChanged();
-    if (!attempt.guestTrial) {
-      void syncPracticeAttempt(attempt);
-    }
   } catch {
     cachedRawAttempts = null;
     cachedAttempts = emptyAttempts;
@@ -263,9 +285,10 @@ export function cacheSyncedAttempts(syncedAttempts: LocalAttempt[]) {
         new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
     );
     const rawAttempts = JSON.stringify(nextAttempts);
+    if (cachedRawAttempts === rawAttempts) return;
+    window.localStorage.setItem(accountKey(attemptsStorageKey), rawAttempts);
     cachedRawAttempts = rawAttempts;
     cachedAttempts = nextAttempts;
-    window.localStorage.setItem(attemptsStorageKey, rawAttempts);
     dispatchAttemptsChanged();
   } catch {
     cachedRawAttempts = null;
@@ -281,7 +304,7 @@ export function clearAttempts() {
   try {
     cachedRawAttempts = null;
     cachedAttempts = emptyAttempts;
-    window.localStorage.removeItem(attemptsStorageKey);
+    window.localStorage.removeItem(accountKey(attemptsStorageKey));
     dispatchAttemptsChanged();
   } catch {
     cachedRawAttempts = null;
@@ -299,7 +322,7 @@ export function subscribeToAttempts(listener: () => void) {
   }
 
   const handleStorage = (event: StorageEvent) => {
-    if (event.key === attemptsStorageKey) {
+    if (event.key === accountKey(attemptsStorageKey)) {
       listener();
     }
   };
