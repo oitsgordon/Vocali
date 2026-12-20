@@ -8,9 +8,14 @@ import {
 } from "./revenueCatConfig";
 
 describe("RevenueCat configuration", () => {
-  it("maps the Vocali plans to the configured RevenueCat products", () => {
-    expect(getRevenueCatProductId("annual")).toBe("yearly");
-    expect(getRevenueCatProductId("monthly")).toBe("monthly");
+  it("uses App Store product IDs in iOS builds", () => {
+    expect(getRevenueCatProductId("annual", "appl_example")).toBe("com.vocali.app.premium.annual");
+    expect(getRevenueCatProductId("monthly", "appl_example")).toBe("com.vocali.app.premium.monthly");
+  });
+
+  it("keeps the short identifiers for the RevenueCat Test Store", () => {
+    expect(getRevenueCatProductId("annual", "test_example")).toBe("yearly");
+    expect(getRevenueCatProductId("monthly", "test_example")).toBe("monthly");
   });
 
   it("unlocks Vocali Pro only for the active configured entitlement", () => {

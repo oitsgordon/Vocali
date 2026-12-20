@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { REVENUECAT_PRODUCT_IDS } from "./revenueCatConfig";
 import { describe, expect, it } from "vitest";
 
 function readRepositoryFile(path: string) {
@@ -42,6 +43,9 @@ describe("iOS release configuration", () => {
     expect(codemagic).toContain("Verify hosted release pages");
     expect(codemagic).toContain("accessGateEnabled");
     expect(codemagic).toContain("turnstileConfigured");
+    for (const id of Object.values(REVENUECAT_PRODUCT_IDS)) {
+      expect(codemagic).toContain(JSON.stringify(id));
+    }
     expect(codemagic).toContain("supportEmailConfigured");
     expect(codemagic).toContain("xcode: 26.4");
     expect(codemagic).toContain("node: 22");

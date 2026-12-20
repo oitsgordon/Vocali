@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {
   isRevenueCatIosPublicKey,
   REVENUECAT_ENTITLEMENT_ID,
-  REVENUECAT_PRODUCT_IDS,
+  getRevenueCatProductId,
 } from "../../../lib/revenueCatConfig";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,10 @@ export function GET() {
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim(),
   );
   const productionRevenueCatKey = isRevenueCatIosPublicKey(revenueCatApiKey);
-  const products = Object.values(REVENUECAT_PRODUCT_IDS);
+  const products = [
+    getRevenueCatProductId("annual", revenueCatApiKey),
+    getRevenueCatProductId("monthly", revenueCatApiKey),
+  ];
   const backendConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() &&
@@ -41,8 +44,8 @@ export function GET() {
     turnstileConfigured &&
     productionRevenueCatKey &&
     REVENUECAT_ENTITLEMENT_ID === "vocali_pro" &&
-    products.includes("yearly") &&
-    products.includes("monthly");
+    products.includes("com.vocali.app.premium.annual") &&
+    products.includes("com.vocali.app.premium.monthly");
 
   return NextResponse.json(
     {

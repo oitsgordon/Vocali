@@ -24,7 +24,7 @@ Complete this checklist against the production project before enabling subscript
 
 ## RevenueCat
 
-1. Confirm the current production offering contains `monthly` and `yearly`.
+1. Confirm the current production offering contains `com.vocali.app.premium.monthly` and `com.vocali.app.premium.annual`.
 2. Confirm both products grant `vocali_pro`.
 3. Configure restore behavior to transfer purchases to the newly signed-in App User ID, including sandbox testing.
 4. Leave RevenueCat-hosted paywall drafts unpublished; Vocali uses its custom screens.

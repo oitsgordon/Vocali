@@ -101,7 +101,7 @@ workflows:
               print("The hosted app is using a RevenueCat Test Store key. Add the iOS public SDK key before building for TestFlight.", file=sys.stderr)
               sys.exit(1)
 
-          expected_products = {"yearly", "monthly"}
+          expected_products = {"com.vocali.app.premium.annual", "com.vocali.app.premium.monthly"}
           configured_products = set(revenue_cat.get("products", []))
 
           if revenue_cat.get("entitlement") != "vocali_pro":
@@ -109,7 +109,7 @@ workflows:
               sys.exit(1)
 
           if configured_products != expected_products:
-              print("RevenueCat product identifiers are not yearly and monthly.", file=sys.stderr)
+              print("Check the monthly and annual App Store product IDs in Vocali.", file=sys.stderr)
               sys.exit(1)
 
           if not readiness.get("ready"):

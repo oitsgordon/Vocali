@@ -15,7 +15,7 @@ would not be connected to Vocali's current screens.
 - Monthly and annual purchases from Vocali's custom paywall.
 - Restore Purchases from the paywall and Settings.
 - `vocali_pro` entitlement checks using `CustomerInfo`.
-- RevenueCat-hosted Paywall and Customer Center entry points in Settings.
+- Custom subscription controls in Settings.
 - Customer info listener so renewals and purchase changes update the app.
 - Safe, user-facing errors for cancellation, network, availability, purchase
   permission, and configuration failures.
@@ -38,8 +38,8 @@ The implementation lives in:
 
    | Reference name | Product ID | Duration | Australia price | Intro offer |
    | --- | --- | --- | --- | --- |
-   | Vocali Pro Monthly | `monthly` | 1 month | A$9.99 | 3 days free |
-   | Vocali Pro Yearly | `yearly` | 1 year | A$69.99 | 7 days free |
+   | Vocali Pro Monthly | `com.vocali.app.premium.monthly` | 1 month | A$9.99 | 3 days free |
+   | Vocali Pro Yearly | `com.vocali.app.premium.annual` | 1 year | A$69.99 | 7 days free |
 
 5. Add English (Australia) display names and concise descriptions.
 6. Select the intended storefront availability.
@@ -57,7 +57,7 @@ localized App Store price once RevenueCat loads the current offering.
 4. Add the Apple shared secret and In-App Purchase key requested by RevenueCat.
 5. Add an App Store Connect API key so RevenueCat can import products.
 6. Configure App Store Server Notifications using RevenueCat's generated URL.
-7. Import the `monthly` and `yearly` products from App Store Connect.
+7. Import the `com.vocali.app.premium.monthly` and `com.vocali.app.premium.annual` products from App Store Connect.
 
 Follow RevenueCat's current Apple connection guide for the exact Apple portal
 screens: <https://www.revenuecat.com/docs/projects/connect-a-store>
@@ -66,7 +66,7 @@ screens: <https://www.revenuecat.com/docs/projects/connect-a-store>
 
 1. In RevenueCat, open **Product catalog > Entitlements**.
 2. Create an entitlement with the exact identifier `vocali_pro`.
-3. Open the entitlement and attach both `monthly` and `yearly`.
+3. Open the entitlement and attach both `com.vocali.app.premium.monthly` and `com.vocali.app.premium.annual`.
 
 Both products must be attached or a successful purchase will not unlock Vocali
 Pro.
@@ -75,26 +75,18 @@ Pro.
 
 1. Open **Product catalog > Offerings**.
 2. Create an offering such as `default` and mark it **Current**.
-3. Add the **Monthly** package and attach product `monthly`.
-4. Add the **Annual** package and attach product `yearly`.
+3. Add the **Monthly** package and attach product `com.vocali.app.premium.monthly`.
+4. Add the **Annual** package and attach product `com.vocali.app.premium.annual`.
 5. Keep Annual as the highlighted/default selection in Vocali.
 
 The app first matches exact product IDs and then falls back to RevenueCat's
 standard Monthly and Annual package types.
 
-## 5. Configure RevenueCat Paywalls and Customer Center
+## 5. Check the custom paywall
 
-1. Open **Paywalls** in RevenueCat and create a paywall for the current
-   offering.
-2. Include both packages, Restore Purchases, legal links, and a close control.
-3. Publish the paywall.
-4. Open **Customer Center**, configure its support and management options, then
-   publish it.
-
-Vocali keeps its branded paywall as the main purchase screen. The hosted
-RevenueCat Paywall is available from **Settings > Subscription > View
-subscription options**. Customer Center appears as **Manage subscription** for
-an active Vocali Pro customer.
+Vocali uses its own paywall and subscription controls. Leave RevenueCat-hosted
+paywall drafts unpublished. The short product IDs `monthly` and `yearly` belong
+to the RevenueCat Test Store.
 
 ## 6. Configure keys without committing them
 
@@ -129,11 +121,11 @@ RevenueCat keys and Apple credentials must never use a `NEXT_PUBLIC_` variable.
    - anonymous user opens the paywall;
    - Monthly purchase and three-day trial;
    - Annual purchase and seven-day trial;
-   - cancellation leaves access locked;
+   - cancelling the purchase sheet leaves access locked;
    - successful purchase activates `vocali_pro`;
    - restore works after reinstall;
    - sign-in keeps the correct customer identity;
-   - Customer Center opens for an active subscriber;
+   - Manage subscription opens for an active subscriber;
    - offline and purchase-not-allowed errors are understandable.
 5. Confirm the RevenueCat customer timeline and entitlement state after each
    purchase.
