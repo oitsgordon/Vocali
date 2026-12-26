@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Clock3,
@@ -175,6 +175,11 @@ export function PracticeHub({
 
     return `/practice/session?${params.toString()}`;
   }, [selectedPlanningTime, selectedSlug, selectedSpeakingTime]);
+
+  // Load the session screen ahead of time so Start practice opens it at once.
+  useEffect(() => {
+    if (sessionUrl) router.prefetch(sessionUrl);
+  }, [router, sessionUrl]);
 
   function selectPlanningTime(time: PlanningTime) {
     setSelectedPlanningTime(time);

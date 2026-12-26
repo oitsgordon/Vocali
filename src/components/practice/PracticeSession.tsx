@@ -38,6 +38,7 @@ import {
   getRepetitionBreakdownText,
 } from "@/lib/speakingBreakdownText";
 import { calculateSpeakingMetrics } from "@/lib/speakingMetrics";
+import { createSpeechRecorder } from "@/lib/speechRecorder";
 import { getSoftTimerLabel, useTimerStyle, type TimerStyle } from "@/lib/timerStyle";
 import { queueStreakCelebration } from "@/lib/streakCelebration";
 import { getSupabaseClient } from "@/lib/supabaseClient";
@@ -562,9 +563,7 @@ export function PracticeSession({
 
     try {
       const selectedMimeType = getSupportedRecorderMimeType();
-      const recorder = selectedMimeType
-        ? new MediaRecorder(stream, { mimeType: selectedMimeType })
-        : new MediaRecorder(stream);
+      const recorder = createSpeechRecorder(stream, selectedMimeType);
       const effectiveMimeType =
         recorder.mimeType || selectedMimeType || undefined;
 
