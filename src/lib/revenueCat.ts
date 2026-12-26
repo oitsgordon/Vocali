@@ -111,7 +111,10 @@ async function configureAndLoad(userId: string | null, revision: number): Promis
     update({ status: "configuration_required", errorMessage: message });
     return failure(message);
   }
-  update({ status: "loading", errorMessage: null });
+  // A background refresh keeps the ready state, so returning to the app does
+  // not swap the screen for a spinner and lose a rep in progress. Switching
+  // account always goes back to loading.
+  if (snapshot.status !== "ready" || identifiedUser !== userId) update({ status: "loading", errorMessage: null });
   try {
     if (!configured) {
       const state = await Purchases.isConfigured();
@@ -155,7 +158,10 @@ function setCustomer(info: CustomerInfo) {
   update({ customerInfo: info, customerStatus: "ready", customerError: null, isPro: hasVocaliProEntitlement(info) });
 }
 async function loadCustomer(revision: number) {
-  update({ customerStatus: "loading", customerError: null });
+  // Keep showing verified access while re-checking. A failed re-check still ends
+  // in the error state below, so errors never grant access.
+  const isBackgroundRefresh = snapshot.customerStatus === "ready" && snapshot.customerInfo !== null;
+  if (!isBackgroundRefresh) update({ customerStatus: "loading", customerError: null });
   try {
     const { customerInfo } = await Purchases.getCustomerInfo();
     if (revision === identityRevision) setCustomer(customerInfo);
