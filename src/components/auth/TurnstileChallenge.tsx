@@ -109,7 +109,7 @@ export function TurnstileChallenge({
       {errorMessage ? (
         <div className="text-center">
           <p role="alert" className="text-sm font-semibold text-vocali-muted">{errorMessage}</p>
-          <button type="button" className="min-h-11 px-3 text-sm font-bold text-vocali-teal underline" onClick={() => {
+          <button type="button" className="min-h-11 px-3 text-sm font-bold text-vocali-teal-ink underline" onClick={() => {
             callbacks.current.onToken(null);
             callbacks.current.onError(null);
             setErrorMessage(null);

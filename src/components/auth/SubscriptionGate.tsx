@@ -66,7 +66,7 @@ function SubscriptionGateContent({ children }: { children: ReactNode }) {
         <p className="mt-3 max-w-sm font-medium leading-6 text-vocali-muted">
           Check your connection and try again. Your subscription has not been changed.
         </p>
-        <div className="mt-6 flex gap-5 font-semibold text-vocali-teal">
+        <div className="mt-6 flex gap-5 font-semibold text-vocali-teal-ink">
           <button type="button" className="min-h-11" onClick={() => window.location.reload()}>
             Try again
           </button>
@@ -78,7 +78,7 @@ function SubscriptionGateContent({ children }: { children: ReactNode }) {
 
   if (!isActive) {
     return (
-      <div role="status" className="flex min-h-dvh items-center justify-center gap-3 bg-vocali-cream text-vocali-teal">
+      <div role="status" className="flex min-h-dvh items-center justify-center gap-3 bg-vocali-cream text-vocali-teal-ink">
         <Loader2 aria-hidden="true" className="h-7 w-7 animate-spin" />
         <span className="font-bold">Checking your Vocali access...</span>
       </div>
@@ -91,7 +91,7 @@ function SubscriptionGateContent({ children }: { children: ReactNode }) {
 export function SubscriptionGate({ children }: { children: ReactNode }) {
   return (
     <AuthGate>
-      <Suspense fallback={<div role="status" className="flex min-h-dvh items-center justify-center bg-vocali-cream font-bold text-vocali-teal">Checking your Vocali access...</div>}>
+      <Suspense fallback={<div role="status" className="flex min-h-dvh items-center justify-center bg-vocali-cream font-bold text-vocali-teal-ink">Checking your Vocali access...</div>}>
         <SubscriptionGateContent>{children}</SubscriptionGateContent>
       </Suspense>
     </AuthGate>

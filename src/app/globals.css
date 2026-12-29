@@ -6,6 +6,9 @@
   --vocali-teal: #00a7a5;
   --vocali-teal-deep: #073247;
   --vocali-orange: #ff7a1a;
+  /* Ink versions are dark enough for text on white and cream (4.5:1). */
+  --vocali-teal-ink: #007a78;
+  --vocali-orange-ink: #a84300;
   --vocali-cream: #fff8ec;
   --vocali-card: #ffffff;
   --vocali-muted: #5b6b7a;
@@ -21,6 +24,8 @@
   --color-vocali-teal: var(--vocali-teal);
   --color-vocali-teal-deep: var(--vocali-teal-deep);
   --color-vocali-orange: var(--vocali-orange);
+  --color-vocali-teal-ink: var(--vocali-teal-ink);
+  --color-vocali-orange-ink: var(--vocali-orange-ink);
   --color-vocali-cream: var(--vocali-cream);
   --color-vocali-card: var(--vocali-card);
   --color-vocali-muted: var(--vocali-muted);
@@ -33,6 +38,7 @@
   /* Shared visual scale. Use these instead of one-off values so screens match.
      control: buttons, inputs, chips with text. card: content cards.
      panel: large hero panels and sheets. */
+  --radius-tile: 0.875rem;
   --radius-control: 1rem;
   --radius-card: 1.5rem;
   --radius-panel: 2rem;
@@ -66,6 +72,20 @@
 }
 
 @layer base {
+  /* One line weight for every icon, matched to the medium-weight text. Ticks
+     are small, so they are heavier. Don't set strokeWidth on single icons. */
+  .lucide {
+    stroke-width: 2.25;
+  }
+
+  .lucide-check {
+    stroke-width: 3.5;
+  }
+
+  [aria-current="page"] > .lucide {
+    stroke-width: 2.75;
+  }
+
   /* No lonely last word on headlines. */
   h1,
   h2,
@@ -200,12 +220,12 @@ nav {
 
 .vocali-session-chip--teal {
   background: rgb(0 167 165 / 0.09);
-  color: var(--vocali-teal);
+  color: var(--vocali-teal-ink);
 }
 
 .vocali-session-chip--orange {
   background: rgb(255 122 26 / 0.1);
-  color: #d65d0a;
+  color: var(--vocali-orange-ink);
 }
 
 .vocali-session-chip--dark-teal {

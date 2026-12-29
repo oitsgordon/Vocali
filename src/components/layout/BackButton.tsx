@@ -16,7 +16,7 @@ export function BackButton({ href, label }: { href: string; label: string }) {
       aria-label={label}
       className={backButtonClassName}
     >
-      <ArrowLeft className="h-5 w-5" strokeWidth={3} />
+      <ArrowLeft className="h-5 w-5" />
     </Link>
   );
 }

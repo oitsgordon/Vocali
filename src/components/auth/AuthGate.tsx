@@ -27,8 +27,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (!auth.isReady || !auth.user || isAnonymousUser(auth.user)) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background text-vocali-teal">
-        <Loader2 className="h-8 w-8 animate-spin" strokeWidth={3} />
+      <div className="flex min-h-dvh items-center justify-center bg-background text-vocali-teal-ink">
+        <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }

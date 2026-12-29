@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { deletePracticeHistory } from "./practiceHistory";
 import { setSupabaseSyncUserId, fetchRemoteAttempts, syncPracticeAttempts } from "./supabaseRemote";
 import { syncSignedInUserData } from "./supabaseSync";
 import { getAttempts } from "./attemptStorage";
@@ -13,8 +14,17 @@ const db = vi.hoisted(() => ({
   range: vi.fn(),
   maybeSingle: vi.fn(),
   upsert: vi.fn(),
+  delete: vi.fn(),
 }));
-vi.mock("./supabaseClient", () => ({ getSupabaseClient: () => ({ from: () => db }) }));
+const account = vi.hoisted(() => ({ metadata: {} as Record<string, unknown>, updateUser: vi.fn() }));
+vi.mock("./recordingStorage", () => ({ clearRecordings: vi.fn(async () => true) }));
+vi.mock("./supabaseClient", () => ({ getSupabaseClient: () => ({
+  from: () => db,
+  auth: {
+    getUser: async () => ({ data: { user: { user_metadata: account.metadata } }, error: null }),
+    updateUser: account.updateUser,
+  },
+}) }));
 
 const attempt = {
   id: "attempt-123",
@@ -35,6 +45,12 @@ beforeEach(() => {
   db.range.mockResolvedValue({ data: [], error: null });
   db.maybeSingle.mockResolvedValue({ data: { display_name: "there" }, error: null });
   db.upsert.mockResolvedValue({ error: null });
+  db.delete.mockReturnValue({ eq: async () => ({ error: null }) });
+  account.metadata = {};
+  account.updateUser.mockImplementation(async ({ data }) => {
+    Object.assign(account.metadata, data);
+    return { error: null };
+  });
 });
 
 describe("account sync", () => {
@@ -102,5 +118,36 @@ describe("account sync", () => {
       .mockResolvedValueOnce({ data: null, error: { message: "offline" } });
     expect(await fetchRemoteAttempts("a")).toEqual({ attempts: [], error: "offline" });
     expect(db.range.mock.calls).toEqual([[0, 499], [500, 999]]);
+  });
+});
+
+describe("deleting practice history", () => {
+  const save = (attempts: LocalAttempt[]) =>
+    localStorage.setItem("vocali:attempts:v1:a", JSON.stringify(attempts));
+
+  it("removes the account's attempts and this device's copies", async () => {
+    setSupabaseSyncUserId("a");
+    save([attempt]);
+    expect(await deletePracticeHistory("a")).toBe("deleted");
+    expect(db.delete).toHaveBeenCalledOnce();
+    expect(getAttempts()).toEqual([]);
+  });
+
+  it("keeps everything here when the account copy could not be deleted", async () => {
+    setSupabaseSyncUserId("a");
+    save([attempt]);
+    db.delete.mockReturnValue({ eq: async () => ({ error: { message: "offline" } }) });
+    expect(await deletePracticeHistory("a")).toBe("failed");
+    expect(getAttempts()).toHaveLength(1);
+  });
+
+  it("does not let another device upload deleted attempts, but keeps newer ones", async () => {
+    setSupabaseSyncUserId("a");
+    account.metadata = { history_cleared_at: "2026-12-10T00:00:00Z" };
+    const newer = { ...attempt, id: "newer", completedAt: "2026-12-11T00:00:00Z" };
+    save([newer, attempt]);
+    expect((await syncSignedInUserData("a")).ok).toBe(true);
+    expect(getAttempts().map(({ id }) => id)).toEqual(["newer"]);
+    expect(db.upsert.mock.calls.flatMap(([rows]) => rows).map(({ id }) => id)).toEqual(["newer"]);
   });
 });

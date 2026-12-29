@@ -92,6 +92,15 @@ describe("getFeedbackInsights", () => {
     expect(insights.feedback.fillerWords.label).toBe("Few fillers");
   });
 
+  it("does not call a single filler in a short answer frequent", () => {
+    const metrics = calculateSpeakingMetrics({
+      transcript: "Um, I would go to the beach with my family.",
+      actualDurationSeconds: 5,
+      targetDurationSeconds: 30,
+    });
+    expect(getFeedbackInsights(metrics).feedback.fillerWords.label).toBe("Some fillers");
+  });
+
   it("prioritizes adding detail for a very short response", () => {
     const metrics = calculateSpeakingMetrics({
       transcript: "A short answer",

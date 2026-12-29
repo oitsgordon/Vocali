@@ -57,11 +57,11 @@ export default function ResetPasswordPage() {
           </header>
 
           <div className="mt-8 rounded-card bg-white p-5 shadow-vocali-card">
-            <div className="flex h-14 w-14 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
+            <div className="flex h-14 w-14 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal-ink">
               {isComplete ? (
-                <CheckCircle2 className="h-7 w-7" strokeWidth={3} />
+                <CheckCircle2 className="h-7 w-7" />
               ) : (
-                <KeyRound className="h-7 w-7" strokeWidth={3} />
+                <KeyRound className="h-7 w-7" />
               )}
             </div>
             <h1 className="mt-5 text-3xl font-display text-vocali-teal-deep">
@@ -84,23 +84,23 @@ export default function ResetPasswordPage() {
                   onChange={setConfirmation}
                 />
                 {message ? (
-                  <p className="rounded-control bg-vocali-orange/10 p-3 text-sm font-bold leading-5 text-vocali-orange">
+                  <p className="rounded-control bg-vocali-orange/10 p-3 text-sm font-bold leading-5 text-vocali-orange-ink">
                     {message}
                   </p>
                 ) : null}
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta disabled:opacity-60"
+                  className="flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-60"
                 >
                   {isSubmitting ? (
-                    <Loader2 className="h-5 w-5 animate-spin" strokeWidth={3} />
+                    <Loader2 className="h-5 w-5 animate-spin" />
                   ) : null}
                   {isSubmitting ? "Updating..." : "Update password"}
                 </button>
               </form>
             ) : (
-              <p className="mt-5 rounded-control bg-vocali-teal/10 p-4 text-sm font-semibold text-vocali-teal">
+              <p className="mt-5 rounded-control bg-vocali-teal/10 p-4 text-sm font-semibold text-vocali-teal-ink">
                 {message}
               </p>
             )}
@@ -111,7 +111,7 @@ export default function ResetPasswordPage() {
             scroll={false}
             transitionTypes={navBack}
             data-nav-back
-            className="mt-4 flex h-14 items-center justify-center text-base font-semibold text-vocali-teal"
+            className="mt-4 flex h-14 items-center justify-center text-base font-semibold text-vocali-teal-ink"
           >
             Back to Settings
           </Link>

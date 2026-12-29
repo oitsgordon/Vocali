@@ -1,5 +1,6 @@
 "use client";
 
+import { IconTile } from "@/components/shared/IconTile";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -38,9 +39,7 @@ export function StreakCard() {
   return (
     <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-vocali-orange/10 text-vocali-orange">
-          <Flame className="h-7 w-7 fill-vocali-orange" />
-        </div>
+        <IconTile icon={Flame} tone="orange" />
         <div className="min-w-0 flex-1">
           <p className="eyebrow text-vocali-muted">Your streak</p>
           <p className="text-3xl font-display text-vocali-teal-deep">
@@ -61,11 +60,11 @@ export function StreakCard() {
               <span
                 className={
                   isComplete
-                    ? "flex h-7 w-7 items-center justify-center rounded-full bg-vocali-orange text-white"
+                    ? "flex h-7 w-7 items-center justify-center rounded-full bg-vocali-orange text-vocali-teal-deep"
                     : "h-7 w-7 rounded-full bg-vocali-teal-deep/[0.06]"
                 }
               >
-                {isComplete ? <Check className="h-4 w-4" strokeWidth={4} /> : null}
+                {isComplete ? <Check className="h-4 w-4" /> : null}
               </span>
             </div>
           );
@@ -96,7 +95,7 @@ export function DailyChallengeHero() {
     return (
       <section className="rounded-panel bg-vocali-teal-deep p-5 text-white">
         <p className="flex items-center gap-1.5 text-sm font-semibold text-[#8be4dd]">
-          <CheckCircle2 aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
+          <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
           Daily challenge complete
         </p>
         <h1 className="mt-3 text-2xl font-display leading-tight">
@@ -112,7 +111,7 @@ export function DailyChallengeHero() {
           className="mt-5 flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-control bg-white/12 px-5 text-base font-semibold text-white"
         >
           Practice more
-          <ArrowRight className="h-5 w-5" strokeWidth={3} />
+          <ArrowRight className="h-5 w-5" />
         </Link>
       </section>
     );
@@ -134,10 +133,10 @@ export function DailyChallengeHero() {
       <Link
         href={getDailyChallengeSessionHref(dailyChallenge)}
         transitionTypes={navForward}
-        className="mt-5 flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-lg font-black text-white"
+        className="mt-5 flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-lg font-black text-vocali-teal-deep"
       >
         Start
-        <ArrowRight className="h-5 w-5" strokeWidth={3} />
+        <ArrowRight className="h-5 w-5" />
       </Link>
     </section>
   );
@@ -153,7 +152,7 @@ export function ProgressPreviewCard() {
       <section className="rounded-panel bg-white p-5 shadow-vocali-card">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-display text-vocali-teal-deep">Progress</h2>
-          <BarChart3 className="h-6 w-6 text-vocali-teal" />
+          <BarChart3 className="h-6 w-6 text-vocali-teal-ink" />
         </div>
         <p className="text-base font-medium leading-6 text-vocali-muted">
           Complete your first prompt to start tracking progress.
@@ -172,7 +171,7 @@ export function ProgressPreviewCard() {
     <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-display text-vocali-teal-deep">Progress</h2>
-        <BarChart3 className="h-6 w-6 text-vocali-teal" />
+        <BarChart3 className="h-6 w-6 text-vocali-teal-ink" />
       </div>
       <div className="grid grid-cols-3 gap-3">
         {localProgress.map((item) => (
@@ -204,7 +203,7 @@ export function RecentFeedbackCard() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <MessageCircle className="h-4 w-4 shrink-0 text-vocali-orange" strokeWidth={3} />
+            <MessageCircle className="h-4 w-4 shrink-0 text-vocali-orange" />
             <h2 className="text-lg font-display leading-6 text-vocali-teal-deep">
               Recent feedback
             </h2>
@@ -213,7 +212,7 @@ export function RecentFeedbackCard() {
             {category}
           </p>
         </div>
-        <span className="mt-0.5 max-w-[7.25rem] shrink-0 rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-semibold leading-3 text-vocali-teal">
+        <span className="mt-0.5 max-w-[7.25rem] shrink-0 rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-semibold leading-3 text-vocali-teal-ink">
           {label}
         </span>
       </div>

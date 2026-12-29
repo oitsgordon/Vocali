@@ -6,8 +6,8 @@ import {
   CalendarCheck2,
   ChevronRight,
   Clock3,
-  Flame,
-  MessageCircle,
+  History,
+  Mic,
 } from "lucide-react";
 import { SubscriptionGate } from "@/components/auth/SubscriptionGate";
 import { StreakCard } from "@/components/dashboard/DashboardCards";
@@ -71,7 +71,7 @@ function PracticeTotalsGrid({
     {
       label: "Attempts",
       value: totals.attemptsCompleted,
-      icon: MessageCircle,
+      icon: Mic,
     },
     {
       label: "Minutes",
@@ -95,7 +95,7 @@ function PracticeTotalsGrid({
             key={item.label}
             className="rounded-card bg-white p-4 text-center shadow-vocali-card"
           >
-            <Icon className="mx-auto h-6 w-6 text-vocali-teal" strokeWidth={3} />
+            <Icon className="mx-auto h-6 w-6 text-vocali-teal-ink" />
             <p className="mt-3 text-3xl font-display text-vocali-teal-deep">
               {item.value}
             </p>
@@ -120,7 +120,7 @@ function FirstAttemptEmptyState() {
       <Link
         href="/practice"
         transitionTypes={navTab}
-        className="mt-5 flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
+        className="mt-5 flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-vocali-teal-deep shadow-vocali-cta"
       >
         Start practice
       </Link>
@@ -164,7 +164,7 @@ function SpeakingPatternCards({
           </p>
         </div>
         {usableAttemptCount > 0 ? (
-          <span className="rounded-full bg-vocali-teal/10 px-3 py-1 text-xs font-semibold text-vocali-teal">
+          <span className="rounded-full bg-vocali-teal/10 px-3 py-1 text-xs font-semibold text-vocali-teal-ink">
             {usableAttemptCount} measured
           </span>
         ) : null}
@@ -178,7 +178,7 @@ function SpeakingPatternCards({
             <div key={pattern.label} className="py-3 first:pt-0 last:pb-0">
               <div className="flex items-center justify-between gap-3 text-sm font-semibold">
                 <span className="text-vocali-teal-deep">{pattern.label}</span>
-                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-semibold text-vocali-teal">
+                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-semibold text-vocali-teal-ink">
                   {pattern.signal}
                 </span>
               </div>
@@ -277,7 +277,7 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
         <h2 className="text-xl font-display text-vocali-teal-deep">
           Recent attempts
         </h2>
-        <Flame className="h-6 w-6 fill-vocali-orange text-vocali-orange" />
+        <History aria-hidden="true" className="h-5 w-5 text-vocali-teal-ink" />
       </div>
 
       {attempts.length === 0 ? (
@@ -305,10 +305,10 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="mt-0.5 max-w-[7.5rem] rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-semibold leading-3 text-vocali-teal">
+                  <span className="mt-0.5 max-w-[7.5rem] rounded-full bg-vocali-teal/10 px-2.5 py-1 text-2xs font-semibold leading-3 text-vocali-teal-ink">
                     {attempt.label}
                   </span>
-                  <ChevronRight className="h-4 w-4 text-vocali-muted/65" strokeWidth={3} />
+                  <ChevronRight className="h-4 w-4 text-vocali-muted/65" />
                 </div>
               </div>
             </Link>

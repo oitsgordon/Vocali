@@ -38,7 +38,7 @@ export function ShuffleView({
 
       <div className="vocali-session-center">
         <Mascot mood="thinking" size="clamp(4.5rem, 12dvh, 6.5rem)" />
-        <p className="vocali-session-status mt-5 text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal">
+        <p className="vocali-session-status mt-5 text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal-ink">
           {categoryLabel}
         </p>
         <h1 className="vocali-session-heading mt-2 font-display text-vocali-teal-deep">
@@ -143,7 +143,7 @@ export function PlanningView({
             )}
           </div>
         </SmoothTimerRing>
-        <p className="vocali-session-status mt-5 text-lg font-bold text-vocali-teal">
+        <p className="vocali-session-status mt-5 text-lg font-bold text-vocali-teal-ink">
           {isTimeUp
             ? "Ready when you are"
             : isSoftTimer
@@ -160,10 +160,10 @@ export function PlanningView({
       <button
         type="button"
         onClick={onStartSpeaking}
-        className="vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta"
+        className="vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-vocali-teal-deep shadow-vocali-cta"
       >
         Start speaking
-        <Mic className="h-6 w-6" strokeWidth={3} />
+        <Mic className="h-5 w-5" />
       </button>
     </section>
   );
@@ -205,7 +205,7 @@ export function MicrophoneSetupView({
       ? "Back to practice"
       : "Try again";
   const actionClassName =
-    "vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta disabled:opacity-70";
+    "vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-70";
 
   return (
     <section className="vocali-session-timed">
@@ -227,7 +227,7 @@ export function MicrophoneSetupView({
 
       <div className="vocali-session-center">
         <div className="flex h-[clamp(8rem,28dvh,11rem)] w-[clamp(8rem,28dvh,11rem)] items-center justify-center rounded-full bg-white text-vocali-orange shadow-vocali-card">
-          <Mic className="h-[clamp(3.5rem,12dvh,5rem)] w-[clamp(3.5rem,12dvh,5rem)]" strokeWidth={3} />
+          <Mic className="h-[clamp(3.5rem,12dvh,5rem)] w-[clamp(3.5rem,12dvh,5rem)]" />
         </div>
         <h2 className="vocali-session-heading mt-5 max-w-xs font-display text-vocali-teal-deep">
           {heading}
@@ -249,7 +249,7 @@ export function MicrophoneSetupView({
           aria-label={retryLabel}
           className={actionClassName}
         >
-          <Mic className="h-6 w-6" strokeWidth={3} />
+          <Mic className="h-5 w-5" />
           {retryLabel}
         </button>
       )}
@@ -315,7 +315,7 @@ export function CountdownView({
             </span>
           </div>
         </SmoothTimerRing>
-        <p className="vocali-session-status mt-5 text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal">
+        <p className="vocali-session-status mt-5 text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal-ink">
           Get ready
         </p>
         <h2 className="vocali-session-heading mt-2 font-display text-vocali-teal-deep">

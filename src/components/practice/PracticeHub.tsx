@@ -1,15 +1,17 @@
 "use client";
 
+import { IconTile } from "@/components/shared/IconTile";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  BriefcaseBusiness,
   Clock3,
+  Lightbulb,
   MessageCircle,
   Mic,
   Shuffle,
-  Sparkles,
-  UserRound,
+  Smile,
   Zap,
 } from "lucide-react";
 import {
@@ -28,11 +30,11 @@ const speakingTimes = [30, 60, 90] as const;
 const practicePreferencesKey = "vocali:practice-preferences";
 
 const categoryIcons = {
-  "talk-about-yourself": UserRound,
+  "talk-about-yourself": Smile,
   "think-on-the-spot": Zap,
-  "explain-an-idea": Sparkles,
+  "explain-an-idea": Lightbulb,
   "social-situations": MessageCircle,
-  "interview-practice": Mic,
+  "interview-practice": BriefcaseBusiness,
 };
 
 type PracticeHubProps = {
@@ -208,7 +210,7 @@ export function PracticeHub({
   return (
     <div className="vocali-safe-top px-5 pb-8 pt-7">
       <header>
-        <p className="eyebrow text-vocali-teal">Practice</p>
+        <p className="eyebrow text-vocali-teal-ink">Practice</p>
         <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
           Choose your practice
         </h1>
@@ -235,13 +237,13 @@ export function PracticeHub({
               type="button"
             >
               <span
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-control ${
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-tile ${
                   isSelected
                     ? "bg-white/12 text-vocali-orange"
-                    : "bg-vocali-teal/12 text-vocali-teal"
+                    : "bg-vocali-teal/12 text-vocali-teal-ink"
                 }`}
               >
-                <Icon className="h-7 w-7" strokeWidth={3} />
+                <Icon className="h-[1.375rem] w-[1.375rem]" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-lg font-bold leading-5">
@@ -281,9 +283,7 @@ export function PracticeHub({
 
       <section className="mt-5 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-vocali-panel">
         <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control bg-white/12 text-vocali-orange">
-            <Shuffle className="h-8 w-8" strokeWidth={3} />
-          </div>
+          <IconTile icon={Shuffle} tone="onDark" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-[#8be4dd]">
               Session preview
@@ -306,13 +306,13 @@ export function PracticeHub({
         </div>
 
         <button
-          className="mt-5 flex h-16 w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta transition disabled:cursor-not-allowed disabled:opacity-55"
+          className="mt-5 flex h-16 w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-vocali-teal-deep shadow-vocali-cta transition disabled:cursor-not-allowed disabled:opacity-55"
           disabled={!category}
           onClick={startPractice}
           type="button"
         >
           {category ? "Start practice" : "Choose a category"}
-          <ArrowRight className="h-6 w-6" strokeWidth={3} />
+          <ArrowRight className="h-5 w-5" />
         </button>
       </section>
     </div>
@@ -346,8 +346,8 @@ function TimeSegmentedControl<T extends number>({
               className={`flex h-11 items-center justify-center rounded-control text-sm font-bold transition ${
                 isSelected
                   ? variant === "orange"
-                    ? "bg-vocali-orange text-white shadow-[0_10px_20px_rgb(255_122_26/0.2)]"
-                    : "bg-vocali-teal text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
+                    ? "bg-vocali-orange text-vocali-teal-deep shadow-[0_10px_20px_rgb(255_122_26/0.2)]"
+                    : "bg-vocali-teal-ink text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
                   : "text-vocali-muted"
               }`}
               onClick={() => {

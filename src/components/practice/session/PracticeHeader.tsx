@@ -27,7 +27,7 @@ export function PracticeHeader({
           className={`${backButtonClassName} opacity-55`}
           aria-label={backLabel}
         >
-          <ArrowLeft className="h-5 w-5" strokeWidth={3} />
+          <ArrowLeft className="h-5 w-5" />
         </button>
       ) : onBackRequest ? (
         <button
@@ -39,7 +39,7 @@ export function PracticeHeader({
           className={backButtonClassName}
           aria-label={backLabel}
         >
-          <ArrowLeft className="h-5 w-5" strokeWidth={3} />
+          <ArrowLeft className="h-5 w-5" />
         </button>
       ) : (
         <BackButton href={backHref} label={backLabel} />

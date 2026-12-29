@@ -1,9 +1,10 @@
 "use client";
 
+import { IconTile } from "@/components/shared/IconTile";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Check,
+  ChevronRight,
   CreditCard,
   Crown,
   HardDrive,
@@ -26,7 +27,7 @@ import { haptic, canUseHaptics, confirmWithActionSheet, hapticsEnabled, setHapti
 import { SubscriptionControls } from "@/components/subscriptions/SubscriptionControls";
 import { deleteAccount, signOut, useAuth } from "@/lib/authStore";
 import { clearAllLocalVocaliData } from "@/lib/localDataCleanup";
-import { clearAttempts } from "@/lib/attemptStorage";
+import { deletePracticeHistory } from "@/lib/practiceHistory";
 import { clearRecordings } from "@/lib/recordingStorage";
 import { useRevenueCat } from "@/lib/revenueCat";
 import { subscriptionStatus } from "@/lib/subscriptionPresentation";
@@ -75,6 +76,7 @@ function SettingsContent({
   const revenueCat = useRevenueCat();
   const [message, setMessage] = useState<LocalDataMessage | null>(null);
   const [isClearing, setIsClearing] = useState(false);
+  const [isDeletingHistory, setIsDeletingHistory] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
@@ -115,19 +117,26 @@ function SettingsContent({
 
   function handleClearAttempts() {
     void askToConfirm({
-      title: "Clear practice history?",
-      body: "Removes history from this device. Attempts synced to your account come back next time Vocali opens.",
-      actionLabel: "Clear history",
-      onConfirm: clearAttemptsNow,
+      title: "Delete practice history?",
+      body: "Permanently deletes your attempts, transcripts and replays from your account and every device. Your streak starts again. This can't be undone.",
+      actionLabel: "Delete history",
+      onConfirm: deleteHistoryNow,
     });
   }
 
-  function clearAttemptsNow() {
-    clearAttempts();
-    setMessage({
-      tone: "success",
-      text: "Practice history cleared from this device.",
-    });
+  async function deleteHistoryNow() {
+    setMessage(null);
+    setIsDeletingHistory(true);
+    const result = await deletePracticeHistory(auth.user?.id ?? null);
+    setIsDeletingHistory(false);
+    haptic(result === "failed" ? "error" : "success");
+    setMessage(
+      result === "failed"
+        ? { tone: "warning", text: "Couldn't delete your history. Check your connection and try again." }
+        : result === "deleted"
+          ? { tone: "success", text: "Practice history deleted." }
+          : { tone: "warning", text: "History deleted, but some replays on this device couldn't be removed." },
+    );
   }
 
   function handleClearRecordings() {
@@ -244,9 +253,7 @@ function SettingsContent({
 
         <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-              <Pencil className="h-6 w-6" strokeWidth={3} />
-            </div>
+            <IconTile icon={Pencil} />
             <div>
               <h2 className="text-xl font-display text-vocali-teal-deep">
                 Personalisation
@@ -300,14 +307,14 @@ function SettingsContent({
               type="button"
               onClick={handleSavePreferences}
               disabled={savePreferenceStatus !== "idle"}
-              className={`flex h-14 w-full items-center justify-center gap-2 rounded-control px-5 text-base font-semibold text-white shadow-vocali-cta transition disabled:cursor-not-allowed ${
+              className={`flex h-14 w-full items-center justify-center gap-2 rounded-control px-5 text-base transition disabled:cursor-not-allowed ${
                 savePreferenceStatus === "saved"
-                  ? "bg-vocali-teal shadow-[0_12px_24px_rgb(0_167_165/0.2)]"
-                  : "bg-vocali-orange disabled:opacity-85"
+                  ? "bg-vocali-teal-ink font-black text-white"
+                  : "bg-vocali-orange font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-85"
               }`}
             >
               {savePreferenceStatus === "saved" ? (
-                <Check className="h-5 w-5" strokeWidth={4} />
+                <Check className="h-5 w-5" />
               ) : null}
               {savePreferenceStatus === "saving"
                 ? "Saving..."
@@ -316,7 +323,7 @@ function SettingsContent({
                   : "Save preferences"}
             </button>
             {savePreferenceStatus === "saved" ? (
-              <p role="status" className="text-center text-sm font-semibold text-vocali-teal">
+              <p role="status" className="text-center text-sm font-semibold text-vocali-teal-ink">
                 Preferences saved.
               </p>
             ) : null}
@@ -331,9 +338,7 @@ function SettingsContent({
 
         <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-              <Crown className="h-6 w-6" strokeWidth={2.75} />
-            </div>
+            <IconTile icon={Crown} />
             <div>
               <h2 className="text-xl font-display text-vocali-teal-deep">
                 Subscription
@@ -357,9 +362,7 @@ function SettingsContent({
 
         <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-              <ShieldCheck className="h-6 w-6" strokeWidth={2.75} />
-            </div>
+            <IconTile icon={ShieldCheck} />
             <div>
               <h2 className="text-xl font-display text-vocali-teal-deep">
                 Account and privacy
@@ -394,7 +397,6 @@ function SettingsContent({
               <div className="flex items-center gap-3">
                 <UserRoundX
                   className="h-5 w-5 shrink-0 text-vocali-danger"
-                  strokeWidth={3}
                 />
                 <div>
                   <p className="text-sm font-semibold text-vocali-danger">
@@ -405,41 +407,40 @@ function SettingsContent({
                   </p>
                 </div>
               </div>
-              <ChevronRightIcon />
+              <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-vocali-teal-ink" />
             </button>
           </div>
         </section>
 
         <details className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-              <HardDrive className="h-6 w-6" strokeWidth={2.75} />
-            </div>
+            <IconTile icon={HardDrive} />
             <div className="min-w-0 flex-1">
               <h2 className="text-xl font-display text-vocali-teal-deep">
-                Data on this device
+                Your practice data
               </h2>
               <p className="text-sm font-medium text-vocali-muted">
-                Advanced. Tap to show.
+                Delete history, replays or device data.
               </p>
             </div>
-            <ChevronRightIcon />
+            <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-vocali-teal-ink" />
           </summary>
 
           <div className="mt-5 space-y-3">
             <SettingsAction
+              disabled={isClearing || isDeletingHistory}
               icon={History}
-              label="Clear practice history"
+              label={isDeletingHistory ? "Deleting history..." : "Delete practice history"}
               onClick={handleClearAttempts}
             />
             <SettingsAction
-              disabled={isClearing}
+              disabled={isClearing || isDeletingHistory}
               icon={Volume2}
               label="Clear saved replays"
               onClick={handleClearRecordings}
             />
             <SettingsAction
-              disabled={isClearing}
+              disabled={isClearing || isDeletingHistory}
               icon={Trash2}
               label={isClearing ? "Resetting..." : "Reset Vocali on this device"}
               onClick={handleResetAll}
@@ -464,7 +465,7 @@ function SettingsContent({
           scroll={false}
           transitionTypes={navBack}
           data-nav-back
-          className="mt-auto flex h-16 w-full items-center justify-center gap-3 text-base font-semibold text-vocali-teal"
+          className="mt-auto flex h-16 w-full items-center justify-center gap-3 text-base font-semibold text-vocali-teal-ink"
         >
           Back to profile
         </Link>
@@ -505,7 +506,7 @@ function SettingsContent({
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-vocali-cream text-vocali-teal-deep disabled:opacity-50"
                   aria-label="Close account deletion confirmation"
                 >
-                  <X className="h-5 w-5" strokeWidth={3} />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
               <p className="mt-4 text-sm font-medium leading-6 text-vocali-muted">
@@ -520,7 +521,7 @@ function SettingsContent({
                   href="https://apps.apple.com/account/subscriptions"
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-vocali-teal underline underline-offset-4"
+                  className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-vocali-teal-ink underline underline-offset-4"
                 >
                   Manage Apple subscription
                 </a>
@@ -547,7 +548,7 @@ function SettingsContent({
                 }
                 className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-danger px-4 text-base font-black text-white disabled:opacity-45"
               >
-                <Trash2 className="h-5 w-5" strokeWidth={3} />
+                <Trash2 className="h-5 w-5" />
                 {isDeletingAccount
                   ? "Deleting account..."
                   : "Delete account permanently"}
@@ -582,10 +583,10 @@ function SettingsLink({
       className="flex w-full items-center justify-between gap-4 rounded-control bg-vocali-cream px-4 py-3 text-left"
     >
       <div className="flex items-center gap-3">
-        <Icon className="h-5 w-5 shrink-0 text-vocali-teal" strokeWidth={3} />
+        <Icon className="h-5 w-5 shrink-0 text-vocali-teal-ink" />
         <p className="text-sm font-semibold text-vocali-teal-deep">{label}</p>
       </div>
-      <ChevronRightIcon />
+      <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-vocali-teal-ink" />
     </Link>
   );
 }
@@ -619,13 +620,13 @@ function PreferenceChoices<T extends FocusArea | DailyGoal>({
               }}
               className={`flex min-h-11 w-full items-center justify-between rounded-control px-4 py-3 text-left text-sm font-bold transition ${
                 isSelected
-                  ? "bg-vocali-teal text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
+                  ? "bg-vocali-teal-ink text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
                   : "bg-vocali-cream text-vocali-muted"
               }`}
             >
               {option}
               {isSelected ? (
-                <Check className="h-4 w-4 shrink-0" strokeWidth={4} />
+                <Check className="h-4 w-4 shrink-0" />
               ) : null}
             </button>
           );
@@ -650,23 +651,13 @@ function SettingsAction({
     >
       <div className="flex items-center gap-3">
         <Icon
-          className="h-5 w-5 shrink-0 text-vocali-teal"
-          strokeWidth={3}
+          className="h-5 w-5 shrink-0 text-vocali-teal-ink"
         />
         <div>
           <p className="text-sm font-semibold text-vocali-teal-deep">{label}</p>
         </div>
       </div>
-      <ChevronRightIcon />
     </button>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-vocali-teal">
-      <ArrowLeft className="h-4 w-4 rotate-180" strokeWidth={3} />
-    </span>
   );
 }
 
@@ -711,7 +702,7 @@ function ConfirmDialog({
             <button
               type="button"
               onClick={close}
-              className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-base font-semibold text-vocali-teal"
+              className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal-ink bg-white text-base font-semibold text-vocali-teal-ink"
             >
               Cancel
             </button>

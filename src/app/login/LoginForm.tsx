@@ -215,7 +215,7 @@ export function LoginForm({
   if (!auth.isReady || (hasPermanentUser && !isCheckingEmail)) {
     return (
       <ScreenFrame>
-        <div role="status" className="flex min-h-dvh items-center justify-center gap-3 bg-vocali-cream text-vocali-teal">
+        <div role="status" className="flex min-h-dvh items-center justify-center gap-3 bg-vocali-cream text-vocali-teal-ink">
           <Loader2 aria-hidden="true" className="h-6 w-6 animate-spin" />
           <span>{auth.isReady ? "Opening your account..." : "Checking your session..."}</span>
         </div>
@@ -253,7 +253,7 @@ export function LoginForm({
 
           {isCheckingEmail ? (
             <div className="mt-5 rounded-control bg-vocali-teal/10 p-4 text-center">
-              <p className="text-sm font-semibold leading-5 text-vocali-teal">
+              <p className="text-sm font-semibold leading-5 text-vocali-teal-ink">
                 {message}
               </p>
               <button
@@ -356,7 +356,7 @@ export function LoginForm({
                     type="button"
                     onClick={() => void handleForgotPassword()}
                     disabled={isSendingPasswordReset || isSubmitting || !captchaToken || Boolean(activeOAuthProvider)}
-                    className="-mt-1 block min-h-11 w-full text-right text-sm font-bold text-vocali-teal disabled:opacity-60"
+                    className="-mt-1 block min-h-11 w-full text-right text-sm font-bold text-vocali-teal-ink disabled:opacity-60"
                   >
                     {isSendingPasswordReset
                       ? "Sending reset link..."
@@ -384,7 +384,7 @@ export function LoginForm({
                 />
 
                 {message || auth.syncMessage || auth.errorMessage ? (
-                  <p className="rounded-control bg-vocali-teal/10 p-3 text-sm font-semibold leading-5 text-vocali-teal">
+                  <p className="rounded-control bg-vocali-teal/10 p-3 text-sm font-semibold leading-5 text-vocali-teal-ink">
                     {message ?? auth.syncMessage ?? auth.errorMessage}
                   </p>
                 ) : null}
@@ -398,12 +398,12 @@ export function LoginForm({
                     Boolean(activeOAuthProvider) ||
                     !auth.isReady
                   }
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta disabled:opacity-70"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-70"
                 >
                   {isSubmitting ? (
-                    <Loader2 className="h-5 w-5 animate-spin" strokeWidth={3} />
+                    <Loader2 className="h-5 w-5 animate-spin" />
                   ) : (
-                    <ArrowRight className="h-5 w-5" strokeWidth={3} />
+                    <ArrowRight className="h-5 w-5" />
                   )}
                   {isSignup ? "Create account" : "Log in"}
                 </button>
@@ -423,7 +423,7 @@ export function LoginForm({
                 setCaptchaResetKey((value) => value + 1);
                 setMessage(null);
               }}
-              className="min-h-11 px-1 font-semibold text-vocali-teal"
+              className="min-h-11 px-1 font-semibold text-vocali-teal-ink"
             >
               {isSignup ? "Log in" : "Create account"}
             </button>
@@ -435,7 +435,7 @@ export function LoginForm({
           transitionTypes={navBack}
           scroll={false}
           data-swipe-back
-          className="mt-1 flex min-h-11 w-full items-center justify-center rounded-control text-sm font-bold text-vocali-teal"
+          className="mt-1 flex min-h-11 w-full items-center justify-center rounded-control text-sm font-bold text-vocali-teal-ink"
         >
           Back to welcome
         </Link>
@@ -493,7 +493,7 @@ function OAuthButton({
       className={`flex h-11 w-full items-center justify-center gap-3 rounded-control px-5 text-base font-semibold disabled:opacity-70 ${variantClasses}`}
     >
       {isLoading ? (
-        <Loader2 className="h-5 w-5 animate-spin" strokeWidth={3} />
+        <Loader2 className="h-5 w-5 animate-spin" />
       ) : variant === "apple" ? (
         <AppleIcon />
       ) : (
@@ -575,10 +575,10 @@ function PasswordField({
         <button
           type="button"
           onClick={onToggleVisibility}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-vocali-teal"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-vocali-teal-ink"
           aria-label={isVisible ? "Hide password" : "Show password"}
         >
-          <Icon className="h-5 w-5" strokeWidth={3} />
+          <Icon className="h-5 w-5" />
         </button>
       </div>
     </label>

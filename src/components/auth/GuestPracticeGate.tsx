@@ -25,7 +25,7 @@ export function GuestPracticeGate({ children }: { children: ReactNode }) {
 
   if (!guestAllowed) {
     return (
-      <div role="status" className="flex min-h-dvh items-center justify-center gap-3 bg-vocali-cream text-vocali-teal">
+      <div role="status" className="flex min-h-dvh items-center justify-center gap-3 bg-vocali-cream text-vocali-teal-ink">
         <Loader2 aria-hidden="true" className="h-7 w-7 animate-spin" />
         <span className="font-bold">Preparing your practice...</span>
       </div>

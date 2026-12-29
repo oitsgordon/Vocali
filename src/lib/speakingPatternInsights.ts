@@ -169,8 +169,8 @@ function getFillerInsight(measuredAttempts: MeasuredAttempt[]): SpeakingPattern 
       (total, attempt) => total + attempt.actualDurationSeconds,
       0,
     ) / 60;
-  const fillersPerMinute =
-    totalMinutes > 0 ? totalFillers / totalMinutes : totalFillers;
+  // Very little speech so far is rated as half a minute, not as a high rate.
+  const fillersPerMinute = totalFillers / Math.max(totalMinutes, 0.5);
   const averageFillers = average(
     measuredAttempts.map((attempt) => attempt.metrics.fillerWordCount),
   );

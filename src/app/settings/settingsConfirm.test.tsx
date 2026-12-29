@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-const mocks = vi.hoisted(() => ({ clearAttempts: vi.fn(), confirm: vi.fn() }));
+const mocks = vi.hoisted(() => ({ deleteHistory: vi.fn(async () => "deleted"), confirm: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -17,7 +17,7 @@ vi.mock("@/lib/authStore", () => ({
   useAuth: () => ({ isReady: true, user: { id: "user-1", email: "sam@example.com" } }),
   deleteAccount: vi.fn(),
 }));
-vi.mock("@/lib/attemptStorage", () => ({ clearAttempts: mocks.clearAttempts }));
+vi.mock("@/lib/practiceHistory", () => ({ deletePracticeHistory: mocks.deleteHistory }));
 vi.mock("@/lib/recordingStorage", () => ({ clearRecordings: vi.fn(async () => true) }));
 vi.mock("@/lib/localDataCleanup", () => ({ clearAllLocalVocaliData: vi.fn() }));
 vi.mock("@/lib/supabaseRemote", () => ({ syncProfilePreferences: vi.fn() }));
@@ -40,25 +40,26 @@ describe("Settings device data", () => {
   it("confirms in the app instead of a system pop-up", async () => {
     render(<SettingsPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear practice history" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete practice history" }));
 
     expect(mocks.confirm).not.toHaveBeenCalled();
-    expect(await screen.findByRole("alertdialog", { name: "Clear practice history?" })).toBeTruthy();
-    expect(mocks.clearAttempts).not.toHaveBeenCalled();
+    expect(await screen.findByRole("alertdialog", { name: "Delete practice history?" })).toBeTruthy();
+    expect(mocks.deleteHistory).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete history" }));
 
-    expect(mocks.clearAttempts).toHaveBeenCalledOnce();
+    expect(mocks.deleteHistory).toHaveBeenCalledWith("user-1");
+    expect(await screen.findByText("Practice history deleted.")).toBeTruthy();
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
   it("does nothing when cancelled", async () => {
     render(<SettingsPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear practice history" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete practice history" }));
     fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
 
-    expect(mocks.clearAttempts).not.toHaveBeenCalled();
+    expect(mocks.deleteHistory).not.toHaveBeenCalled();
   });
 });
 

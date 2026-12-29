@@ -145,7 +145,7 @@ function SoundLevelMeter({
         return (
           <span
             key={`${multiplier}-${index}`}
-            className="w-1.5 rounded-full bg-white/90 shadow-[0_3px_8px_rgb(7_50_71/0.12)] transition-[height,opacity] duration-75 ease-out"
+            className="w-1.5 rounded-full bg-vocali-teal-deep transition-[height,opacity] duration-75 ease-out"
             style={{
               height: `${0.45 + barLevel * 1.65}rem`,
               opacity: 0.62 + barLevel * 0.38,
@@ -270,20 +270,20 @@ export function SpeakingView({
                 aria-hidden="true"
                 className={
                   phase === "recording"
-                    ? "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_18px_34px_rgb(255_122_26/0.24)]"
-                    : "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_18px_34px_rgb(255_122_26/0.24)] "
+                    ? "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-vocali-teal-deep shadow-[0_18px_34px_rgb(255_122_26/0.24)]"
+                    : "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-vocali-teal-deep shadow-[0_18px_34px_rgb(255_122_26/0.24)] "
                 }
               >
               {phase === "recording" ? (
                 <>
-                  <Square className="mb-6 h-[clamp(2.2rem,7dvh,3rem)] w-[clamp(2.2rem,7dvh,3rem)] fill-white" />
+                  <Square className="mb-6 h-[clamp(2.2rem,7dvh,3rem)] w-[clamp(2.2rem,7dvh,3rem)] fill-current" />
                   <SoundLevelMeter
                     isActive={!isStoppingRecording && !isTimerPaused}
                     stream={audioMeterStream}
                   />
                 </>
               ) : (
-                  <Mic className="h-[clamp(2.7rem,8dvh,4rem)] w-[clamp(2.7rem,8dvh,4rem)]" strokeWidth={3} />
+                  <Mic className="h-[clamp(2.7rem,8dvh,4rem)] w-[clamp(2.7rem,8dvh,4rem)]" />
                 )}
               </div>
             </div>
@@ -300,7 +300,7 @@ export function SpeakingView({
             )}
           </>
         )}
-        <p className={`vocali-session-status text-base font-semibold text-vocali-teal ${isStoppedPhase ? "mt-2" : "mt-1"}`}>
+        <p className={`vocali-session-status text-base font-semibold text-vocali-teal-ink ${isStoppedPhase ? "mt-2" : "mt-1"}`}>
           {isPreparingRecording
             ? "Opening mic"
             : isStoppingRecording
@@ -318,7 +318,7 @@ export function SpeakingView({
         ) : null}
         {errorMessage ? (
           <div className="mt-5 rounded-control border-2 border-vocali-orange/30 bg-white p-4 text-left shadow-vocali-button">
-            <p className="text-sm font-semibold text-vocali-orange">
+            <p className="text-sm font-semibold text-vocali-orange-ink">
               Recording needs attention
             </p>
             <p className="mt-1 text-sm font-medium leading-5 text-vocali-muted">
@@ -388,9 +388,9 @@ function SpeakingActions({
           <button
             type="button"
             onClick={onTryAgain}
-            className="flex h-12 items-center justify-center gap-2 rounded-control border-2 border-vocali-teal bg-white px-3 text-sm font-semibold text-vocali-teal-deep"
+            className="flex h-12 items-center justify-center gap-2 rounded-control border-2 border-vocali-teal-ink bg-white px-3 text-sm font-semibold text-vocali-teal-deep"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-4 w-4 shrink-0" />
             Redo
           </button>
           <button
@@ -398,9 +398,9 @@ function SpeakingActions({
             aria-describedby="audio-disclosure"
             disabled={waitingForToken}
             onClick={onSubmit}
-            className="flex h-12 items-center justify-center gap-2 rounded-control bg-vocali-orange px-3 text-sm font-extrabold text-vocali-teal-deep shadow-vocali-cta disabled:opacity-50"
+            className="flex h-12 items-center justify-center gap-2 rounded-control bg-vocali-orange px-3 text-sm font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-50"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4 shrink-0" />
             Allow &amp; send
           </button>
         </div>
@@ -415,18 +415,18 @@ function SpeakingActions({
       disabled={isPreparingRecording || isStoppingRecording}
       className={
         phase === "recording"
-          ? "vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta"
-          : "flex h-16 w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta disabled:opacity-70"
+          ? "vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-vocali-teal-deep shadow-vocali-cta"
+          : "flex h-16 w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-70"
       }
     >
       {phase === "recording" ? (
         <>
-          <Square className="h-6 w-6" strokeWidth={3} />
+          <Square className="h-5 w-5 fill-current" />
           {isStoppingRecording ? "Preparing replay..." : "I'm done"}
         </>
       ) : (
         <>
-          <Mic className="h-6 w-6" strokeWidth={3} />
+          <Mic className="h-5 w-5" />
           {isPreparingRecording ? "Opening mic..." : "Start recording"}
         </>
       )}

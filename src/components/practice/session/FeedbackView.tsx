@@ -40,7 +40,7 @@ export function TranscribingView({
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         <Mascot mood="thinking" size="11rem" />
 
-        <p className="mt-6 text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal">
+        <p className="mt-6 text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal-ink">
           Preparing transcript
         </p>
         <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
@@ -215,7 +215,7 @@ export function FeedbackView({
         {!isGuestTrial ? (
           <p
             role="status"
-            className="mt-3 text-sm font-semibold text-vocali-teal"
+            className="mt-3 text-sm font-semibold text-vocali-teal-ink"
           >
             {isSaved ? "Saved to your progress" : "Saving to your progress..."}
           </p>
@@ -230,7 +230,7 @@ export function FeedbackView({
           </div>
         ) : transcriptionError ? (
           <div className="mt-5 rounded-control border border-vocali-orange/25 bg-vocali-orange/8 p-4">
-            <p className="text-sm font-semibold text-vocali-orange">
+            <p className="text-sm font-semibold text-vocali-orange-ink">
               What happened
             </p>
             <p className="mt-1 text-sm font-medium leading-5 text-vocali-muted">
@@ -244,9 +244,9 @@ export function FeedbackView({
             type="button"
             onClick={onResend}
             disabled={!isSaved}
-            className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta disabled:opacity-55"
+            className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-55"
           >
-            <Send aria-hidden="true" className="h-5 w-5" strokeWidth={2.5} />
+            <Send aria-hidden="true" className="h-5 w-5" />
             Get my feedback
           </button>
         ) : null}
@@ -268,7 +268,7 @@ export function FeedbackView({
                 <p className="text-sm font-medium uppercase tracking-[0.1em] text-vocali-muted">
                   {title}
                 </p>
-                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-semibold text-vocali-teal">
+                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-semibold text-vocali-teal-ink">
                   {signal.label}
                 </span>
               </div>
@@ -302,7 +302,7 @@ export function FeedbackView({
           <button
             type="button"
             onClick={onTryAgain}
-            className="flex h-16 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-lg font-bold text-vocali-teal"
+            className="flex h-16 items-center justify-center rounded-control border-2 border-vocali-teal-ink bg-white text-lg font-bold text-vocali-teal-ink"
           >
             {canResend ? "Record again" : "Try again"}
           </button>
@@ -313,8 +313,8 @@ export function FeedbackView({
           disabled={isFinishing}
           className={
             canResend
-              ? "flex h-16 w-full items-center justify-center rounded-control text-lg font-bold text-vocali-teal"
-              : "flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange text-lg font-black text-white shadow-vocali-cta"
+              ? "flex h-16 w-full items-center justify-center rounded-control text-lg font-bold text-vocali-teal-ink"
+              : "flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange text-lg font-black text-vocali-teal-deep shadow-vocali-cta"
           }
         >
           {isFinishing ? "One moment..." : isGuestTrial ? "Continue" : "Finish"}

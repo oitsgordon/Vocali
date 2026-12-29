@@ -37,7 +37,7 @@ export function LeaveAttemptDialog({
             <button
               type="button"
               onClick={close}
-              className="flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
+              className="flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-vocali-teal-deep shadow-vocali-cta"
             >
               Stay and continue
             </button>

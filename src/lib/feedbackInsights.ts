@@ -19,7 +19,9 @@ function getDurationMinutes(metrics: SpeakingMetrics) {
 }
 
 function getFillerRate(metrics: SpeakingMetrics) {
-  return metrics.fillerWordCount / getDurationMinutes(metrics);
+  // One "um" in a five second answer is not a habit, so short answers are
+  // rated as if they lasted half a minute.
+  return metrics.fillerWordCount / Math.max(getDurationMinutes(metrics), 0.5);
 }
 
 function getTimeRatio(metrics: SpeakingMetrics) {
