@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { BackButton } from "@/components/layout/BackButton";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
+import { ToggleRow } from "@/components/shared/ToggleRow";
 import { BottomSheet } from "@/components/shared/BottomSheet";
 import { haptic, canUseHaptics, confirmWithActionSheet, hapticsEnabled, setHapticsEnabled } from "@/lib/nativeFeel";
 import { SubscriptionControls } from "@/components/subscriptions/SubscriptionControls";
@@ -31,6 +32,7 @@ import { deletePracticeHistory } from "@/lib/practiceHistory";
 import { clearRecordings } from "@/lib/recordingStorage";
 import { useRevenueCat } from "@/lib/revenueCat";
 import { subscriptionStatus } from "@/lib/subscriptionPresentation";
+import { setTimerStyle, useTimerStyle } from "@/lib/timerStyle";
 import { useUserPreferences } from "@/lib/useUserPreferences";
 import {
   dailyGoalOptions,
@@ -332,6 +334,7 @@ function SettingsContent({
                 {preferenceError}
               </p>
             ) : null}
+            <ChallengeModeToggle />
             <HapticsToggle />
           </div>
         </section>
@@ -720,6 +723,23 @@ function ConfirmDialog({
   );
 }
 
+function ChallengeModeToggle() {
+  const isChallenge = useTimerStyle() === "challenge";
+
+  return (
+    <ToggleRow
+      label="Challenge mode"
+      description={
+        isChallenge
+          ? "Big countdown numbers, and recording starts by itself."
+          : "Off: a calm ring, and you choose when to start."
+      }
+      isOn={isChallenge}
+      onChange={(isOn) => setTimerStyle(isOn ? "challenge" : "soft")}
+    />
+  );
+}
+
 function HapticsToggle() {
   const [isAvailable, setIsAvailable] = useState(false);
   const [isOn, setIsOn] = useState(true);
@@ -735,33 +755,13 @@ function HapticsToggle() {
   if (!isAvailable) return null;
 
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={isOn}
-      onClick={() => {
-        setHapticsEnabled(!isOn);
-        setIsOn(!isOn);
-        // Plays only when switching on, so you feel what you turned on.
-        haptic("select");
+    <ToggleRow
+      label="Haptics"
+      isOn={isOn}
+      onChange={(next) => {
+        setHapticsEnabled(next);
+        setIsOn(next);
       }}
-      className="flex min-h-11 w-full items-center gap-4 text-left"
-    >
-      <span className="min-w-0 flex-1 text-base font-semibold text-vocali-teal-deep">
-        Haptics
-      </span>
-      <span
-        aria-hidden="true"
-        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
-          isOn ? "bg-vocali-teal" : "bg-vocali-border"
-        }`}
-      >
-        <span
-          className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgb(7_50_71/0.2)] transition-[left] ${
-            isOn ? "left-7" : "left-1"
-          }`}
-        />
-      </span>
-    </button>
+    />
   );
 }

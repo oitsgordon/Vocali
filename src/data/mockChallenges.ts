@@ -9,7 +9,6 @@ export type PracticeCategorySlug =
   | "interview-practice";
 
 export type PracticeCategory = {
-  copy: string;
   label: PromptCategory;
   slug: PracticeCategorySlug;
 };
@@ -18,27 +17,22 @@ export const practiceCategories: PracticeCategory[] = [
   {
     slug: "talk-about-yourself",
     label: "Talk About Yourself",
-    copy: "Share thoughts, stories, and opinions more naturally.",
   },
   {
     slug: "think-on-the-spot",
     label: "Think On The Spot",
-    copy: "Answer random prompts without overthinking.",
   },
   {
     slug: "explain-an-idea",
     label: "Explain An Idea",
-    copy: "Make everyday ideas clear and interesting.",
   },
   {
     slug: "social-situations",
     label: "Social Situations",
-    copy: "Build confidence for conversations and small talk.",
   },
   {
     slug: "interview-practice",
     label: "Interview Practice",
-    copy: "Prepare clear answers for jobs and internships.",
   },
 ];
 
