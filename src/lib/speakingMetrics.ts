@@ -24,6 +24,9 @@ type FillerRule = {
 };
 
 const hesitations = /^(?:u+m+|u+h+|er+m*)$/;
+const emphasisWords = new Set(
+  "very really so no yes yeah had that ha bye never much many way far".split(" "),
+);
 const joiningWords = new Set(["and", "but", "so", "or", "because", "just", ""]);
 // "a kind of music", "the same sort of thing": a real noun, not a filler.
 const nounLeadIns = new Set(
@@ -94,15 +97,6 @@ function getWords(transcript: string) {
   );
 }
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function countPhrase(text: string, phrase: string) {
-  const pattern = new RegExp(`\\b${escapeRegExp(phrase)}\\b`, "gi");
-  return text.match(pattern)?.length ?? 0;
-}
-
 function getTopItems<T extends { count: number }>(items: T[], limit: number) {
   return items
     .filter((item) => item.count > 0)
@@ -163,7 +157,12 @@ function getAdjacentRepeatBreakdown(words: string[]) {
       return;
     }
 
-    if (word !== words[index - 1]) {
+    // "Very very good" is emphasis, and "um um" already counts as a filler.
+    if (
+      word !== words[index - 1] ||
+      emphasisWords.has(word) ||
+      hesitations.test(word)
+    ) {
       return;
     }
 
@@ -180,27 +179,27 @@ function getAdjacentRepeatBreakdown(words: string[]) {
   );
 }
 
-function getRepeatedStartBreakdown(transcript: string) {
+/** "I think, I think it's" is a restart. "I think" in two sentences is not. */
+function getRepeatedStartBreakdown(words: string[]) {
+  const spoken = words.filter((word) => !hesitations.test(word));
+
   return repeatedPhraseStarts.flatMap((phrase): RepetitionBreakdownItem[] => {
-    const count = countPhrase(transcript, phrase);
+    const parts = phrase.split(" ");
+    const startsAt = (index: number) =>
+      parts.every((part, offset) => spoken[index + offset] === part);
+    const restarts = spoken.filter(
+      (_, index) => startsAt(index) && startsAt(index + parts.length),
+    ).length;
 
-    if (count <= 1) {
-      return [];
-    }
-
-    return [
-      {
-        phrase,
-        count,
-        type: "repeated_start",
-      },
-    ];
+    return restarts > 0
+      ? [{ phrase, count: restarts + 1, type: "repeated_start" }]
+      : [];
   });
 }
 
-function getRepetitionBreakdown(words: string[], transcript: string) {
+function getRepetitionBreakdown(words: string[]) {
   return getTopItems(
-    [...getAdjacentRepeatBreakdown(words), ...getRepeatedStartBreakdown(transcript)],
+    [...getAdjacentRepeatBreakdown(words), ...getRepeatedStartBreakdown(words)],
     2,
   );
 }
@@ -278,7 +277,7 @@ export function calculateSpeakingMetrics({
   const fillerCounts = getFillerCounts(transcript);
   // The total covers every filler; the breakdown only names the top three.
   const fillerBreakdown = getTopItems(fillerCounts, 3);
-  const repetitionBreakdown = getRepetitionBreakdown(words, transcript);
+  const repetitionBreakdown = getRepetitionBreakdown(words);
   const fillerWordCount = countFillers(fillerCounts);
   const repetitionCount = countRepetition(repetitionBreakdown);
   const paceLabel = getPaceLabel(wordCount, durationSeconds, wordsPerMinute);

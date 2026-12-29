@@ -12,6 +12,7 @@ import { ExpandableTranscript } from "@/components/shared/ExpandableTranscript";
 import { formatAttemptDate, formatAttemptDuration } from "@/lib/attemptFormat";
 import {
   getFeedbackInsights,
+  isShortAnswer,
 } from "@/lib/feedbackInsights";
 import { getRecording } from "@/lib/recordingStorage";
 import {
@@ -291,7 +292,7 @@ function MetricsRow({
       </p>
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         <MetricPill label="Words" value={String(metrics.wordCount)} />
-        <MetricPill label="WPM" value={String(metrics.wordsPerMinute)} />
+        <MetricPill label="WPM" value={isShortAnswer(metrics) ? "–" : String(metrics.wordsPerMinute)} />
         <MetricPill label="Fillers" value={String(metrics.fillerWordCount)} />
       </div>
       <p className="mt-3 text-xs font-medium leading-5 text-vocali-muted">

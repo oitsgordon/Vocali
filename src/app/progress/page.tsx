@@ -210,8 +210,8 @@ function getCompactPatternNote(pattern: {
     return "Keep using short pauses.";
   }
 
-  if (pattern.label === "Repetition") {
-    if (pattern.signal === "Low repetition") {
+  if (pattern.label === "Restarts") {
+    if (pattern.signal === "No restarts") {
       return "You usually keep moving forward.";
     }
 
@@ -225,11 +225,11 @@ function getCompactPatternNote(pattern: {
       return `Around ${wordsPerMinute[1]} words/min.`;
     }
 
-    if (pattern.signal === "Short attempt") {
+    if (pattern.signal === "Too short to tell") {
       return "Try one fuller answer next.";
     }
 
-    return "Use a short pause after your opener.";
+    return "Pausing to think is fine.";
   }
 
   if (pattern.label === "Answer depth") {

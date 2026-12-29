@@ -136,7 +136,7 @@ export type SpeakingPattern = {
     | "Pace"
     | "Time used"
     | "Filler words"
-    | "Repetition"
+    | "Restarts"
     | "Answer depth"
     | "Structure";
   priority?: number;

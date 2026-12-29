@@ -8,7 +8,7 @@ import { markBackTo } from "@/lib/scrollMemory";
 import type { RefObject } from "react";
 import { Mascot } from "@/components/brand/Mascot";
 import { ExpandableTranscript } from "@/components/shared/ExpandableTranscript";
-import { getFeedbackInsights, unmeasuredFeedback } from "@/lib/feedbackInsights";
+import { isShortAnswer, getFeedbackInsights, unmeasuredFeedback } from "@/lib/feedbackInsights";
 import { persistPracticeAttempt } from "@/lib/practiceAttempt";
 import { getFillerBreakdownText, getRepetitionBreakdownText } from "@/lib/speakingBreakdownText";
 import { queueStreakCelebration } from "@/lib/streakCelebration";
@@ -339,7 +339,7 @@ function MetricsSnapshot({
     },
     {
       label: "Pace",
-      value: `${metrics.wordsPerMinute}`,
+      value: isShortAnswer(metrics) ? "–" : `${metrics.wordsPerMinute}`,
       note: "words/min",
     },
     {

@@ -2,7 +2,7 @@ import type { FeedbackResult, FeedbackSignal, SpeakingMetrics } from "@/lib/type
 
 export type MeasuredFeedbackRow = {
   signal: FeedbackSignal;
-  title: "Filler words" | "Repetition" | "Pace" | "Answer depth";
+  title: "Filler words" | "Restarts" | "Pace" | "Answer depth";
   type: "filler" | "repetition" | "pace" | "answerDepth";
 };
 
@@ -10,7 +10,10 @@ export type FeedbackInsights = {
   attemptLabel: string;
   feedback: FeedbackResult;
   feedbackRows: MeasuredFeedbackRow[];
+  /** The one thing to try next. */
   nextAction: string;
+  /** The best thing about this answer that the numbers can back up. */
+  strength: string;
   timeUsedContext: string;
 };
 
@@ -32,222 +35,157 @@ function getTimeRatio(metrics: SpeakingMetrics) {
   return metrics.actualDurationSeconds / metrics.targetDurationSeconds;
 }
 
+function countWords(count: number) {
+  return `${count} ${count === 1 ? "word" : "words"}`;
+}
+
+/** Too little speech to judge pace, so no words-per-minute is shown either. */
+export function isShortAnswer(metrics: SpeakingMetrics) {
+  return metrics.actualDurationSeconds < 10 || metrics.wordCount < 5;
+}
+
 function getAnswerDepthSignal(metrics: SpeakingMetrics): FeedbackSignal {
   const durationScale = Math.max(metrics.targetDurationSeconds / 60, 0.5);
-  const veryBriefLimit = 25 * durationScale;
-  const simpleLimit = 60 * durationScale;
-  const developedLimit = 130 * durationScale;
+  const spoke = `You spoke ${countWords(metrics.wordCount)}.`;
 
-  if (metrics.wordCount < veryBriefLimit) {
-    return {
-      label: "Very brief",
-      note: `You spoke ${metrics.wordCount} words. Add one reason or example before finishing.`,
-    };
+  if (metrics.wordCount < 25 * durationScale) {
+    return { label: "Very brief", note: `${spoke} One reason or example would round it out.` };
   }
 
-  if (metrics.wordCount < simpleLimit) {
-    return {
-      label: "Simple answer",
-      note: `You spoke ${metrics.wordCount} words. One extra detail can make the answer feel fuller.`,
-    };
+  if (metrics.wordCount < 60 * durationScale) {
+    return { label: "Simple answer", note: `${spoke} There was room for one more detail.` };
   }
 
-  if (metrics.wordCount < developedLimit) {
-    return {
-      label: "Developed answer",
-      note: `You spoke ${metrics.wordCount} words, with room for a point and a detail.`,
-    };
+  if (metrics.wordCount < 130 * durationScale) {
+    return { label: "Developed answer", note: `${spoke} That's enough for a point and a detail.` };
   }
 
-  return {
-    label: "Detailed answer",
-    note: `You spoke ${metrics.wordCount} words. Keep the opening simple so the detail stays easy to follow.`,
-  };
+  return { label: "Detailed answer", note: `${spoke} That's a full answer.` };
 }
 
 function getPaceSignal(metrics: SpeakingMetrics): FeedbackSignal {
-  if (metrics.actualDurationSeconds < 10 || metrics.wordCount < 5) {
-    return {
-      label: "Short attempt",
-      note: "This attempt was short, so pace will become clearer after a fuller answer.",
-    };
+  if (isShortAnswer(metrics)) {
+    return { label: "Too short to tell", note: "Pace shows up once an answer runs past ten seconds." };
   }
 
+  const pace = `About ${metrics.wordsPerMinute} words a minute.`;
+
   if (metrics.wordsPerMinute < 90) {
-    return {
-      label: "Measured pace",
-      note: `You were around ${metrics.wordsPerMinute} words/min. Add one extra detail when you feel ready.`,
-    };
+    return { label: "Unhurried", note: `${pace} Pausing to think is fine.` };
   }
 
   if (metrics.wordsPerMinute <= 160) {
-    return {
-      label: "Steady pace",
-      note: `You were around ${metrics.wordsPerMinute} words/min, which should feel easy to follow.`,
-    };
+    return { label: "Steady pace", note: `${pace} That's easy to follow.` };
   }
 
   if (metrics.wordsPerMinute <= 190) {
-    return {
-      label: "A little quick",
-      note: `You were around ${metrics.wordsPerMinute} words/min. Try pausing after your first sentence.`,
-    };
+    return { label: "A little quick", note: `${pace} A pause between ideas helps people keep up.` };
   }
 
-  return {
-    label: "Very quick",
-    note: `You were around ${metrics.wordsPerMinute} words/min. Slow the opening sentence before adding details.`,
-  };
+  return { label: "Very quick", note: `${pace} That's hard to follow for long.` };
 }
 
 function getFillerSignal(metrics: SpeakingMetrics): FeedbackSignal {
   const fillersPerMinute = getFillerRate(metrics);
+  const count = `${metrics.fillerWordCount} filler${metrics.fillerWordCount === 1 ? "" : "s"}`;
 
   if (metrics.fillerWordCount === 0) {
-    return {
-      label: "Few fillers",
-      note: "No common filler words stood out in this transcript.",
-    };
+    return { label: "No fillers", note: "None showed up in your transcript." };
   }
 
   if (fillersPerMinute <= 3) {
-    return {
-      label: "Some fillers",
-      note: `${metrics.fillerWordCount} filler word${metrics.fillerWordCount === 1 ? "" : "s"} appeared. A short pause can do the same job while you think.`,
-    };
+    return { label: "Some fillers", note: `${count}. That's normal in everyday speech.` };
   }
 
   if (fillersPerMinute <= 7) {
-    return {
-      label: "Noticeable fillers",
-      note: "Filler words appeared while you were thinking. Try replacing one with a short pause.",
-    };
+    return { label: "Noticeable fillers", note: `${count}. A short pause does the same job.` };
   }
 
-  return {
-    label: "Frequent fillers",
-    note: "Filler words showed up often. Try pausing for one beat before continuing.",
-  };
+  return { label: "Frequent fillers", note: `${count}. A short pause does the same job.` };
 }
 
 function getRepetitionSignal(metrics: SpeakingMetrics): FeedbackSignal {
   if (metrics.repetitionCount === 0) {
-    return {
-      label: "Low repetition",
-      note: "No obvious repeated words or phrase starts stood out.",
-    };
+    return { label: "No restarts", note: "You kept moving forward." };
   }
 
   if (metrics.repetitionCount <= 2) {
-    return {
-      label: "Some repetition",
-      note: "A few restarts appeared. Try finishing one sentence before reshaping it.",
-    };
+    return { label: "Some restarts", note: "You restarted once or twice. Most people do." };
   }
 
-  return {
-    label: "Repeated starts",
-    note: "Several restarts appeared while you were thinking. Slow down and complete one sentence at a time.",
-  };
+  return { label: "Several restarts", note: "You restarted a few times while finding the words." };
 }
 
-function getNextAction(metrics: SpeakingMetrics) {
-  const fillersPerMinute = getFillerRate(metrics);
-  const isVeryShort =
-    metrics.actualDurationSeconds < 10 || metrics.wordCount < 5;
-  const answerDepth = getAnswerDepthSignal(metrics);
+// For answers with nothing to fix. The word count picks one, so the same rep
+// always shows the same tip.
+const stretchTips = [
+  "Say your main point in the first sentence.",
+  "Add one specific detail, like a name or a place.",
+  "Finish on your main point, then stop.",
+];
 
-  if (isVeryShort) {
-    return "Add one reason or example before finishing.";
+function getNextAction(metrics: SpeakingMetrics) {
+  if (isShortAnswer(metrics)) {
+    return "Add one reason or example.";
   }
 
-  if (fillersPerMinute > 3) {
-    return "Try replacing one filler word with a short pause.";
+  if (getFillerRate(metrics) > 3) {
+    const topFiller = metrics.fillerBreakdown?.[0]?.phrase;
+    return topFiller
+      ? `Swap one “${topFiller}” for a short pause.`
+      : "Swap one filler word for a short pause.";
   }
 
   if (metrics.repetitionCount >= 3) {
-    return "Try finishing one sentence before restarting the thought.";
+    return "Finish the sentence you're in, even if it isn't perfect.";
   }
 
   if (metrics.wordsPerMinute > 160) {
-    return "Try pausing after your first sentence.";
+    return "Pause after your first sentence.";
   }
 
-  if (answerDepth.label === "Very brief") {
-    return "Add one reason or example before finishing.";
+  const depth = getAnswerDepthSignal(metrics).label;
+  if (depth === "Very brief") return "Add one reason or example.";
+  if (depth === "Simple answer") return "Add one more detail.";
+
+  return stretchTips[metrics.wordCount % stretchTips.length];
+}
+
+function getStrength(metrics: SpeakingMetrics) {
+  if (isShortAnswer(metrics)) {
+    return "You answered out loud. Starting is the hard part.";
   }
 
-  if (metrics.wordsPerMinute < 90 && answerDepth.label === "Simple answer") {
-    return "Add one extra detail when you feel ready.";
-  }
+  const depth = getAnswerDepthSignal(metrics).label;
+  const isFull = depth === "Developed answer" || depth === "Detailed answer";
+  const isSteady = metrics.wordsPerMinute >= 90 && metrics.wordsPerMinute <= 160;
 
-  return "Keep your next answer simple: one point, then one example.";
+  if (isFull && isSteady) return "You gave a full answer at an easy pace.";
+  if (isFull) return "You had plenty to say.";
+  if (getTimeRatio(metrics) >= 0.85) return "You stayed with it for the full time.";
+  if (metrics.fillerWordCount === 0) return "You got through it without a filler word.";
+  if (isSteady) return "You kept an easy pace.";
+  return `You kept going for ${metrics.actualDurationSeconds} seconds.`;
 }
 
 function getAttemptLabel(metrics: SpeakingMetrics) {
-  const fillersPerMinute = getFillerRate(metrics);
-  const answerDepth = getAnswerDepthSignal(metrics);
+  if (isShortAnswer(metrics)) return "Short answer";
 
-  if (metrics.actualDurationSeconds < 10 || metrics.wordCount < 5) {
-    return "Short attempt";
+  const filler = getFillerSignal(metrics).label;
+  if (getFillerRate(metrics) > 3) return filler;
+  if (metrics.repetitionCount >= 3) return getRepetitionSignal(metrics).label;
+
+  const depth = getAnswerDepthSignal(metrics).label;
+  const pace = getPaceSignal(metrics).label;
+  if (metrics.wordsPerMinute > 160 || depth === "Very brief") {
+    return metrics.wordsPerMinute > 160 ? pace : depth;
   }
 
-  if (fillersPerMinute > 7) {
-    return "Frequent fillers";
-  }
-
-  if (fillersPerMinute > 3) {
-    return "Noticeable fillers";
-  }
-
-  if (metrics.repetitionCount >= 3) {
-    return "Repeated starts";
-  }
-
-  if (metrics.repetitionCount > 0) {
-    return "Some repetition";
-  }
-
-  if (metrics.wordsPerMinute > 190) {
-    return "Very quick";
-  }
-
-  if (metrics.wordsPerMinute > 160) {
-    return "A little quick";
-  }
-
-  if (answerDepth.label === "Very brief") {
-    return answerDepth.label;
-  }
-
-  if (metrics.fillerWordCount === 0) {
-    return "Few fillers";
-  }
-
-  if (metrics.repetitionCount === 0) {
-    return "Low repetition";
-  }
-
-  if (metrics.wordsPerMinute >= 90 && metrics.wordsPerMinute <= 160) {
-    return "Steady pace";
-  }
-
-  return answerDepth.label;
+  return depth === "Simple answer" ? pace : depth;
 }
 
 function getTimeUsedContext(metrics: SpeakingMetrics) {
-  const timeRatio = getTimeRatio(metrics);
-  const baseCopy = `You used ${metrics.actualDurationSeconds} of ${metrics.targetDurationSeconds} seconds.`;
-
-  if (timeRatio < 0.35) {
-    return `${baseCopy} This was a short response.`;
-  }
-
-  if (timeRatio > 1.05) {
-    return `${baseCopy} Try landing one final sentence sooner.`;
-  }
-
-  return baseCopy;
+  return `You used ${metrics.actualDurationSeconds} of ${metrics.targetDurationSeconds} seconds.`;
 }
 
 export function getFeedbackInsights(metrics: SpeakingMetrics): FeedbackInsights {
@@ -275,11 +213,12 @@ export function getFeedbackInsights(metrics: SpeakingMetrics): FeedbackInsights 
     },
     feedbackRows: [
       { title: "Filler words", type: "filler", signal: fillerWords },
-      { title: "Repetition", type: "repetition", signal: repetition },
+      { title: "Restarts", type: "repetition", signal: repetition },
       { title: "Pace", type: "pace", signal: pace },
       { title: "Answer depth", type: "answerDepth", signal: answerDepth },
     ],
     nextAction,
+    strength: getStrength(metrics),
     timeUsedContext: getTimeUsedContext(metrics),
   };
 }
@@ -293,7 +232,7 @@ export const unmeasuredFeedback: FeedbackResult = {
   repetition: { label: "Not measured", note: notMeasuredNote },
   clarity: { label: "Not measured", note: notMeasuredNote },
   structure: { label: "Not measured", note: notMeasuredNote },
-  nextAction: "Try this prompt again so Vocali can hear your answer.",
+  nextAction: "Try another prompt whenever you're ready.",
 };
 
 export const unmeasuredAttemptLabel = "Not measured";

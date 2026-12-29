@@ -30,7 +30,8 @@ describe("calculateSpeakingMetrics", () => {
     });
 
     expect(metrics.fillerWordCount).toBe(4);
-    expect(metrics.repetitionCount).toBe(2);
+    // "Um um" is a filler, so only the restarted "I think" counts here.
+    expect(metrics.repetitionCount).toBe(1);
     expect(metrics.fillerBreakdown).toEqual(
       expect.arrayContaining([
         { phrase: "um", count: 2 },
@@ -75,7 +76,7 @@ describe("calculateSpeakingMetrics", () => {
 });
 
 describe("getFeedbackInsights", () => {
-  it("marks a fuller answer at a steady pace as having few fillers", () => {
+  it("marks a fuller answer at a steady pace as a developed answer", () => {
     const transcript = Array.from({ length: 60 }, (_, index) => `word${index}`).join(
       " ",
     );
@@ -87,9 +88,31 @@ describe("getFeedbackInsights", () => {
 
     const insights = getFeedbackInsights(metrics);
 
-    expect(insights.attemptLabel).toBe("Few fillers");
+    expect(insights.attemptLabel).toBe("Developed answer");
     expect(insights.feedback.pace.label).toBe("Steady pace");
-    expect(insights.feedback.fillerWords.label).toBe("Few fillers");
+    expect(insights.feedback.fillerWords.label).toBe("No fillers");
+  });
+
+  it.each([
+    ["It was very very good.", 0],
+    ["I think honesty matters. I think kindness matters too.", 0],
+    ["I think, um, I think it is the the best one.", 2],
+  ])("counts restarts, not emphasis or a repeated opener: %s", (transcript, expected) => {
+    expect(
+      calculateSpeakingMetrics({ transcript, targetDurationSeconds: 30 }).repetitionCount,
+    ).toBe(expected);
+  });
+
+  it("praises a strong answer and offers a stretch, not a correction", () => {
+    const insights = getFeedbackInsights(
+      calculateSpeakingMetrics({
+        transcript: Array.from({ length: 130 }, (_, index) => `word${index}`).join(" "),
+        actualDurationSeconds: 55,
+        targetDurationSeconds: 60,
+      }),
+    );
+    expect(insights.strength).toBe("You gave a full answer at an easy pace.");
+    expect(insights.nextAction).toBe("Add one specific detail, like a name or a place.");
   });
 
   it("does not call a single filler in a short answer frequent", () => {
@@ -110,7 +133,7 @@ describe("getFeedbackInsights", () => {
 
     const insights = getFeedbackInsights(metrics);
 
-    expect(insights.attemptLabel).toBe("Short attempt");
-    expect(insights.nextAction).toBe("Add one reason or example before finishing.");
+    expect(insights.attemptLabel).toBe("Short answer");
+    expect(insights.nextAction).toBe("Add one reason or example.");
   });
 });
