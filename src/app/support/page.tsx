@@ -1,4 +1,4 @@
-import { PublicPageLinks } from "@/components/shared/PublicPageLinks";
+import { PublicPageBackButton, PublicPageLinks } from "@/components/shared/PublicPageLinks";
 import {
   CircleHelp,
   KeyRound,
@@ -8,7 +8,6 @@ import {
   CreditCard,
   Trash2,
 } from "lucide-react";
-import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 
 const supportTopics = [
@@ -52,7 +51,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
     <ScreenFrame>
       <section className="vocali-safe-top vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-7 sm:min-h-[860px]">
         <header className="flex items-center gap-2.5">
-          <VocaliLogo size="xs" variant="mark" />
+          <PublicPageBackButton returnTo={returnTo} />
           <p className="text-base font-semibold text-vocali-teal-deep">Support</p>
         </header>
 

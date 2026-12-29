@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Check, Crown, LifeBuoy, RefreshCcw } from "lucide-react";
+import { CalendarDays, Check, Crown, LifeBuoy, RefreshCcw } from "lucide-react";
 import { useRef, useState } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { BackButton } from "@/components/layout/BackButton";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { SubscriptionControls, useSubscriptionRefresh } from "@/components/subscriptions/SubscriptionControls";
 import { PAYWALL_PLANS, type PaywallPlanId } from "@/lib/paywallPlans";
 import { getRevenueCatPackage, purchaseRevenueCatPlan, useRevenueCat } from "@/lib/revenueCat";
 import { getRevenueCatProductId, REVENUECAT_ENTITLEMENT_ID } from "@/lib/revenueCatConfig";
 import { appleManagementUrl, planPresentation, subscriptionDate, subscriptionStatus } from "@/lib/subscriptionPresentation";
-import { navBack } from "@/components/layout/PageTransition";
+import { navForward } from "@/components/layout/PageTransition";
 
 function SubscriptionScreenContent() {
   const state = useRevenueCat();
@@ -57,9 +58,7 @@ function SubscriptionScreenContent() {
     <ScreenFrame>
       <section className="vocali-safe-top vocali-safe-bottom min-h-dvh bg-vocali-cream px-5 pb-7 pt-7 sm:min-h-[860px]">
         <header className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
-          <Link href="/settings" transitionTypes={navBack} data-swipe-back aria-label="Back to Settings" className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
-            <ArrowLeft className="h-5 w-5" strokeWidth={3} />
-          </Link>
+          <BackButton href="/settings" label="Back to Settings" />
           <p className="text-center text-base font-semibold text-vocali-teal-deep">Subscription</p>
         </header>
 
@@ -114,7 +113,7 @@ function SubscriptionScreenContent() {
               <button type="button" disabled={state.busy} onClick={() => { setReviewing(false); setSelectedPlan(null); }} className="mt-2 min-h-11 w-full text-sm font-bold text-vocali-teal">Keep current plan</button>
             </section>
           ) : <button type="button" disabled={!canChange} onClick={() => setReviewing(true)} className="mt-4 flex min-h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-4 py-2 text-base font-black text-white disabled:opacity-50">Review plan change</button>}
-          {!currentPlan ? <p className="mt-3 text-sm leading-5 text-vocali-muted">A confirmed current plan is needed to switch here. Check your subscription in Apple settings, or <Link className="font-bold text-vocali-teal underline" href="/paywall?from=subscription">view subscription options</Link>.</p> : null}
+          {!currentPlan ? <p className="mt-3 text-sm leading-5 text-vocali-muted">A confirmed current plan is needed to switch here. Check your subscription in Apple settings, or <Link className="font-bold text-vocali-teal underline" href="/paywall?from=subscription" transitionTypes={navForward}>view subscription options</Link>.</p> : null}
           <p role="status" aria-live="polite" className="mt-3 min-h-5 text-center text-xs font-bold leading-5 text-vocali-muted">{message}</p>
         </section>
 
@@ -124,7 +123,7 @@ function SubscriptionScreenContent() {
           <a href={managementUrl} target="_blank" rel="noreferrer" className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-control border border-vocali-teal/25 text-sm font-semibold text-vocali-teal">
             <RefreshCcw className="h-4 w-4" /> Check changes in Apple settings
           </a>
-          <Link href="/support?returnTo=%2Fsettings%2Fsubscription" className="mt-3 flex min-h-12 items-center justify-center gap-2 text-sm font-semibold text-vocali-teal-deep">
+          <Link href="/support?returnTo=%2Fsettings%2Fsubscription" transitionTypes={navForward} className="mt-3 flex min-h-12 items-center justify-center gap-2 text-sm font-semibold text-vocali-teal-deep">
             <LifeBuoy className="h-4 w-4" /> Contact support
           </Link>
         </section>

@@ -61,3 +61,12 @@ describe("Settings device data", () => {
     expect(mocks.clearAttempts).not.toHaveBeenCalled();
   });
 });
+
+it("confirms that preferences were saved", async () => {
+  render(<SettingsPage />);
+  fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Sam" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save preferences" }));
+
+  expect(await screen.findByText("Preferences saved.")).toBeTruthy();
+  expect((screen.getByLabelText("Display name") as HTMLInputElement).value).toBe("Sam");
+});

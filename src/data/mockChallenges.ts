@@ -865,10 +865,16 @@ export function getChallengesByCategory(slug: string | undefined) {
   );
 }
 
-export function getRandomChallenge(categorySlug?: string) {
-  const pool = categorySlug
+/** Picks a prompt, skipping recently practised ones while others are left. */
+export function getRandomChallenge(
+  categorySlug?: string,
+  recentIds: readonly string[] = [],
+) {
+  const allPrompts = categorySlug
     ? getChallengesByCategory(categorySlug)
     : mockChallenges.filter((challenge) => !isOnboardingChallenge(challenge));
+  const freshPrompts = allPrompts.filter(({ id }) => !recentIds.includes(id));
+  const pool = freshPrompts.length > 0 ? freshPrompts : allPrompts;
   const index = Math.floor(Math.random() * pool.length);
   return pool[index] ?? mockChallenges[0];
 }

@@ -105,6 +105,21 @@ describe("persistPracticeAttempt", () => {
     expect(mocks.markGuestTrialCompleted).toHaveBeenCalledOnce();
   });
 
+  it("adds late feedback to the same rep instead of saving a second one", async () => {
+    const first = await persistPracticeAttempt(baseInput());
+    mocks.attempts = [{ id: first.attemptId } as LocalAttempt];
+
+    const second = await persistPracticeAttempt({
+      ...baseInput(), existing: first, transcriptStatus: "ready", transcript: "Hello",
+    });
+
+    expect(second).toEqual(first);
+    const [before, after] = mocks.saveAttempt.mock.calls.map(([attempt]) => attempt as LocalAttempt);
+    expect(after.id).toBe(before.id);
+    expect(after.completedAt).toBe(before.completedAt);
+    expect(after.transcript).toBe("Hello");
+  });
+
   it("tags daily challenge reps with today's date", async () => {
     await persistPracticeAttempt({ ...baseInput(), isDailyChallenge: true });
 

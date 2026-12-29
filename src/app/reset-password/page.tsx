@@ -5,6 +5,8 @@ import { CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { BackButton } from "@/components/layout/BackButton";
+import { navBack } from "@/components/layout/PageTransition";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { updatePassword } from "@/lib/authStore";
 
@@ -48,12 +50,11 @@ export default function ResetPasswordPage() {
     <AuthGate>
       <ScreenFrame>
         <section className="vocali-safe-top vocali-safe-bottom mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pb-7 pt-8 sm:min-h-[760px]">
-          <div className="flex items-center justify-center gap-2">
+          <header className="flex items-center justify-between">
+            <BackButton href="/settings" label="Back to Settings" />
             <VocaliLogo size="xs" variant="mark" />
-            <span className="text-xl font-display text-vocali-teal-deep">
-              Vocali
-            </span>
-          </div>
+            <div className="h-11 w-11" />
+          </header>
 
           <div className="mt-8 rounded-card bg-white p-5 shadow-vocali-card">
             <div className="flex h-14 w-14 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
@@ -90,7 +91,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-white disabled:opacity-60"
+                  className="flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <Loader2 className="h-5 w-5 animate-spin" strokeWidth={3} />
@@ -107,6 +108,9 @@ export default function ResetPasswordPage() {
 
           <Link
             href="/settings"
+            scroll={false}
+            transitionTypes={navBack}
+            data-nav-back
             className="mt-4 flex h-14 items-center justify-center text-base font-semibold text-vocali-teal"
           >
             Back to Settings

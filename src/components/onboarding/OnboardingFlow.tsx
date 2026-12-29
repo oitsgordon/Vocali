@@ -19,6 +19,7 @@ import {
   saveUserPreferences,
   type FocusArea,
 } from "@/lib/userPreferences";
+import { haptic } from "@/lib/nativeFeel";
 import { navForward } from "@/components/layout/PageTransition";
 
 // "What feels hard?" answers, each mapped to the focus area stored in the
@@ -131,6 +132,7 @@ export function OnboardingFlow() {
     }
     router.push(
       `/login?${new URLSearchParams({ mode: "signup", redirect: paywallDestination })}`,
+      { transitionTypes: navForward },
     );
   }
 
@@ -146,6 +148,7 @@ export function OnboardingFlow() {
     if (hasCompletedGuestTrial()) {
       router.push(
         `/login?${new URLSearchParams({ mode: "signup", redirect: paywallDestination })}`,
+        { transitionTypes: navForward },
       );
       return;
     }
@@ -266,7 +269,7 @@ function MicCheckStep({
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white text-vocali-orange shadow-vocali-card">
           <Mic aria-hidden="true" className="h-10 w-10" strokeWidth={3} />
         </div>
-        <p className="mt-7 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal">
           Quick mic check
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-4xl font-display leading-[1.05] text-vocali-teal-deep">
@@ -339,6 +342,7 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
         </button>
         <Link
           href="/login?mode=login"
+          transitionTypes={navForward}
           className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-bold text-vocali-teal transition hover:bg-white"
         >
           I already have an account
@@ -375,7 +379,7 @@ function ChoiceStep<T extends string>({
         <div className="mx-auto flex justify-center">
           <Mascot mood="thinking" size="5rem" />
         </div>
-        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal">
           {eyebrow}
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-display leading-[1.05] text-vocali-teal-deep">
@@ -397,8 +401,11 @@ function ChoiceStep<T extends string>({
               key={option}
               type="button"
               aria-pressed={isSelected}
-              onClick={() => onSelect(option)}
-              className={`flex min-h-16 w-full items-center justify-between gap-4 rounded-control p-4 text-left text-base font-semibold shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
+              onClick={() => {
+                haptic("select");
+                onSelect(option);
+              }}
+              className={`flex min-h-16 w-full items-center justify-between gap-4 rounded-control p-4 text-left text-base font-semibold shadow-vocali-card transition ${
                 isSelected
                   ? "bg-vocali-teal-deep text-white"
                   : "bg-white text-vocali-teal-deep"
@@ -419,7 +426,7 @@ function ChoiceStep<T extends string>({
         })}
       </div>
 
-      <div className="mt-auto pt-7">
+      <div className="sticky bottom-0 -mx-7 mt-auto bg-gradient-to-t from-background from-70% to-transparent px-7 pb-[max(1rem,var(--vocali-safe-area-bottom))] pt-7">
         <button
           type="button"
           onClick={onNext}
@@ -461,7 +468,7 @@ function QuickRepStep({
         <div className="mx-auto flex justify-center">
           <Mascot mood="celebrating" size="5rem" />
         </div>
-        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal">
           First rep
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-display leading-[1.05] text-vocali-teal-deep">
@@ -473,7 +480,7 @@ function QuickRepStep({
       </div>
 
       <div className="mt-8 rounded-panel bg-white p-5 text-left shadow-vocali-card">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="text-xs font-bold uppercase tracking-[0.1em] text-vocali-teal">
           {focus}
         </p>
         <p className="mt-3 text-2xl font-display leading-tight text-vocali-teal-deep">

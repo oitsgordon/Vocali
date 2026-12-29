@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { useAuth } from "@/lib/authStore";
 import { isAccessGateEnabled, isAnonymousUser } from "@/lib/guestTrial";
@@ -38,7 +38,24 @@ function SubscriptionGateContent({ children }: { children: ReactNode }) {
     }
   }, [accessState, auth.isReady, auth.user, destination, router]);
 
+  // Remember who had confirmed access while this screen is open. If a re-check
+  // then fails (say, on a bad connection after a call), keep the screen so a
+  // rep in progress isn't lost. An expired subscription still goes to the
+  // paywall, and the server checks access again before transcribing.
+  const userId = auth.user?.id ?? null;
+  const [confirmedUserId, setConfirmedUserId] = useState<string | null>(null);
+  const isActive = accessState === "active" || accessState === "active_until_expiry";
+  if (isActive && confirmedUserId !== userId) setConfirmedUserId(userId);
+
   if (accessState === "disabled") return children;
+
+  if (
+    userId !== null &&
+    confirmedUserId === userId &&
+    (accessState === "error" || accessState === "loading")
+  ) {
+    return children;
+  }
 
   if (accessState === "error" || accessState === "unavailable") {
     return (
@@ -59,7 +76,7 @@ function SubscriptionGateContent({ children }: { children: ReactNode }) {
     );
   }
 
-  if (accessState !== "active" && accessState !== "active_until_expiry") {
+  if (!isActive) {
     return (
       <div role="status" className="flex min-h-dvh items-center justify-center gap-3 bg-vocali-cream text-vocali-teal">
         <Loader2 aria-hidden="true" className="h-7 w-7 animate-spin" />

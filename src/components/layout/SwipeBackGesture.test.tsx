@@ -119,6 +119,11 @@ describe("describeSwipeState", () => {
     expect(describeSwipeState().enabled).toBe(false);
   });
 
+  it("tells the app when the screen asks before leaving", () => {
+    showPage('<button data-swipe-back data-swipe-back-href="/practice" data-swipe-back-confirm="true">Back</button>');
+    expect(describeSwipeState()).toMatchObject({ enabled: true, confirms: true });
+  });
+
   it("is off on tab screens with no back button", () => {
     showPage("<nav>Tabs</nav>");
     expect(describeSwipeState()).toEqual({ enabled: false, path: "/" });

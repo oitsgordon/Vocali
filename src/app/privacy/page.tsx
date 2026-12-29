@@ -1,4 +1,4 @@
-import { PublicPageLinks } from "@/components/shared/PublicPageLinks";
+import { PublicPageBackButton, PublicPageLinks } from "@/components/shared/PublicPageLinks";
 import {
   Clock3,
   Cloud,
@@ -7,7 +7,6 @@ import {
   Mic,
   UserRound,
 } from "lucide-react";
-import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 
 const privacySections = [
@@ -58,7 +57,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
       <section className="vocali-safe-top vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-7 sm:min-h-[860px]">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <VocaliLogo size="xs" variant="mark" />
+            <PublicPageBackButton returnTo={returnTo} />
             <p className="text-base font-semibold text-vocali-teal-deep">
               Privacy
             </p>
@@ -89,7 +88,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
             return (
               <section
                 key={section.title}
-                className="rounded-card bg-white p-5 shadow-[0_12px_28px_rgb(7_50_71/0.08)]"
+                className="rounded-card bg-white p-5 shadow-vocali-card"
               >
                 <div className="flex items-start gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">

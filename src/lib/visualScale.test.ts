@@ -26,7 +26,7 @@ describe("shared visual scale", () => {
 
 describe("type weight", () => {
   const headlineSize = /(^|[\s:"`])text-(xl|2xl|3xl|4xl|5xl|6xl|\[clamp\(|\[(1\.[3-9]|[2-9])[0-9.]*rem\])/;
-  const filledButton = /(^|\s)bg-vocali-(orange|teal|teal-deep)(\s|$)/;
+  const filledButton = /(^|\s)bg-vocali-(orange|teal|teal-deep|danger)(\s|$)/;
 
   it("keeps the heaviest weight for headlines and filled buttons", () => {
     const offenders = files.flatMap((file) => {
@@ -43,7 +43,7 @@ describe("type weight", () => {
 });
 
 describe("typography", () => {
-  const filledButton = /(^|\s)bg-vocali-(orange|teal|teal-deep)(\s|$)/;
+  const filledButton = /(^|\s)bg-vocali-(orange|teal|teal-deep|danger)(\s|$)/;
 
   it("sets headlines in the display serif and keeps heavy sans for filled buttons only", () => {
     const offenders = files.flatMap((file) => {

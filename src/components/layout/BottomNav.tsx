@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Mic, Trophy, UserRound } from "lucide-react";
+import { haptic } from "@/lib/nativeFeel";
 import { navTab } from "@/components/layout/PageTransition";
 
 const items = [
@@ -32,6 +33,9 @@ export function BottomNav() {
               key={item.label}
               href={item.href}
               transitionTypes={navTab}
+              onClick={() => {
+                if (!isActive) haptic("select");
+              }}
               aria-current={isActive ? "page" : undefined}
               className={
                 isActive

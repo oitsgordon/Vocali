@@ -100,8 +100,9 @@ public class SwipeBackPlugin: CAPPlugin, CAPBridgedPlugin {
         let enabled = call.getBool("enabled") ?? false
         let path = call.getString("path") ?? ""
         let backPath = call.getString("backPath")
+        let confirms = call.getBool("confirms") ?? false
         DispatchQueue.main.async {
-            self.edgeSwipe?.update(enabled: enabled, path: path, backPath: backPath)
+            self.edgeSwipe?.update(enabled: enabled, path: path, backPath: backPath, confirms: confirms)
             call.resolve(["native": true])
         }
     }
@@ -149,6 +150,9 @@ final class EdgeSwipeBack: NSObject, UIGestureRecognizerDelegate {
     private var enabled = false
     private var currentPath = ""
     private var backPath: String?
+    /// The screen asks "leave?" first, so the page resists instead of leaving.
+    private var confirms = false
+    private var resisting = false
 
     private var snapshots: [String: UIView] = [:]
     private var snapshotOrder: [String] = []
@@ -166,6 +170,7 @@ final class EdgeSwipeBack: NSObject, UIGestureRecognizerDelegate {
     private let backdropColor = UIColor(red: 1.0, green: 0.973, blue: 0.925, alpha: 1)
     private let shadowColor = UIColor(red: 7 / 255, green: 50 / 255, blue: 71 / 255, alpha: 1)
     private let parallax: CGFloat = 0.3
+    private let resistance: CGFloat = 0.25
     private let maxDim: CGFloat = 0.08
 
     func attach(to webView: WKWebView) {
@@ -180,10 +185,11 @@ final class EdgeSwipeBack: NSObject, UIGestureRecognizerDelegate {
         self.pan = pan
     }
 
-    func update(enabled: Bool, path: String, backPath: String?) {
+    func update(enabled: Bool, path: String, backPath: String?, confirms: Bool) {
         self.enabled = enabled
         self.currentPath = path
         self.backPath = backPath
+        self.confirms = confirms
     }
 
     func capture(path: String, atTop: Bool) {
@@ -237,15 +243,20 @@ final class EdgeSwipeBack: NSObject, UIGestureRecognizerDelegate {
                 pan.isEnabled = true
                 return
             }
-            move(to: x, width: width)
+            resisting = confirms
+            move(to: resisting ? x * resistance : x, width: width)
         case .changed:
             guard phase == .dragging else { return }
-            move(to: x, width: width)
+            move(to: resisting ? x * resistance : x, width: width)
         case .ended:
             guard phase == .dragging else { return }
             let velocity = pan.velocity(in: webView).x
             let complete = velocity > 500 || (velocity > -500 && x > width / 2)
-            if complete {
+            if resisting {
+                // Spring back, then let the web app ask "leave?".
+                returnPage(velocity: 0)
+                if complete { plugin?.requestBack() }
+            } else if complete {
                 leave(from: x, velocity: velocity, width: width)
             } else {
                 returnPage(velocity: velocity)

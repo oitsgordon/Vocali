@@ -90,7 +90,7 @@ function GoalSummaryCard({
 
 function MotivationCard() {
   return (
-    <section className="rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
+    <section className="rounded-panel bg-vocali-teal-deep p-5 text-white shadow-vocali-panel">
       <div className="flex items-start gap-4">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-white/12 text-vocali-orange">
           <ShieldCheck className="h-7 w-7" strokeWidth={3} />
@@ -144,7 +144,7 @@ function FutureSettingsCard() {
             <button
               type="button"
               onClick={() => void retryAccountSync()}
-              className="mt-2 text-sm font-semibold text-vocali-teal"
+              className="min-h-11 text-sm font-semibold text-vocali-teal"
             >
               Retry sync
             </button>

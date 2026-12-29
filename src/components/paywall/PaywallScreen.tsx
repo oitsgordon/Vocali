@@ -5,13 +5,14 @@ import { ArrowLeft, Check } from "lucide-react";
 import { Mascot } from "@/components/brand/Mascot";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
+import { haptic } from "@/lib/nativeFeel";
 import { useAuth } from "@/lib/authStore";
 import { isAnonymousUser } from "@/lib/guestTrial";
 import { DEFAULT_PAYWALL_PLAN_ID, PAYWALL_PLANS, type PaywallPlanId } from "@/lib/paywallPlans";
 import { getRevenueCatPackage, initializeRevenueCat, purchaseRevenueCatPlan, restoreRevenueCatPurchases, trackVocaliPaywallImpression, useRevenueCat } from "@/lib/revenueCat";
 import { paywallHref, publicPageHref } from "@/lib/publicNavigation";
 import { paywallReturn, paywallSuccessDestination, planPresentation, type PaywallEntry } from "@/lib/subscriptionPresentation";
-import { navBack } from "@/components/layout/PageTransition";
+import { navBack, navForward } from "@/components/layout/PageTransition";
 
 const benefits = ["Daily prompts", "Transcript review", "Streak tracking"];
 const safeBottomStyle = { "--vocali-safe-bottom-base": "0.5rem" } as CSSProperties;
@@ -47,6 +48,7 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
     try {
       const result = action === "purchase" ? await purchaseRevenueCatPlan(selectedPlanId) : await restoreRevenueCatPurchases();
       if (result.ok) {
+        haptic("success");
         setCompleted(true);
         setMessage(action === "purchase" ? "Vocali Pro is active." : "Your Vocali Pro subscription has been restored.");
       } else {
@@ -76,7 +78,7 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
     <ScreenFrame>
       <section className="relative flex min-h-dvh flex-col overflow-hidden bg-vocali-cream sm:min-h-[860px]">
         <header className="vocali-safe-top vocali-safe-top-tight relative z-10 grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 pb-1 [@media(max-height:600px)]:[--vocali-safe-top-base:1rem]">
-          <Link href={returnHref} transitionTypes={navBack} data-swipe-back aria-label="Back" className="flex min-h-11 items-center gap-1.5 justify-self-start text-xs font-semibold text-vocali-teal">
+          <Link href={returnHref} transitionTypes={navBack} scroll={false} data-swipe-back aria-label="Back" className="flex min-h-11 items-center gap-1.5 justify-self-start text-xs font-semibold text-vocali-teal">
             <ArrowLeft className="h-4 w-4" strokeWidth={3} /> Back
           </Link>
           <span className="text-xl font-display text-vocali-teal-deep">Vocali</span>
@@ -106,7 +108,7 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
               const cardClass = "relative flex min-h-[7.4rem] min-w-0 flex-col rounded-control border p-3.5 text-left transition [@media(max-height:600px)]:min-h-[6rem] [@media(max-height:600px)]:p-2.5 " + (selected ? "border-vocali-teal bg-vocali-teal/[0.085] shadow-[0_10px_24px_rgb(0_167_165/0.1)]" : "border-vocali-teal-deep/15 bg-vocali-cream/25");
               const checkClass = "absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border " + (selected ? "border-vocali-teal bg-vocali-teal text-white" : "border-vocali-teal/45 bg-white text-transparent");
               return (
-                <button key={plan.id} type="button" disabled={revenueCat.busy || retrying || completed} aria-pressed={selected} onClick={() => { setSelectedPlanId(plan.id); setMessage(null); }} className={cardClass}>
+                <button key={plan.id} type="button" disabled={revenueCat.busy || retrying || completed} aria-pressed={selected} onClick={() => { haptic("select"); setSelectedPlanId(plan.id); setMessage(null); }} className={cardClass}>
                   <span className={checkClass}><Check className="h-3.5 w-3.5" strokeWidth={4} /></span>
                   <span className="pr-7 text-sm font-semibold text-vocali-teal-deep">{plan.name}</span>
                   {plan.badge ? <span className="mt-1.5 w-fit rounded-full bg-vocali-teal/10 px-2 py-0.5 text-2xs font-semibold leading-4 text-vocali-teal">{plan.badge}</span> : <span className="h-[1.75rem]" aria-hidden="true" />}
@@ -118,16 +120,16 @@ export function PaywallScreen({ entry = {} }: { entry?: PaywallEntry }) {
           </div>
 
           <div className="mt-auto pt-5 [@media(max-height:600px)]:pt-2.5">
-            {completed ? <Link href={successHref} className="flex min-h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-4 text-base font-black text-white">Continue</Link> : (
-              <button type="button" disabled={purchaseDisabled} onClick={() => void run("purchase")} className="flex min-h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-4 text-base font-black text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)] disabled:opacity-55">{revenueCat.busy ? "Connecting to App Store..." : selectedCopy.cta}</button>
+            {completed ? <Link href={successHref} transitionTypes={navForward} className="flex min-h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-4 text-base font-black text-white">Continue</Link> : (
+              <button type="button" disabled={purchaseDisabled} onClick={() => void run("purchase")} className="flex min-h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-4 text-base font-black text-white shadow-vocali-cta disabled:opacity-55">{revenueCat.busy ? "Connecting to App Store..." : selectedCopy.cta}</button>
             )}
             {isBrowserPreview ? <p className="mt-2 text-center text-2xs font-bold text-vocali-teal">Prices in AUD. Subscribe in the iPhone app.</p> : null}
             {!hasPermanentUser ? <p className="mt-2 text-center text-2xs font-bold text-vocali-teal">Sign in to subscribe.</p> : null}
             <p className="mx-auto mt-2 max-w-[19.5rem] text-center text-2xs font-medium leading-[1.45] text-vocali-muted">{selectedCopy.renewal}</p>
             <p role="status" aria-live="polite" className="mx-auto min-h-4 max-w-[19.5rem] text-center text-xs font-bold leading-5 text-vocali-teal">{message ?? connectionError ?? (!isBrowserPreview && revenueCat.status === "loading" ? "Loading plans..." : "")}</p>
-            {connectionError && !completed ? <div className="flex justify-center gap-4 text-sm font-bold text-vocali-teal"><button type="button" disabled={retrying || revenueCat.busy} onClick={() => void retryConnection()} className="min-h-11">{retrying ? "Retrying..." : "Retry connection"}</button><Link className="flex min-h-11 items-center" href={publicPageHref("/support", paywallHref(entry, selectedPlanId))}>Support</Link></div> : null}
+            {connectionError && !completed ? <div className="flex justify-center gap-4 text-sm font-bold text-vocali-teal"><button type="button" disabled={retrying || revenueCat.busy} onClick={() => void retryConnection()} className="min-h-11">{retrying ? "Retrying..." : "Retry connection"}</button><Link className="flex min-h-11 items-center" href={publicPageHref("/support", paywallHref(entry, selectedPlanId))} transitionTypes={navForward}>Support</Link></div> : null}
             <nav className="mt-1.5 flex justify-center gap-6 text-xs font-semibold text-vocali-teal-deep" aria-label="Subscription information">
-              <Link href={publicPageHref("/privacy", paywallHref(entry, selectedPlanId))}>Privacy</Link>
+              <Link href={publicPageHref("/privacy", paywallHref(entry, selectedPlanId))} transitionTypes={navForward}>Privacy</Link>
               <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noreferrer">Terms</a>
             </nav>
           </div>

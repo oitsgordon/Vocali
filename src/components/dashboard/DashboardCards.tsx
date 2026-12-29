@@ -10,7 +10,6 @@ import {
   Flame,
   MessageCircle,
 } from "lucide-react";
-import { mockChallenges } from "@/data/mockChallenges";
 import {
   getCompletedWeekdays,
   getCurrentStreak,
@@ -26,8 +25,6 @@ import {
 import { useLocalAttempts } from "@/lib/useLocalAttempts";
 import { useEffect, useState } from "react";
 import { navForward, navTab } from "@/components/layout/PageTransition";
-
-const practiceRoute = "/practice/session?source=home";
 
 export function StreakCard() {
   const { attempts, hasLoadedAttempts } = useLocalAttempts();
@@ -74,50 +71,6 @@ export function StreakCard() {
           );
         })}
       </div>
-    </section>
-  );
-}
-
-export function TodayChallengeCard() {
-  const challenge = mockChallenges[0];
-  const challengeHref = `${practiceRoute}&challenge=${challenge.id}`;
-
-  return (
-    <section className="rounded-panel bg-white p-5 shadow-vocali-card">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xl font-display text-vocali-teal">Today&apos;s Challenge</h2>
-        <span className="rounded-full bg-vocali-teal/15 px-4 py-2 text-sm font-semibold text-vocali-teal">
-          New
-        </span>
-      </div>
-      <Link href={challengeHref} className="flex items-center gap-2.5">
-        <div className="relative h-[5.5rem] w-[5.5rem] shrink-0 overflow-hidden rounded-control bg-gradient-to-br from-[#bff3e9] to-[#4eb8ad]">
-          <div className="absolute bottom-0 left-0 h-12 w-[5.5rem] bg-[#087f78]" />
-          <div className="absolute bottom-5 left-4 h-14 w-14 rotate-45 bg-[#0b6f67]" />
-          <div className="absolute right-3 top-5 h-8 w-11 rounded-full bg-white/80" />
-          <div className="absolute bottom-6 right-2 flex h-10 w-12 items-center justify-center rounded-control bg-white text-vocali-teal">
-            <MessageCircle className="h-6 w-6 fill-white" />
-          </div>
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold leading-[1.08] tracking-[-0.01em] text-vocali-teal-deep">
-            {challenge.prompt}
-          </h3>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold text-vocali-muted">
-            <span className="inline-flex items-center gap-1">
-              <Clock3 className="h-3.5 w-3.5" /> 60 sec
-            </span>
-            <span>/</span>
-            <span>{challenge.difficulty}</span>
-          </div>
-        </div>
-        <span
-          aria-label="Start today's challenge"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-vocali-teal/15 text-vocali-teal-deep"
-        >
-          <ArrowRight className="h-6 w-6" strokeWidth={3} />
-        </span>
-      </Link>
     </section>
   );
 }

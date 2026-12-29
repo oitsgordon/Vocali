@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   CalendarCheck2,
   ChevronRight,
@@ -14,6 +15,7 @@ import { Mascot } from "@/components/brand/Mascot";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { navForward, navTab } from "@/components/layout/PageTransition";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
+import { haptic } from "@/lib/nativeFeel";
 import { getPracticeTotals } from "@/lib/attemptStorage";
 import { formatRelativeAttemptDate } from "@/lib/attemptFormat";
 import { getSpeakingPatternInsights } from "@/lib/speakingPatternInsights";
@@ -91,7 +93,7 @@ function PracticeTotalsGrid({
         return (
           <div
             key={item.label}
-            className="rounded-card bg-white p-4 text-center shadow-[0_12px_28px_rgb(7_50_71/0.08)]"
+            className="rounded-card bg-white p-4 text-center shadow-vocali-card"
           >
             <Icon className="mx-auto h-6 w-6 text-vocali-teal" strokeWidth={3} />
             <p className="mt-3 text-3xl font-display text-vocali-teal-deep">
@@ -255,7 +257,20 @@ function getCompactPatternNote(pattern: {
     : pattern.note;
 }
 
+const attemptsPerPage = 5;
+const attemptsPerLoad = 20;
+// Kept while the app is open, so coming back from an attempt shows the same list.
+let lastVisibleCount = attemptsPerPage;
+
 function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
+  const [visibleCount, setVisibleCount] = useState(lastVisibleCount);
+
+  function showMore() {
+    haptic("select");
+    lastVisibleCount = visibleCount + attemptsPerLoad;
+    setVisibleCount(lastVisibleCount);
+  }
+
   return (
     <section className="rounded-panel bg-white p-5 shadow-vocali-card">
       <div className="mb-4 flex items-center justify-between">
@@ -273,7 +288,7 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
         </div>
       ) : (
         <div className="divide-y divide-vocali-border/55">
-          {attempts.slice(0, 5).map((attempt) => (
+          {attempts.slice(0, visibleCount).map((attempt) => (
             <Link
               key={attempt.id}
               href={`/progress/attempt/${encodeURIComponent(attempt.id)}`}
@@ -300,6 +315,15 @@ function RecentAttemptsList({ attempts }: { attempts: LocalAttempt[] }) {
           ))}
         </div>
       )}
+      {attempts.length > visibleCount ? (
+        <button
+          type="button"
+          onClick={showMore}
+          className="mt-4 flex min-h-11 w-full items-center justify-center rounded-control bg-vocali-cream text-sm font-semibold text-vocali-teal-deep"
+        >
+          Show more ({attempts.length - visibleCount})
+        </button>
+      ) : null}
     </section>
   );
 }

@@ -53,7 +53,7 @@ export function AuthCallbackClient({
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center">
-          <div className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-card bg-white/85 text-vocali-teal shadow-[0_18px_40px_rgb(20_64_62/0.08)] ring-1 ring-white/80">
+          <div className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-card bg-white/85 text-vocali-teal shadow-vocali-card ring-1 ring-white/80">
             {errorMessage ? (
               <AlertCircle className="h-9 w-9" strokeWidth={3} />
             ) : (

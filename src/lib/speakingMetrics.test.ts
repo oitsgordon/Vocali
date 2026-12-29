@@ -40,6 +40,28 @@ describe("calculateSpeakingMetrics", () => {
     );
   });
 
+  it.each([
+    ["I like football and I would like to play more.", 0],
+    ["It is the kind of food you know from home, and it looks like rain.", 0],
+    ["Do you know, I actually finished it. That is what I mean.", 0],
+    ["It was, like, really good, you know, and kind of loud.", 3],
+    ["Umm, I mean, uh, it was basically fine. And, like, we left.", 5],
+  ])("only counts fillers used as fillers: %s", (transcript, expected) => {
+    expect(
+      calculateSpeakingMetrics({ transcript, targetDurationSeconds: 30 })
+        .fillerWordCount,
+    ).toBe(expected);
+  });
+
+  it("counts every filler, not only the three named in the breakdown", () => {
+    const metrics = calculateSpeakingMetrics({
+      transcript: "Um, uh, basically, I mean, it was kind of late.",
+      targetDurationSeconds: 30,
+    });
+    expect(metrics.fillerWordCount).toBe(5);
+    expect(metrics.fillerBreakdown).toHaveLength(3);
+  });
+
   it("normalizes missing or invalid durations to at least one second", () => {
     const metrics = calculateSpeakingMetrics({
       transcript: "Hello",

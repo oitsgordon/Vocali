@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
+import { hasSignedInBefore } from "@/lib/accountStorage";
 import { useAuth } from "@/lib/authStore";
 import { isAnonymousUser } from "@/lib/guestTrial";
 
@@ -17,7 +18,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
     const redirectPath = `${window.location.pathname}${window.location.search}`;
     const params = new URLSearchParams({
-      mode: "signup",
+      mode: hasSignedInBefore() ? "login" : "signup",
       redirect: redirectPath,
     });
 

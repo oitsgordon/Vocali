@@ -6,6 +6,7 @@ import {
   hideKeyboardAccessoryBar,
   setStatusBarOnDark,
 } from "@/lib/nativeFeel";
+import { ScrollMemory } from "@/components/layout/ScrollMemory";
 import { SwipeBackGesture } from "@/components/layout/SwipeBackGesture";
 
 /**
@@ -19,5 +20,10 @@ export function NativeShell() {
     disableNativeSwipeBack();
   }, []);
 
-  return <SwipeBackGesture />;
+  return (
+    <>
+      <SwipeBackGesture />
+      <ScrollMemory />
+    </>
+  );
 }

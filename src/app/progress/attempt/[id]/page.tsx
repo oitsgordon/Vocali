@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CalendarDays, Clock3, Mic, Play } from "lucide-react";
+import { CalendarDays, Clock3, Mic, Play } from "lucide-react";
 import { SubscriptionGate } from "@/components/auth/SubscriptionGate";
 import { VocaliLogo } from "@/components/brand/VocaliLogo";
+import { BackButton } from "@/components/layout/BackButton";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 import { ExpandableTranscript } from "@/components/shared/ExpandableTranscript";
 import { formatAttemptDate, formatAttemptDuration } from "@/lib/attemptFormat";
@@ -105,15 +106,7 @@ export default function AttemptDetailPage() {
 function AttemptHeader() {
   return (
     <header className="flex items-center justify-between">
-      <Link
-        href="/progress"
-        transitionTypes={navBack}
-        data-swipe-back
-        className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
-        aria-label="Back to progress"
-      >
-        <ArrowLeft className="h-5 w-5" strokeWidth={3} />
-      </Link>
+      <BackButton href="/progress" label="Back to progress" />
       <VocaliLogo size="xs" variant="mark" />
       <span className="rounded-full bg-vocali-teal/12 px-3 py-2 text-xs font-semibold text-vocali-teal">
         Attempt
@@ -140,6 +133,9 @@ function MissingAttemptState() {
         </div>
         <Link
           href="/progress"
+          scroll={false}
+          transitionTypes={navBack}
+          data-nav-back
           className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange text-lg font-black text-white shadow-vocali-cta"
         >
           Back to progress
@@ -173,7 +169,7 @@ function SummaryMeta({
 
 function TryNextCard({ nextAction }: { nextAction?: string }) {
   return (
-    <section className="rounded-card bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
+    <section className="rounded-card bg-vocali-teal-deep p-5 text-white shadow-vocali-panel">
       <p className="text-sm font-semibold text-[#8be4dd]">Try next</p>
       <p className="mt-2 text-xl font-display leading-7">
         {nextAction ||
@@ -308,10 +304,10 @@ function MetricsRow({
 function MetricPill({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-control bg-white px-2 py-2">
-      <p className="text-lg font-bold tracking-[-0.03em] text-vocali-teal-deep">
+      <p className="text-lg font-display text-vocali-teal-deep">
         {value}
       </p>
-      <p className="text-2xs font-medium uppercase tracking-[0.08em] text-vocali-muted">
+      <p className="text-2xs font-medium uppercase tracking-[0.1em] text-vocali-muted">
         {label}
       </p>
     </div>
@@ -369,7 +365,7 @@ function RecordingReplay({ attempt }: { attempt: LocalAttempt }) {
             type="button"
             onClick={loadReplay}
             disabled={isLoading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-vocali-orange/12 px-3 text-xs font-semibold text-vocali-orange disabled:opacity-70"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-vocali-orange/12 px-4 text-xs font-semibold text-vocali-orange disabled:opacity-70"
           >
             <Play className="h-3.5 w-3.5 fill-vocali-orange" />
             {isLoading ? "Loading" : "Replay"}
@@ -377,7 +373,7 @@ function RecordingReplay({ attempt }: { attempt: LocalAttempt }) {
         ) : null}
       </div>
       {audioUrl ? (
-        <audio controls src={audioUrl} className="mt-3 h-9 w-full" />
+        <audio controls src={audioUrl} className="mt-3 h-11 w-full" />
       ) : null}
       {isMissing ? (
         <p className="mt-3 text-sm font-medium text-vocali-muted">

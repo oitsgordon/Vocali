@@ -57,7 +57,8 @@ export default function StreakCelebrationPage() {
 
   useEffect(() => {
     if (status !== "ready") return;
-    haptic("success");
+    // The rep itself already played the success haptic.
+    haptic("tap");
     const timer = window.setTimeout(() => setIsShareable(canShare()), 0);
     return () => window.clearTimeout(timer);
   }, [status]);
@@ -67,7 +68,7 @@ export default function StreakCelebrationPage() {
       <SubscriptionGate>
         <ScreenFrame>
           <section className="flex min-h-dvh items-center justify-center bg-vocali-teal-deep px-6 text-center text-white sm:min-h-[860px]">
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#8be4dd]">
+            <p className="text-sm font-bold uppercase tracking-[0.1em] text-[#8be4dd]">
               Loading streak
             </p>
           </section>
@@ -101,11 +102,11 @@ export default function StreakCelebrationPage() {
             You&apos;re on a streak!
           </h1>
 
-          <p className="vocali-streak-stat mt-3 flex items-baseline justify-center gap-2.5 font-semibold leading-none tracking-[-0.07em] text-vocali-orange sm:mt-5 sm:gap-3">
+          <p className="vocali-streak-stat mt-3 flex items-baseline justify-center gap-2.5 font-display leading-none text-vocali-orange sm:mt-5 sm:gap-3">
             <span className="text-[clamp(3.4rem,9.2dvh,6.2rem)]">
               {streakStatus.count}
             </span>
-            <span className="text-[clamp(1.85rem,5dvh,3.3rem)] tracking-[-0.05em]">
+            <span className="text-[clamp(1.85rem,5dvh,3.3rem)]">
               {streakStatus.count === 1 ? "day" : "days"}
             </span>
           </p>

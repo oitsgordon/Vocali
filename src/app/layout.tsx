@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Nunito_Sans } from "next/font/google";
+import { Nunito_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { NativeShell } from "@/components/layout/NativeShell";
 import { RevenueCatProvider } from "@/components/subscriptions/RevenueCatProvider";
@@ -10,11 +11,13 @@ const nunitoSans = Nunito_Sans({
   subsets: ["latin"],
 });
 
-// Soft serif for headlines. SOFT rounds the serifs so it reads warm, not formal.
-const fraunces = Fraunces({
+// Soft serif for headlines. Vocali only uses one style (weight 600, SOFT 100,
+// opsz 72), so this file holds just that: 21KB instead of 120KB.
+const fraunces = localFont({
+  src: "./fonts/Fraunces-Vocali.woff2",
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  axes: ["SOFT", "opsz"],
+  weight: "600",
+  display: "swap",
 });
 
 export const metadata: Metadata = {

@@ -223,9 +223,9 @@ export function PracticeHub({
             <button
               key={item.slug}
               aria-pressed={isSelected}
-              className={`flex w-full items-center gap-4 rounded-card p-4 text-left shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
+              className={`flex w-full items-center gap-4 rounded-card p-4 text-left shadow-vocali-card transition ${
                 isSelected
-                  ? "bg-vocali-teal-deep text-white shadow-[0_18px_38px_rgb(7_50_71/0.16)]"
+                  ? "bg-vocali-teal-deep text-white shadow-vocali-panel"
                   : "bg-white text-vocali-teal-deep"
               }`}
               onClick={() => {
@@ -279,7 +279,7 @@ export function PracticeHub({
         <ChallengeModeToggle />
       </section>
 
-      <section className="mt-5 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
+      <section className="mt-5 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-vocali-panel">
         <div className="flex items-start gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control bg-white/12 text-vocali-orange">
             <Shuffle className="h-8 w-8" strokeWidth={3} />
@@ -350,7 +350,10 @@ function TimeSegmentedControl<T extends number>({
                     : "bg-vocali-teal text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
                   : "text-vocali-muted"
               }`}
-              onClick={() => onSelect(time)}
+              onClick={() => {
+                haptic("select");
+                onSelect(time);
+              }}
               type="button"
             >
               {time} sec
@@ -371,8 +374,11 @@ function ChallengeModeToggle() {
       type="button"
       role="switch"
       aria-checked={isChallenge}
-      onClick={() => setTimerStyle(isChallenge ? "soft" : "challenge")}
-      className="flex w-full items-center gap-4 text-left"
+      onClick={() => {
+        haptic("select");
+        setTimerStyle(isChallenge ? "soft" : "challenge");
+      }}
+      className="flex min-h-11 w-full items-center gap-4 text-left"
     >
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-vocali-teal-deep">

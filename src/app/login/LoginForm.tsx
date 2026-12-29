@@ -27,7 +27,7 @@ import {
 import { loginPaywallHref } from "@/lib/subscriptionPresentation";
 import { isAnonymousUser } from "@/lib/guestTrial";
 import { TurnstileChallenge } from "@/components/auth/TurnstileChallenge";
-import { navBack } from "@/components/layout/PageTransition";
+import { navBack, navForward } from "@/components/layout/PageTransition";
 
 type AuthMode = "login" | "signup";
 type OAuthProvider = "apple" | "google";
@@ -233,7 +233,7 @@ export function LoginForm({
           </span>
         </div>
 
-        <div className="mt-5 rounded-card bg-white/85 p-4 shadow-[0_18px_40px_rgb(20_64_62/0.08)] ring-1 ring-white/80">
+        <div className="mt-5 rounded-card bg-white/85 p-4 shadow-vocali-card ring-1 ring-white/80">
           <div className="text-center">
             <h1 className="text-3xl font-display leading-tight text-vocali-teal-deep">
               {isCheckingEmail
@@ -266,7 +266,7 @@ export function LoginForm({
                   setCaptchaResetKey((value) => value + 1);
                   setMessage(null);
                 }}
-                className="mt-3 text-sm font-bold text-vocali-teal-deep"
+                className="mt-1 min-h-11 text-sm font-bold text-vocali-teal-deep"
               >
                 Use a different email
               </button>
@@ -356,7 +356,7 @@ export function LoginForm({
                     type="button"
                     onClick={() => void handleForgotPassword()}
                     disabled={isSendingPasswordReset || isSubmitting || !captchaToken || Boolean(activeOAuthProvider)}
-                    className="-mt-1 block w-full text-right text-sm font-bold text-vocali-teal disabled:opacity-60"
+                    className="-mt-1 block min-h-11 w-full text-right text-sm font-bold text-vocali-teal disabled:opacity-60"
                   >
                     {isSendingPasswordReset
                       ? "Sending reset link..."
@@ -423,7 +423,7 @@ export function LoginForm({
                 setCaptchaResetKey((value) => value + 1);
                 setMessage(null);
               }}
-              className="font-semibold text-vocali-teal"
+              className="min-h-11 px-1 font-semibold text-vocali-teal"
             >
               {isSignup ? "Log in" : "Create account"}
             </button>
@@ -433,6 +433,7 @@ export function LoginForm({
         <Link
           href="/"
           transitionTypes={navBack}
+          scroll={false}
           data-swipe-back
           className="mt-1 flex min-h-11 w-full items-center justify-center rounded-control text-sm font-bold text-vocali-teal"
         >
@@ -440,6 +441,7 @@ export function LoginForm({
         </Link>
         <Link
           href={loginPaywallHref(mode, redirectPath)}
+          transitionTypes={navForward}
           className="flex min-h-11 w-full items-center justify-center rounded-control text-sm font-bold text-vocali-muted underline decoration-vocali-border decoration-2 underline-offset-4"
         >
           View subscription plans
@@ -481,7 +483,7 @@ function OAuthButton({
   const variantClasses =
     variant === "apple"
       ? "bg-[#111111] text-white shadow-[0_14px_24px_rgb(17_17_17/0.14)]"
-      : "border border-vocali-border bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(20_64_62/0.06)]";
+      : "border border-vocali-border bg-white text-vocali-teal-deep shadow-vocali-button";
 
   return (
     <button

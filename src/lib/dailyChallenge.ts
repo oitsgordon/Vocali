@@ -31,11 +31,9 @@ function isStoredDailyChallenge(value: unknown): value is StoredDailyChallenge {
   );
 }
 
-function hashDateKey(dateKey: string) {
-  return Array.from(dateKey).reduce(
-    (total, character) => total + character.charCodeAt(0),
-    0,
-  );
+/** Whole days since 1970, so each day moves one step through the pool. */
+function getDayNumber(dateKey: string) {
+  return Math.floor(Date.parse(`${dateKey}T00:00:00Z`) / 86_400_000);
 }
 
 function getDailyChallengePool() {
@@ -48,7 +46,7 @@ export function getTodayKey() {
 
 export function getFallbackDailyChallenge(dateKey = getTodayKey()): Challenge {
   const pool = getDailyChallengePool();
-  const index = hashDateKey(dateKey) % pool.length;
+  const index = getDayNumber(dateKey) % pool.length;
 
   return pool[index] ?? mockChallenges[0];
 }
