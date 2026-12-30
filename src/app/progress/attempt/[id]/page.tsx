@@ -171,7 +171,7 @@ function SummaryMeta({
 function TryNextCard({ nextAction }: { nextAction?: string }) {
   return (
     <section className="rounded-card bg-vocali-teal-deep p-5 text-white shadow-vocali-panel">
-      <p className="text-sm font-semibold text-[#8be4dd]">Try next</p>
+      <p className="text-sm font-semibold text-[#8be4dd]">For next time</p>
       <p className="mt-2 text-xl font-display leading-7">
         {nextAction ||
           "Keep your next answer simple: one point, then one example."}

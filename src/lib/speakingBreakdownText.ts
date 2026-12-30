@@ -24,11 +24,11 @@ function formatItems(
 export function getFillerBreakdownText(metrics?: SpeakingMetrics) {
   const breakdown = formatItems(metrics?.fillerBreakdown, 3);
 
-  return breakdown ? `Noticed: ${breakdown}` : null;
+  return breakdown ? `Fillers: ${breakdown}` : null;
 }
 
 export function getRepetitionBreakdownText(metrics?: SpeakingMetrics) {
   const breakdown = formatItems(metrics?.repetitionBreakdown, 2);
 
-  return breakdown ? `Pattern: ${breakdown}` : null;
+  return breakdown ? `Restarts: ${breakdown}` : null;
 }

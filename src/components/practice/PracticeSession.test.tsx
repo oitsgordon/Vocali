@@ -137,6 +137,14 @@ it("asks before uploading and lets guests retry the same recording after an outa
   expect(fetchMock).toHaveBeenCalledTimes(2);
   expect(mocks.getUserMedia).toHaveBeenCalledOnce();
   expect(localStorage.getItem("vocali:guest-trial-completed:v1")).toBe("true");
+
+  // One strength, one tip, and the transcript only when asked for.
+  expect(screen.getByText("What worked")).toBeTruthy();
+  expect(screen.getByText("For next time")).toBeTruthy();
+  const words = screen.getByText("I like playing music.");
+  expect(words.parentElement?.hidden).toBe(true);
+  await tap(/See transcript/);
+  expect(words.parentElement?.hidden).toBe(false);
 });
 
 it("turns the mic off if the person leaves while it is still opening", async () => {
