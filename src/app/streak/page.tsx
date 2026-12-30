@@ -57,7 +57,8 @@ export default function StreakCelebrationPage() {
 
   useEffect(() => {
     if (status !== "ready") return;
-    haptic("success");
+    // The rep itself already played the success haptic.
+    haptic("tap");
     const timer = window.setTimeout(() => setIsShareable(canShare()), 0);
     return () => window.clearTimeout(timer);
   }, [status]);
@@ -67,7 +68,7 @@ export default function StreakCelebrationPage() {
       <SubscriptionGate>
         <ScreenFrame>
           <section className="flex min-h-dvh items-center justify-center bg-vocali-teal-deep px-6 text-center text-white sm:min-h-[860px]">
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#8be4dd]">
+            <p className="text-sm font-bold uppercase tracking-[0.1em] text-[#8be4dd]">
               Loading streak
             </p>
           </section>
@@ -89,10 +90,9 @@ export default function StreakCelebrationPage() {
         <div className="vocali-streak-content flex min-h-0 flex-1 flex-col items-center justify-center py-2 text-center sm:py-4">
           <div className="vocali-streak-flame-shell relative flex h-[clamp(8.6rem,25dvh,15rem)] w-[clamp(8.6rem,25dvh,15rem)] items-center justify-center rounded-full bg-white/8 shadow-[0_20px_46px_rgb(0_0_0/0.14)]">
             <Celebration />
-            <div className="vocali-streak-flame-core relative flex h-[clamp(7rem,20.5dvh,11.4rem)] w-[clamp(7rem,20.5dvh,11.4rem)] items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_20px_42px_rgb(255_122_26/0.30)]">
+            <div className="vocali-streak-flame-core relative flex h-[clamp(7rem,20.5dvh,11.4rem)] w-[clamp(7rem,20.5dvh,11.4rem)] items-center justify-center rounded-full bg-vocali-orange text-vocali-teal-deep shadow-[0_20px_42px_rgb(255_122_26/0.30)]">
               <Flame
                 className="vocali-streak-flame h-[clamp(4.2rem,12dvh,7rem)] w-[clamp(4.2rem,12dvh,7rem)] fill-white"
-                strokeWidth={2.5}
               />
             </div>
           </div>
@@ -101,11 +101,11 @@ export default function StreakCelebrationPage() {
             You&apos;re on a streak!
           </h1>
 
-          <p className="vocali-streak-stat mt-3 flex items-baseline justify-center gap-2.5 font-semibold leading-none tracking-[-0.07em] text-vocali-orange sm:mt-5 sm:gap-3">
+          <p className="vocali-streak-stat mt-3 flex items-baseline justify-center gap-2.5 font-display leading-none text-vocali-orange sm:mt-5 sm:gap-3">
             <span className="text-[clamp(3.4rem,9.2dvh,6.2rem)]">
               {streakStatus.count}
             </span>
-            <span className="text-[clamp(1.85rem,5dvh,3.3rem)] tracking-[-0.05em]">
+            <span className="text-[clamp(1.85rem,5dvh,3.3rem)]">
               {streakStatus.count === 1 ? "day" : "days"}
             </span>
           </p>
@@ -129,12 +129,12 @@ export default function StreakCelebrationPage() {
                   <span
                     className={
                       isComplete
-                        ? "flex h-6 w-6 items-center justify-center rounded-full bg-vocali-orange text-white sm:h-7 sm:w-7"
+                        ? "flex h-6 w-6 items-center justify-center rounded-full bg-vocali-orange text-vocali-teal-deep sm:h-7 sm:w-7"
                         : "h-6 w-6 rounded-full bg-white/14 sm:h-7 sm:w-7"
                     }
                   >
                     {isComplete ? (
-                      <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={4} />
+                      <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     ) : null}
                   </span>
                 </div>
@@ -147,7 +147,7 @@ export default function StreakCelebrationPage() {
           <Link
             href="/home"
             transitionTypes={navBack}
-            className="flex h-[3.25rem] w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta sm:h-[3.75rem] sm:rounded-control sm:text-lg"
+            className="flex h-[3.25rem] w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-vocali-teal-deep shadow-vocali-cta sm:h-[3.75rem] sm:rounded-control sm:text-lg"
           >
             Continue
           </Link>
@@ -168,7 +168,7 @@ export default function StreakCelebrationPage() {
               }
               className="flex min-h-11 w-full items-center justify-center gap-2 text-sm font-semibold text-white/80"
             >
-              <Share aria-hidden="true" className="h-4 w-4" strokeWidth={2.5} />
+              <Share aria-hidden="true" className="h-4 w-4" />
               Share my streak
             </button>
           ) : null}

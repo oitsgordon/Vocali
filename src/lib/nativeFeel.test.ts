@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   native: false,
   impact: vi.fn(async () => undefined),
   notification: vi.fn(async () => undefined),
+  selectionStart: vi.fn(async () => undefined),
   selectionChanged: vi.fn(async () => undefined),
   showActions: vi.fn(async () => ({ index: 0 })),
   requestReview: vi.fn(async () => undefined),
@@ -29,6 +30,7 @@ vi.mock("@capacitor/haptics", () => ({
   Haptics: {
     impact: mocks.impact,
     notification: mocks.notification,
+    selectionStart: mocks.selectionStart,
     selectionChanged: mocks.selectionChanged,
   },
   ImpactStyle: { Medium: "MEDIUM" },
@@ -69,7 +71,7 @@ describe("native feel on the web", () => {
 
   it("uses the web swipe, not the native one", async () => {
     expect(await sendNativeSwipeState({ enabled: true, path: "/settings" })).toBe(false);
-    captureScreenForSwipe("/settings", true);
+    captureScreenForSwipe("/settings");
     expect(mocks.setState).not.toHaveBeenCalled();
     expect(mocks.capture).not.toHaveBeenCalled();
   });
@@ -87,6 +89,16 @@ describe("native feel in the iOS app", () => {
     setHapticsEnabled(false);
     haptic("tap");
     expect(mocks.impact).not.toHaveBeenCalled();
+  });
+
+  it("starts the selection generator before the first selection tick", async () => {
+    haptic("select");
+    haptic("select");
+    await vi.waitFor(() => expect(mocks.selectionChanged).toHaveBeenCalledTimes(2));
+    expect(mocks.selectionStart).toHaveBeenCalledOnce();
+    expect(mocks.selectionStart.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.selectionChanged.mock.invocationCallOrder[0],
+    );
   });
 
   it("hands the swipe to the native gesture when the app build has it", async () => {

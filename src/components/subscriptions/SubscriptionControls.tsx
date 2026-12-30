@@ -45,7 +45,7 @@ export function SubscriptionControls() {
       <button type="button" disabled={!auth.isReady || working || state.busy || unsupported} onClick={() => void run(true)} className="min-h-11 w-full rounded-control bg-vocali-cream px-4 py-3 text-left text-sm font-semibold text-vocali-teal-deep disabled:opacity-60">
         {working ? "Working..." : "Restore purchases"}
       </button>
-      {!unsupported ? <button type="button" disabled={!auth.isReady || working || state.busy} onClick={() => void run(false)} className="min-h-11 text-sm font-bold text-vocali-teal disabled:opacity-60">Refresh / retry connection</button> : null}
+      {!unsupported ? <button type="button" disabled={!auth.isReady || working || state.busy} onClick={() => void run(false)} className="min-h-11 text-sm font-bold text-vocali-teal-ink disabled:opacity-60">Refresh / retry connection</button> : null}
       <div role="status" aria-live="polite" className="space-y-2 text-sm font-semibold leading-5 text-vocali-muted">
         {unsupported ? <p>Purchases and restore are available in the Vocali iPhone app. You can still browse plans here.</p> : null}
         {!unsupported && state.errorMessage ? <p>{state.errorMessage}</p> : null}

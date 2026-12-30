@@ -2,9 +2,11 @@
 
 import {
   cacheSyncedAttempts,
+  dropAttemptsUpTo,
   upgradeAttemptIds,
 } from "@/lib/attemptStorage";
 import {
+  fetchHistoryClearedAt,
   fetchRemoteAttempts,
   fetchRemoteProfile,
   syncPracticeAttempts,
@@ -36,12 +38,13 @@ export async function syncSignedInUserData(userId: string): Promise<SyncResult> 
   try {
     // The two reads are independent. Upload only missing local IDs, including
     // attempts whose immediate write failed while the device was offline.
-    const [remoteProfileResult, remoteAttemptsResult] = await Promise.all([
+    const [remoteProfileResult, remoteAttemptsResult, historyResult] = await Promise.all([
       fetchRemoteProfile(userId),
       fetchRemoteAttempts(userId),
+      fetchHistoryClearedAt(),
     ]);
     if (!isCurrentAccount(userId)) return { ok: false, message: null };
-    if (remoteProfileResult.error || remoteAttemptsResult.error) {
+    if (remoteProfileResult.error || remoteAttemptsResult.error || historyResult.error) {
       return { ok: false, message: "Unable to load your synced data. Please retry in a moment." };
     }
 
@@ -65,7 +68,14 @@ export async function syncSignedInUserData(userId: string): Promise<SyncResult> 
         arePreferencesEqual(localPreferences, getUserPreferences())) {
       window.localStorage.removeItem(pendingKey);
     }
-    const known = new Set(remoteAttemptsResult.attempts.map(attempt => attempt.id));
+    // History deleted on another device must not be uploaded again from here.
+    if (historyResult.clearedAt) dropAttemptsUpTo(historyResult.clearedAt);
+    // A deletion may still be running, so skip old rows that were read before it.
+    const clearedTime = Date.parse(historyResult.clearedAt ?? "");
+    const remoteAttempts = remoteAttemptsResult.attempts.filter(
+      (attempt) => !(Date.parse(attempt.completedAt) <= clearedTime),
+    );
+    const known = new Set(remoteAttempts.map(attempt => attempt.id));
     const missing = upgradeAttemptIds().filter(attempt => !attempt.guestTrial && !known.has(attempt.id));
     if (missing.length) {
       const result = await syncPracticeAttempts(missing, userId);
@@ -75,7 +85,7 @@ export async function syncSignedInUserData(userId: string): Promise<SyncResult> 
     }
 
     if (!isCurrentAccount(userId)) return { ok: false, message: null };
-    cacheSyncedAttempts(remoteAttemptsResult.attempts);
+    cacheSyncedAttempts(remoteAttempts);
     setMigrationComplete(migrationKey);
 
     return { ok: true, message: null };

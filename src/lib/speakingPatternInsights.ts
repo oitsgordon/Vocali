@@ -72,7 +72,7 @@ function getPaceInsight(measuredAttempts: MeasuredAttempt[]): SpeakingPattern {
     return {
       label: "Pace",
       priority: 5,
-      signal: "Short attempt",
+      signal: "Too short to tell",
       note: "Your recent attempts are very short, so pace will become clearer after one fuller answer.",
     };
   }
@@ -81,8 +81,8 @@ function getPaceInsight(measuredAttempts: MeasuredAttempt[]): SpeakingPattern {
     return {
       label: "Pace",
       priority: 6,
-      signal: "Measured pace",
-      note: `You are speaking at about ${wordsPerMinute} words/min. Try adding one extra detail when you feel ready.`,
+      signal: "Unhurried",
+      note: `You are speaking at about ${wordsPerMinute} words/min. Pausing to think is fine.`,
     };
   }
 
@@ -169,8 +169,8 @@ function getFillerInsight(measuredAttempts: MeasuredAttempt[]): SpeakingPattern 
       (total, attempt) => total + attempt.actualDurationSeconds,
       0,
     ) / 60;
-  const fillersPerMinute =
-    totalMinutes > 0 ? totalFillers / totalMinutes : totalFillers;
+  // Very little speech so far is rated as half a minute, not as a high rate.
+  const fillersPerMinute = totalFillers / Math.max(totalMinutes, 0.5);
   const averageFillers = average(
     measuredAttempts.map((attempt) => attempt.metrics.fillerWordCount),
   );
@@ -179,7 +179,7 @@ function getFillerInsight(measuredAttempts: MeasuredAttempt[]): SpeakingPattern 
     return {
       label: "Filler words",
       priority: 5,
-      signal: "Few fillers",
+      signal: "No fillers",
       note: "Few common filler words are showing up. Keep using short pauses while you think.",
     };
   }
@@ -219,26 +219,26 @@ function getRepetitionInsight(
 
   if (averageRepetition === 0) {
     return {
-      label: "Repetition",
+      label: "Restarts",
       priority: 6,
-      signal: "Low repetition",
+      signal: "No restarts",
       note: "You are mostly moving forward without restarting the same words.",
     };
   }
 
   if (averageRepetition < 3) {
     return {
-      label: "Repetition",
+      label: "Restarts",
       priority: 3,
-      signal: "Some repetition",
+      signal: "Some restarts",
       note: "A few restarts are showing up. Try finishing one sentence before reshaping it.",
     };
   }
 
   return {
-    label: "Repetition",
+    label: "Restarts",
     priority: 3,
-    signal: "Repeated starts",
+    signal: "Several restarts",
     note: "You sometimes restart phrases while thinking. Slow down and complete one sentence at a time.",
   };
 }

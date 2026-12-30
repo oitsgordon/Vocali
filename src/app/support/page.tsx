@@ -1,4 +1,5 @@
-import { PublicPageLinks } from "@/components/shared/PublicPageLinks";
+import { IconTile } from "@/components/shared/IconTile";
+import { PublicPageBackButton, PublicPageLinks } from "@/components/shared/PublicPageLinks";
 import {
   CircleHelp,
   KeyRound,
@@ -8,7 +9,6 @@ import {
   CreditCard,
   Trash2,
 } from "lucide-react";
-import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 
 const supportTopics = [
@@ -40,7 +40,7 @@ const supportTopics = [
     title: "Delete data or account",
     icon: Trash2,
     copy:
-      "Settings separates device-only data controls from permanent account deletion. Deleting your account removes the account and synced data; resetting device data does not delete the account. Deleting Vocali does not cancel an Apple subscription, which must be cancelled separately in Apple settings.",
+      "In Settings, Delete practice history removes your attempts from your account and devices, while resetting device data only affects this device. Deleting your account removes the account and all synced data. Deleting Vocali does not cancel an Apple subscription, which must be cancelled separately in Apple settings.",
   },
 ];
 
@@ -52,12 +52,12 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
     <ScreenFrame>
       <section className="vocali-safe-top vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-7 sm:min-h-[860px]">
         <header className="flex items-center gap-2.5">
-          <VocaliLogo size="xs" variant="mark" />
+          <PublicPageBackButton returnTo={returnTo} />
           <p className="text-base font-semibold text-vocali-teal-deep">Support</p>
         </header>
 
         <div className="mt-6">
-          <p className="eyebrow text-vocali-teal">Vocali support</p>
+          <p className="eyebrow text-vocali-teal-ink">Vocali support</p>
           <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
             Help when you need it.
           </h1>
@@ -77,9 +77,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                 className="rounded-card bg-white p-5 shadow-vocali-card"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-                    <Icon className="h-6 w-6" strokeWidth={3} />
-                  </div>
+                  <IconTile icon={Icon} />
                   <div>
                     <h2 className="text-lg font-display text-vocali-teal-deep">
                       {topic.title}
@@ -97,9 +95,9 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         <section className="mt-3 rounded-card bg-vocali-teal-deep p-5 text-white">
           <div className="flex items-start gap-4">
             {supportEmail ? (
-              <Mail className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" strokeWidth={3} />
+              <Mail className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" />
             ) : (
-              <CircleHelp className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" strokeWidth={3} />
+              <CircleHelp className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" />
             )}
             <div>
               <h2 className="text-lg font-display">Contact Vocali</h2>

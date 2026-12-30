@@ -15,6 +15,8 @@ export type NativeSwipeState = {
   enabled: boolean;
   path: string;
   backPath?: string;
+  /** The screen asks "leave?" first, so the swipe should resist. */
+  confirms?: boolean;
 };
 
 export type NativeSwipeResult = "done" | "stayed";
@@ -83,6 +85,20 @@ export type HapticKind =
   | "warning" // plan time is up
   | "error";
 
+let selectionReady: Promise<void> | null = null;
+
+/** iOS ignores selectionChanged() until selectionStart() has run once. */
+async function playSelection() {
+  selectionReady ??= Haptics.selectionStart();
+  try {
+    await selectionReady;
+  } catch (error) {
+    selectionReady = null;
+    throw error;
+  }
+  await Haptics.selectionChanged();
+}
+
 export function haptic(kind: HapticKind) {
   if (!canUse("Haptics") || !hapticsEnabled()) return;
 
@@ -91,7 +107,7 @@ export function haptic(kind: HapticKind) {
       case "tap":
         return Haptics.impact({ style: ImpactStyle.Medium });
       case "select":
-        return Haptics.selectionChanged();
+        return playSelection();
       case "success":
         return Haptics.notification({ type: NotificationType.Success });
       case "warning":
@@ -152,10 +168,14 @@ export async function sendNativeSwipeState(state: NativeSwipeState): Promise<boo
   }
 }
 
-/** Let the app keep a picture of this screen to show under a later swipe back. */
-export function captureScreenForSwipe(path: string, atTop: boolean) {
+/**
+ * Let the app keep a picture of this screen to show under a later swipe back.
+ * Going back restores the scroll position (see scrollMemory.ts), so the
+ * picture always matches. atTop tells the app it is safe to keep.
+ */
+export function captureScreenForSwipe(path: string) {
   if (!canUse("SwipeBack")) return;
-  void quietly(() => SwipeBack.capture({ path, atTop }));
+  void quietly(() => SwipeBack.capture({ path, atTop: true }));
 }
 
 export function finishNativeSwipe(result: NativeSwipeResult) {

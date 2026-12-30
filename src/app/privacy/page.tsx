@@ -1,4 +1,5 @@
-import { PublicPageLinks } from "@/components/shared/PublicPageLinks";
+import { IconTile } from "@/components/shared/IconTile";
+import { PublicPageBackButton, PublicPageLinks } from "@/components/shared/PublicPageLinks";
 import {
   Clock3,
   Cloud,
@@ -7,7 +8,6 @@ import {
   Mic,
   UserRound,
 } from "lucide-react";
-import { VocaliLogo } from "@/components/brand/VocaliLogo";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
 
 const privacySections = [
@@ -45,7 +45,7 @@ const privacySections = [
     title: "Retention and deletion",
     icon: Clock3,
     copy:
-      "Synced account data remains until you delete your Vocali account. Device recordings and local practice data remain until you clear them, reset the app, remove site data, or delete your account. Permanent account deletion removes your account and associated synced data, but it does not cancel an Apple subscription; subscriptions are managed separately in Apple settings.",
+      "Synced account data remains until you delete your practice history in Settings or delete your Vocali account. Deleting practice history removes your attempts, transcripts and metrics from your account and your devices. Device recordings and local practice data remain until you clear them, reset the app, remove site data, or delete your account. Permanent account deletion removes your account and associated synced data, but it does not cancel an Apple subscription; subscriptions are managed separately in Apple settings.",
   },
 ];
 
@@ -58,18 +58,18 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
       <section className="vocali-safe-top vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-7 sm:min-h-[860px]">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <VocaliLogo size="xs" variant="mark" />
+            <PublicPageBackButton returnTo={returnTo} />
             <p className="text-base font-semibold text-vocali-teal-deep">
               Privacy
             </p>
           </div>
-          <span className="rounded-full bg-vocali-teal/12 px-4 py-2 text-sm font-semibold text-vocali-teal">
+          <span className="rounded-full bg-vocali-teal/12 px-4 py-2 text-sm font-semibold text-vocali-teal-ink">
             No advertising
           </span>
         </header>
 
         <div className="mt-6">
-          <p className="eyebrow text-vocali-teal">Privacy policy</p>
+          <p className="eyebrow text-vocali-teal-ink">Privacy policy</p>
           <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
             How Vocali handles your data.
           </h1>
@@ -78,7 +78,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
             device, who processes it, and how to remove your information.
           </p>
           <p className="mt-3 text-sm font-medium text-vocali-muted">
-            Last updated: 2 October 2026
+            Last updated: 29 December 2026
           </p>
         </div>
 
@@ -89,12 +89,10 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
             return (
               <section
                 key={section.title}
-                className="rounded-card bg-white p-5 shadow-[0_12px_28px_rgb(7_50_71/0.08)]"
+                className="rounded-card bg-white p-5 shadow-vocali-card"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-                    <Icon className="h-6 w-6" strokeWidth={3} />
-                  </div>
+                  <IconTile icon={Icon} />
                   <div>
                     <h2 className="text-lg font-display text-vocali-teal-deep">
                       {section.title}
@@ -111,7 +109,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
 
         <section className="mt-3 rounded-card bg-vocali-teal-deep p-5 text-white">
           <div className="flex items-start gap-4">
-            <Mail className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" strokeWidth={3} />
+            <Mail className="mt-1 h-6 w-6 shrink-0 text-vocali-orange" />
             <div>
               <h2 className="text-lg font-display">Questions and requests</h2>
               <p className="mt-2 text-sm font-semibold leading-5 text-white/75">

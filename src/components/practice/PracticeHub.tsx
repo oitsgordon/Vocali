@@ -4,22 +4,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
-  Clock3,
+  BriefcaseBusiness,
+  Check,
+  Lightbulb,
   MessageCircle,
-  Mic,
-  Shuffle,
-  Sparkles,
-  UserRound,
+  Smile,
   Zap,
+  type LucideIcon,
 } from "lucide-react";
 import {
-  getCategoryBySlug,
   getCategorySlugForFocus,
   practiceCategories,
   type PracticeCategorySlug,
 } from "@/data/mockChallenges";
 import { useUserPreferences } from "@/lib/useUserPreferences";
-import { setTimerStyle, useTimerStyle } from "@/lib/timerStyle";
 import { navForward } from "@/components/layout/PageTransition";
 import { haptic } from "@/lib/nativeFeel";
 
@@ -27,13 +25,47 @@ const planningTimes = [15, 30, 60] as const;
 const speakingTimes = [30, 60, 90] as const;
 const practicePreferencesKey = "vocali:practice-preferences";
 
-const categoryIcons = {
-  "talk-about-yourself": UserRound,
-  "think-on-the-spot": Zap,
-  "explain-an-idea": Sparkles,
-  "social-situations": MessageCircle,
-  "interview-practice": Mic,
-};
+// Each topic keeps its own colour, so it is easy to find again.
+const topicStyles = {
+  "talk-about-yourself": {
+    icon: Smile,
+    name: "Talk about yourself",
+    row: "bg-[#fff0e4]",
+    tile: "bg-[#ffe0c7] text-[#a84300]",
+    tick: "bg-[#a84300]",
+  },
+  "think-on-the-spot": {
+    icon: Zap,
+    name: "Think on the spot",
+    row: "bg-[#fff6d9]",
+    tile: "bg-[#ffe9a8] text-[#7a5200]",
+    tick: "bg-[#7a5200]",
+  },
+  "explain-an-idea": {
+    icon: Lightbulb,
+    name: "Explain an idea",
+    row: "bg-[#e4f7f5]",
+    tile: "bg-[#c9f0ec] text-[#00635f]",
+    tick: "bg-[#00635f]",
+  },
+  "social-situations": {
+    icon: MessageCircle,
+    name: "Social situations",
+    row: "bg-[#ebf2ff]",
+    tile: "bg-[#d5e4ff] text-[#1f4a9c]",
+    tick: "bg-[#1f4a9c]",
+  },
+  "interview-practice": {
+    icon: BriefcaseBusiness,
+    name: "Interview practice",
+    row: "bg-[#f5edfd]",
+    tile: "bg-[#ebdcfb] text-[#6a35a0]",
+    tick: "bg-[#6a35a0]",
+  },
+} satisfies Record<
+  PracticeCategorySlug,
+  { icon: LucideIcon; name: string; row: string; tile: string; tick: string }
+>;
 
 type PracticeHubProps = {
   initialCategory?: PracticeCategorySlug;
@@ -157,10 +189,6 @@ export function PracticeHub({
       initialSpeakingTime,
     }).speakingTime,
   );
-  const category = useMemo(
-    () => (selectedSlug ? getCategoryBySlug(selectedSlug) : null),
-    [selectedSlug],
-  );
   const sessionUrl = useMemo(() => {
     if (!selectedSlug) {
       return null;
@@ -206,196 +234,134 @@ export function PracticeHub({
   }
 
   return (
-    <div className="vocali-safe-top px-5 pb-8 pt-7">
+    <div className="vocali-safe-top px-5 pb-6 pt-7">
       <header>
-        <p className="eyebrow text-vocali-teal">Practice</p>
-        <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
-          Choose your practice
+        <h1 className="text-4xl font-display leading-[1.05] text-vocali-teal-deep">
+          Practice
         </h1>
+        <p className="mt-1.5 text-base font-medium text-vocali-muted">
+          Pick a topic. You&apos;ll get one prompt.
+        </p>
       </header>
 
-      <div className="mt-6 space-y-3">
+      <div
+        role="group"
+        aria-label="Topic"
+        className="vocali-topic-list mt-4 rounded-card bg-white p-1.5 shadow-vocali-card"
+      >
         {practiceCategories.map((item) => {
-          const Icon = categoryIcons[item.slug];
+          const { icon: Icon, name, row, tile, tick } = topicStyles[item.slug];
           const isSelected = selectedSlug === item.slug;
 
           return (
             <button
               key={item.slug}
+              type="button"
               aria-pressed={isSelected}
-              className={`flex w-full items-center gap-4 rounded-card p-4 text-left shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
-                isSelected
-                  ? "bg-vocali-teal-deep text-white shadow-[0_18px_38px_rgb(7_50_71/0.16)]"
-                  : "bg-white text-vocali-teal-deep"
-              }`}
               onClick={() => {
                 haptic("select");
                 setSelectedSlug(item.slug);
               }}
-              type="button"
+              className={`vocali-topic flex w-full items-center gap-3.5 rounded-control pl-2 pr-3 text-left ${
+                isSelected ? row : ""
+              }`}
             >
               <span
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-control ${
-                  isSelected
-                    ? "bg-white/12 text-vocali-orange"
-                    : "bg-vocali-teal/12 text-vocali-teal"
-                }`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-tile ${tile}`}
               >
-                <Icon className="h-7 w-7" strokeWidth={3} />
+                <Icon aria-hidden="true" className="h-[1.375rem] w-[1.375rem]" />
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-lg font-bold leading-5">
-                  {item.label}
-                </span>
+              <span className="min-w-0 flex-1 text-[1.0625rem] font-bold leading-5 text-vocali-teal-deep">
+                {name}
+              </span>
+              {isSelected ? (
                 <span
-                  className={`mt-1 block text-sm font-bold leading-5 ${
-                    isSelected ? "text-white/72" : "text-vocali-muted"
-                  }`}
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white ${tick}`}
                 >
-                  {item.copy}
+                  <Check aria-hidden="true" className="h-3.5 w-3.5" />
                 </span>
-              </span>
+              ) : null}
             </button>
           );
         })}
       </div>
 
-      <section className="mt-5 space-y-4 rounded-panel bg-white p-5 shadow-vocali-card">
-        <TimeSegmentedControl
-          label="Planning time"
+      <section className="mt-3 space-y-2 rounded-card bg-white py-3 pl-4 pr-3 shadow-vocali-card">
+        <TimeRow
+          label="Plan"
           options={planningTimes}
           selectedValue={selectedPlanningTime}
           onSelect={selectPlanningTime}
         />
-        <div className="h-px bg-vocali-border/55" />
-        <TimeSegmentedControl
-          label="Speaking time"
+        <TimeRow
+          label="Speak"
           options={speakingTimes}
           selectedValue={selectedSpeakingTime}
           onSelect={selectSpeakingTime}
-          variant="orange"
         />
-        <div className="h-px bg-vocali-border/55" />
-        <ChallengeModeToggle />
       </section>
 
-      <section className="mt-5 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
-        <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control bg-white/12 text-vocali-orange">
-            <Shuffle className="h-8 w-8" strokeWidth={3} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-[#8be4dd]">
-              Session preview
-            </p>
-            <h2 className="mt-1 text-2xl font-display leading-7">
-              {category?.label ?? "Choose a prompt type"}
-            </h2>
-          </div>
-        </div>
-
-        <div className="mt-5 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1.5 text-xs font-semibold text-[#8be4dd]">
-            <Clock3 className="h-3.5 w-3.5" />
-            {selectedPlanningTime} sec planning
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-vocali-orange/20 px-3 py-1.5 text-xs font-semibold text-[#ffd0ad]">
-            <Mic className="h-3.5 w-3.5" />
-            {selectedSpeakingTime} sec speaking
-          </span>
-        </div>
-
-        <button
-          className="mt-5 flex h-16 w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta transition disabled:cursor-not-allowed disabled:opacity-55"
-          disabled={!category}
-          onClick={startPractice}
-          type="button"
-        >
-          {category ? "Start practice" : "Choose a category"}
-          <ArrowRight className="h-6 w-6" strokeWidth={3} />
-        </button>
-      </section>
+      <button
+        type="button"
+        disabled={!selectedSlug}
+        onClick={startPractice}
+        className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-5 text-lg font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-55"
+      >
+        {selectedSlug ? "Start" : "Pick a topic"}
+        <ArrowRight aria-hidden="true" className="h-5 w-5" />
+      </button>
     </div>
   );
 }
 
-function TimeSegmentedControl<T extends number>({
+function TimeRow<T extends number>({
   label,
   onSelect,
   options,
   selectedValue,
-  variant = "teal",
 }: {
   label: string;
   onSelect: (value: T) => void;
   options: readonly T[];
   selectedValue: T;
-  variant?: "orange" | "teal";
 }) {
   return (
-    <div>
-      <h2 className="text-base font-display text-vocali-teal-deep">{label}</h2>
-      <div className="mt-3 grid grid-cols-3 gap-2 rounded-control bg-vocali-cream p-1.5">
+    <div
+      role="group"
+      aria-label={`${label} time`}
+      className="flex items-center justify-between gap-4"
+    >
+      <span className="text-base font-semibold text-vocali-teal-deep">{label}</span>
+      <div className="grid w-60 grid-cols-3 rounded-control bg-vocali-cream">
         {options.map((time) => {
           const isSelected = selectedValue === time;
 
           return (
+            // The button fills the 44px row; only the chip inside is smaller.
             <button
               key={time}
-              aria-pressed={isSelected}
-              className={`flex h-11 items-center justify-center rounded-control text-sm font-bold transition ${
-                isSelected
-                  ? variant === "orange"
-                    ? "bg-vocali-orange text-white shadow-[0_10px_20px_rgb(255_122_26/0.2)]"
-                    : "bg-vocali-teal text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
-                  : "text-vocali-muted"
-              }`}
-              onClick={() => onSelect(time)}
               type="button"
+              aria-label={`${time} seconds`}
+              aria-pressed={isSelected}
+              onClick={() => {
+                haptic("select");
+                onSelect(time);
+              }}
+              className="h-11 p-1 text-sm font-bold"
             >
-              {time} sec
+              <span
+                className={`flex h-full items-center justify-center rounded-tile transition-colors ${
+                  isSelected
+                    ? "bg-white text-vocali-teal-deep shadow-[0_2px_8px_rgb(7_50_71/0.12)]"
+                    : "text-vocali-muted"
+                }`}
+              >
+                {time}s
+              </span>
             </button>
           );
         })}
       </div>
     </div>
-  );
-}
-
-function ChallengeModeToggle() {
-  const timerStyle = useTimerStyle();
-  const isChallenge = timerStyle === "challenge";
-
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={isChallenge}
-      onClick={() => setTimerStyle(isChallenge ? "soft" : "challenge")}
-      className="flex w-full items-center gap-4 text-left"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block text-base font-semibold text-vocali-teal-deep">
-          Challenge mode
-        </span>
-        <span className="mt-0.5 block text-sm font-bold leading-5 text-vocali-muted">
-          {isChallenge
-            ? "Big countdown numbers while you plan and speak."
-            : "Off: a calm ring, no ticking numbers."}
-        </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
-          isChallenge ? "bg-vocali-orange" : "bg-vocali-border"
-        }`}
-      >
-        <span
-          className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgb(7_50_71/0.2)] transition-[left] ${
-            isChallenge ? "left-7" : "left-1"
-          }`}
-        />
-      </span>
-    </button>
   );
 }

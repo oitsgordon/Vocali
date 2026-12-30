@@ -9,7 +9,6 @@ export type PracticeCategorySlug =
   | "interview-practice";
 
 export type PracticeCategory = {
-  copy: string;
   label: PromptCategory;
   slug: PracticeCategorySlug;
 };
@@ -18,27 +17,22 @@ export const practiceCategories: PracticeCategory[] = [
   {
     slug: "talk-about-yourself",
     label: "Talk About Yourself",
-    copy: "Share thoughts, stories, and opinions more naturally.",
   },
   {
     slug: "think-on-the-spot",
     label: "Think On The Spot",
-    copy: "Answer random prompts without overthinking.",
   },
   {
     slug: "explain-an-idea",
     label: "Explain An Idea",
-    copy: "Make everyday ideas clear and interesting.",
   },
   {
     slug: "social-situations",
     label: "Social Situations",
-    copy: "Build confidence for conversations and small talk.",
   },
   {
     slug: "interview-practice",
     label: "Interview Practice",
-    copy: "Prepare clear answers for jobs and internships.",
   },
 ];
 
@@ -865,10 +859,16 @@ export function getChallengesByCategory(slug: string | undefined) {
   );
 }
 
-export function getRandomChallenge(categorySlug?: string) {
-  const pool = categorySlug
+/** Picks a prompt, skipping recently practised ones while others are left. */
+export function getRandomChallenge(
+  categorySlug?: string,
+  recentIds: readonly string[] = [],
+) {
+  const allPrompts = categorySlug
     ? getChallengesByCategory(categorySlug)
     : mockChallenges.filter((challenge) => !isOnboardingChallenge(challenge));
+  const freshPrompts = allPrompts.filter(({ id }) => !recentIds.includes(id));
+  const pool = freshPrompts.length > 0 ? freshPrompts : allPrompts;
   const index = Math.floor(Math.random() * pool.length);
   return pool[index] ?? mockChallenges[0];
 }

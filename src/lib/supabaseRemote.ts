@@ -112,6 +112,39 @@ export async function syncPracticeAttempts(
   return { ok: true, error: null };
 }
 
+const historyClearedKey = "history_cleared_at";
+
+/**
+ * Deletes all of the account's attempts. The time is kept on the account so
+ * the person's other devices drop their old copies instead of uploading them.
+ */
+export async function deleteRemoteAttempts(userId: string) {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ok: false };
+
+  const { error: markError } = await supabase.auth.updateUser({
+    data: { [historyClearedKey]: new Date().toISOString() },
+  });
+  if (markError) return { ok: false };
+
+  const { error } = await supabase
+    .from("practice_attempts")
+    .delete()
+    .eq("user_id", userId);
+  return { ok: !error };
+}
+
+/** When the account's history was last deleted, or null if it never was. */
+export async function fetchHistoryClearedAt() {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { clearedAt: null, error: "Sign in to load attempts." };
+
+  const { data, error } = await supabase.auth.getUser();
+  if (error) return { clearedAt: null, error: error.message };
+  const value: unknown = data.user.user_metadata?.[historyClearedKey];
+  return { clearedAt: typeof value === "string" ? value : null, error: null };
+}
+
 export async function fetchRemoteAttempts(userId = activeUserId) {
   const supabase = getSupabaseClient();
 

@@ -1,9 +1,10 @@
 "use client";
 
+import { IconTile } from "@/components/shared/IconTile";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Check,
+  ChevronRight,
   CreditCard,
   Crown,
   HardDrive,
@@ -19,16 +20,19 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { BackButton } from "@/components/layout/BackButton";
 import { ScreenFrame } from "@/components/layout/ScreenFrame";
+import { ToggleRow } from "@/components/shared/ToggleRow";
 import { BottomSheet } from "@/components/shared/BottomSheet";
-import { canUseHaptics, confirmWithActionSheet, hapticsEnabled, setHapticsEnabled } from "@/lib/nativeFeel";
+import { haptic, canUseHaptics, confirmWithActionSheet, hapticsEnabled, setHapticsEnabled } from "@/lib/nativeFeel";
 import { SubscriptionControls } from "@/components/subscriptions/SubscriptionControls";
 import { deleteAccount, signOut, useAuth } from "@/lib/authStore";
 import { clearAllLocalVocaliData } from "@/lib/localDataCleanup";
-import { clearAttempts } from "@/lib/attemptStorage";
+import { deletePracticeHistory } from "@/lib/practiceHistory";
 import { clearRecordings } from "@/lib/recordingStorage";
 import { useRevenueCat } from "@/lib/revenueCat";
 import { subscriptionStatus } from "@/lib/subscriptionPresentation";
+import { setTimerStyle, useTimerStyle } from "@/lib/timerStyle";
 import { useUserPreferences } from "@/lib/useUserPreferences";
 import {
   dailyGoalOptions,
@@ -53,39 +57,44 @@ export default function SettingsPage() {
     preferences: storedPreferences,
     savePreferences,
   } = useUserPreferences();
-  const preferencesKey = hasLoadedPreferences
-    ? `${storedPreferences.displayName}-${storedPreferences.focusArea}-${storedPreferences.dailyGoal}`
-    : "loading";
 
   return (
     <SettingsContent
-      key={preferencesKey}
-      initialPreferences={storedPreferences}
+      key={hasLoadedPreferences ? "loaded" : "loading"}
+      storedPreferences={storedPreferences}
       savePreferences={savePreferences}
     />
   );
 }
 
 function SettingsContent({
-  initialPreferences,
+  storedPreferences,
   savePreferences,
 }: {
-  initialPreferences: UserPreferences;
+  storedPreferences: UserPreferences;
   savePreferences: (preferences: UserPreferences) => boolean;
 }) {
   const auth = useAuth();
   const revenueCat = useRevenueCat();
   const [message, setMessage] = useState<LocalDataMessage | null>(null);
   const [isClearing, setIsClearing] = useState(false);
+  const [isDeletingHistory, setIsDeletingHistory] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [savePreferenceStatus, setSavePreferenceStatus] =
     useState<SavePreferenceStatus>("idle");
+  const [preferenceError, setPreferenceError] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<UserPreferences>(
-    initialPreferences,
+    storedPreferences,
   );
+  // Show changes synced from another device, unless there are unsaved edits.
+  const [lastStored, setLastStored] = useState(storedPreferences);
+  if (lastStored !== storedPreferences) {
+    setLastStored(storedPreferences);
+    if (preferences === lastStored) setPreferences(storedPreferences);
+  }
 
   const [pendingConfirmation, setPendingConfirmation] =
     useState<PendingConfirmation | null>(null);
@@ -110,19 +119,26 @@ function SettingsContent({
 
   function handleClearAttempts() {
     void askToConfirm({
-      title: "Clear practice history?",
-      body: "Removes history on this device. Replays stay.",
-      actionLabel: "Clear history",
-      onConfirm: clearAttemptsNow,
+      title: "Delete practice history?",
+      body: "Permanently deletes your attempts, transcripts and replays from your account and every device. Your streak starts again. This can't be undone.",
+      actionLabel: "Delete history",
+      onConfirm: deleteHistoryNow,
     });
   }
 
-  function clearAttemptsNow() {
-    clearAttempts();
-    setMessage({
-      tone: "success",
-      text: "Practice history cleared from this device.",
-    });
+  async function deleteHistoryNow() {
+    setMessage(null);
+    setIsDeletingHistory(true);
+    const result = await deletePracticeHistory(auth.user?.id ?? null);
+    setIsDeletingHistory(false);
+    haptic(result === "failed" ? "error" : "success");
+    setMessage(
+      result === "failed"
+        ? { tone: "warning", text: "Couldn't delete your history. Check your connection and try again." }
+        : result === "deleted"
+          ? { tone: "success", text: "Practice history deleted." }
+          : { tone: "warning", text: "History deleted, but some replays on this device couldn't be removed." },
+    );
   }
 
   function handleClearRecordings() {
@@ -151,29 +167,26 @@ function SettingsContent({
       return;
     }
 
+    setPreferenceError(null);
     setSavePreferenceStatus("saving");
     const didSave = savePreferences(preferences);
     if (didSave) {
+      haptic("success");
       setSavePreferenceStatus("saved");
       window.setTimeout(() => {
         setSavePreferenceStatus("idle");
       }, 1600);
     } else {
+      haptic("error");
       setSavePreferenceStatus("idle");
+      setPreferenceError("Couldn't save your preferences. Try again.");
     }
-
-    setMessage({
-      tone: didSave ? "success" : "warning",
-      text: didSave
-        ? "Preferences saved."
-        : "Couldn't save your preferences.",
-    });
   }
 
   function handleResetAll() {
     void askToConfirm({
       title: "Reset Vocali on this device?",
-      body: "Clears history, replays and preferences on this device. Your account stays.",
+      body: "Clears history, replays and preferences on this device. Your account stays, and synced history comes back next time Vocali opens.",
       actionLabel: "Reset device data",
       onConfirm: resetAllNow,
     });
@@ -229,43 +242,20 @@ function SettingsContent({
       <ScreenFrame>
         <section className="vocali-safe-top vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-7 sm:min-h-[860px]">
         <header className="flex items-center justify-between">
-          <Link
-            href="/profile"
-            transitionTypes={navBack}
-            data-swipe-back
-            className="flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]"
-            aria-label="Back to profile"
-          >
-            <ArrowLeft className="h-5 w-5" strokeWidth={3} />
-          </Link>
+          <BackButton href="/profile" label="Back to profile" />
           <p className="text-base font-semibold text-vocali-teal-deep">Settings</p>
           <div className="h-11 w-11" />
         </header>
 
         <div className="mt-6">
-          <p className="eyebrow text-vocali-teal">Settings</p>
-          <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
+          <h1 className="text-4xl font-display leading-[1.05] text-vocali-teal-deep">
             Personalise Vocali.
           </h1>
         </div>
 
-        {message ? (
-          <div
-            className={`mt-5 rounded-control p-4 text-sm font-semibold ${
-              message.tone === "success"
-                ? "bg-vocali-teal/12 text-vocali-teal"
-                : "bg-vocali-orange/12 text-vocali-orange"
-            }`}
-          >
-            {message.text}
-          </div>
-        ) : null}
-
         <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-              <Pencil className="h-6 w-6" strokeWidth={3} />
-            </div>
+            <IconTile icon={Pencil} />
             <div>
               <h2 className="text-xl font-display text-vocali-teal-deep">
                 Personalisation
@@ -280,7 +270,12 @@ function SettingsContent({
               </span>
               <input
                 type="text"
-                value={preferences.displayName}
+                value={
+                  preferences.displayName === defaultUserPreferences.displayName
+                    ? ""
+                    : preferences.displayName
+                }
+                placeholder="Your name"
                 onChange={(event) =>
                   setPreferences((current) => ({
                     ...current,
@@ -314,14 +309,14 @@ function SettingsContent({
               type="button"
               onClick={handleSavePreferences}
               disabled={savePreferenceStatus !== "idle"}
-              className={`flex h-14 w-full items-center justify-center gap-2 rounded-control px-5 text-base font-semibold text-white shadow-[0_12px_24px_rgb(255_122_26/0.24)] transition disabled:cursor-not-allowed ${
+              className={`flex h-14 w-full items-center justify-center gap-2 rounded-control px-5 text-base transition disabled:cursor-not-allowed ${
                 savePreferenceStatus === "saved"
-                  ? "bg-vocali-teal shadow-[0_12px_24px_rgb(0_167_165/0.2)]"
-                  : "bg-vocali-orange disabled:opacity-85"
+                  ? "bg-vocali-teal-ink font-black text-white"
+                  : "bg-vocali-orange font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-85"
               }`}
             >
               {savePreferenceStatus === "saved" ? (
-                <Check className="h-5 w-5" strokeWidth={4} />
+                <Check className="h-5 w-5" />
               ) : null}
               {savePreferenceStatus === "saving"
                 ? "Saving..."
@@ -330,19 +325,23 @@ function SettingsContent({
                   : "Save preferences"}
             </button>
             {savePreferenceStatus === "saved" ? (
-              <p className="text-center text-sm font-semibold text-vocali-teal">
-                Preferences saved on this device.
+              <p role="status" className="text-center text-sm font-semibold text-vocali-teal-ink">
+                Preferences saved.
               </p>
             ) : null}
+            {preferenceError ? (
+              <p role="alert" className="text-center text-sm font-semibold text-vocali-danger">
+                {preferenceError}
+              </p>
+            ) : null}
+            <ChallengeModeToggle />
             <HapticsToggle />
           </div>
         </section>
 
         <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-              <Crown className="h-6 w-6" strokeWidth={2.75} />
-            </div>
+            <IconTile icon={Crown} />
             <div>
               <h2 className="text-xl font-display text-vocali-teal-deep">
                 Subscription
@@ -366,9 +365,7 @@ function SettingsContent({
 
         <section className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-              <ShieldCheck className="h-6 w-6" strokeWidth={2.75} />
-            </div>
+            <IconTile icon={ShieldCheck} />
             <div>
               <h2 className="text-xl font-display text-vocali-teal-deep">
                 Account and privacy
@@ -398,15 +395,14 @@ function SettingsContent({
                 setDeleteError(null);
                 setIsDeleteDialogOpen(true);
               }}
-              className="flex w-full items-center justify-between gap-4 rounded-control bg-vocali-orange/10 px-4 py-3 text-left"
+              className="flex w-full items-center justify-between gap-4 rounded-control bg-vocali-danger/10 px-4 py-3 text-left"
             >
               <div className="flex items-center gap-3">
                 <UserRoundX
-                  className="h-5 w-5 shrink-0 text-vocali-orange"
-                  strokeWidth={3}
+                  className="h-5 w-5 shrink-0 text-vocali-danger"
                 />
                 <div>
-                  <p className="text-sm font-semibold text-vocali-orange">
+                  <p className="text-sm font-semibold text-vocali-danger">
                     Delete account permanently
                   </p>
                   <p className="mt-1 text-xs font-medium leading-4 text-vocali-muted">
@@ -414,51 +410,65 @@ function SettingsContent({
                   </p>
                 </div>
               </div>
-              <ChevronRightIcon />
+              <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-vocali-teal-ink" />
             </button>
           </div>
         </section>
 
         <details className="mt-6 rounded-panel bg-white p-5 shadow-vocali-card">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-vocali-teal/12 text-vocali-teal">
-              <HardDrive className="h-6 w-6" strokeWidth={2.75} />
-            </div>
+            <IconTile icon={HardDrive} />
             <div className="min-w-0 flex-1">
               <h2 className="text-xl font-display text-vocali-teal-deep">
-                Data on this device
+                Your practice data
               </h2>
               <p className="text-sm font-medium text-vocali-muted">
-                Advanced. Tap to show.
+                Delete history, replays or device data.
               </p>
             </div>
-            <ChevronRightIcon />
+            <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-vocali-teal-ink" />
           </summary>
 
           <div className="mt-5 space-y-3">
             <SettingsAction
+              disabled={isClearing || isDeletingHistory}
               icon={History}
-              label="Clear practice history"
+              label={isDeletingHistory ? "Deleting history..." : "Delete practice history"}
               onClick={handleClearAttempts}
             />
             <SettingsAction
-              disabled={isClearing}
+              disabled={isClearing || isDeletingHistory}
               icon={Volume2}
               label="Clear saved replays"
               onClick={handleClearRecordings}
             />
             <SettingsAction
-              disabled={isClearing}
+              disabled={isClearing || isDeletingHistory}
               icon={Trash2}
               label={isClearing ? "Resetting..." : "Reset Vocali on this device"}
               onClick={handleResetAll}
             />
+            {message ? (
+              <p
+                role="status"
+                className={`rounded-control p-4 text-sm font-semibold ${
+                  message.tone === "success"
+                    ? "bg-vocali-teal/12 text-vocali-teal-deep"
+                    : "bg-vocali-danger/10 text-vocali-danger"
+                }`}
+              >
+                {message.text}
+              </p>
+            ) : null}
           </div>
         </details>
 
         <Link
           href="/profile"
-          className="mt-auto flex h-16 w-full items-center justify-center gap-3 text-base font-semibold text-vocali-teal"
+          scroll={false}
+          transitionTypes={navBack}
+          data-nav-back
+          className="mt-auto flex h-16 w-full items-center justify-center gap-3 text-base font-semibold text-vocali-teal-ink"
         >
           Back to profile
         </Link>
@@ -482,7 +492,7 @@ function SettingsContent({
           >
             <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold text-vocali-orange">
+                  <p className="text-sm font-semibold text-vocali-danger">
                     Permanent action
                   </p>
                   <h2
@@ -496,10 +506,10 @@ function SettingsContent({
                   type="button"
                   onClick={() => setIsDeleteDialogOpen(false)}
                   disabled={isDeletingAccount}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-vocali-cream text-vocali-teal-deep disabled:opacity-50"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-vocali-cream text-vocali-teal-deep disabled:opacity-50"
                   aria-label="Close account deletion confirmation"
                 >
-                  <X className="h-5 w-5" strokeWidth={3} />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
               <p className="mt-4 text-sm font-medium leading-6 text-vocali-muted">
@@ -514,7 +524,7 @@ function SettingsContent({
                   href="https://apps.apple.com/account/subscriptions"
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 inline-flex min-h-8 items-center text-sm font-semibold text-vocali-teal underline underline-offset-4"
+                  className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-vocali-teal-ink underline underline-offset-4"
                 >
                   Manage Apple subscription
                 </a>
@@ -529,7 +539,7 @@ function SettingsContent({
                   }
                   autoComplete="off"
                   placeholder="DELETE"
-                  className="h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-semibold text-vocali-teal-deep outline-none focus:border-vocali-orange"
+                  className="h-12 w-full rounded-control border-2 border-vocali-border bg-vocali-cream px-4 text-base font-semibold text-vocali-teal-deep outline-none focus:border-vocali-danger"
                 />
               </label>
               {deleteError ? <p role="alert" className="mt-3 text-sm font-bold leading-5 text-vocali-teal-deep">{deleteError}</p> : null}
@@ -539,9 +549,9 @@ function SettingsContent({
                 disabled={
                   deleteConfirmation !== "DELETE" || isDeletingAccount
                 }
-                className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-4 text-base font-black text-white disabled:opacity-45"
+                className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-vocali-danger px-4 text-base font-black text-white disabled:opacity-45"
               >
-                <Trash2 className="h-5 w-5" strokeWidth={3} />
+                <Trash2 className="h-5 w-5" />
                 {isDeletingAccount
                   ? "Deleting account..."
                   : "Delete account permanently"}
@@ -576,10 +586,10 @@ function SettingsLink({
       className="flex w-full items-center justify-between gap-4 rounded-control bg-vocali-cream px-4 py-3 text-left"
     >
       <div className="flex items-center gap-3">
-        <Icon className="h-5 w-5 shrink-0 text-vocali-teal" strokeWidth={3} />
+        <Icon className="h-5 w-5 shrink-0 text-vocali-teal-ink" />
         <p className="text-sm font-semibold text-vocali-teal-deep">{label}</p>
       </div>
-      <ChevronRightIcon />
+      <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-vocali-teal-ink" />
     </Link>
   );
 }
@@ -607,16 +617,19 @@ function PreferenceChoices<T extends FocusArea | DailyGoal>({
               key={option}
               type="button"
               aria-pressed={isSelected}
-              onClick={() => onSelect(option)}
+              onClick={() => {
+                haptic("select");
+                onSelect(option);
+              }}
               className={`flex min-h-11 w-full items-center justify-between rounded-control px-4 py-3 text-left text-sm font-bold transition ${
                 isSelected
-                  ? "bg-vocali-teal text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
+                  ? "bg-vocali-teal-ink text-white shadow-[0_10px_20px_rgb(0_167_165/0.16)]"
                   : "bg-vocali-cream text-vocali-muted"
               }`}
             >
               {option}
               {isSelected ? (
-                <Check className="h-4 w-4 shrink-0" strokeWidth={4} />
+                <Check className="h-4 w-4 shrink-0" />
               ) : null}
             </button>
           );
@@ -641,23 +654,13 @@ function SettingsAction({
     >
       <div className="flex items-center gap-3">
         <Icon
-          className="h-5 w-5 shrink-0 text-vocali-teal"
-          strokeWidth={3}
+          className="h-5 w-5 shrink-0 text-vocali-teal-ink"
         />
         <div>
           <p className="text-sm font-semibold text-vocali-teal-deep">{label}</p>
         </div>
       </div>
-      <ChevronRightIcon />
     </button>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-vocali-teal">
-      <ArrowLeft className="h-4 w-4 rotate-180" strokeWidth={3} />
-    </span>
   );
 }
 
@@ -702,14 +705,14 @@ function ConfirmDialog({
             <button
               type="button"
               onClick={close}
-              className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-base font-semibold text-vocali-teal"
+              className="flex h-12 items-center justify-center rounded-control border-2 border-vocali-teal-ink bg-white text-base font-semibold text-vocali-teal-ink"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={onConfirm}
-              className="flex h-12 items-center justify-center rounded-control bg-vocali-orange text-base font-black text-white"
+              className="flex h-12 items-center justify-center rounded-control bg-vocali-danger text-base font-black text-white"
             >
               {confirmation.actionLabel}
             </button>
@@ -717,6 +720,23 @@ function ConfirmDialog({
         </>
       )}
     </BottomSheet>
+  );
+}
+
+function ChallengeModeToggle() {
+  const isChallenge = useTimerStyle() === "challenge";
+
+  return (
+    <ToggleRow
+      label="Challenge mode"
+      description={
+        isChallenge
+          ? "Big countdown numbers, and recording starts by itself."
+          : "Off: a calm ring, and you choose when to start."
+      }
+      isOn={isChallenge}
+      onChange={(isOn) => setTimerStyle(isOn ? "challenge" : "soft")}
+    />
   );
 }
 
@@ -735,31 +755,13 @@ function HapticsToggle() {
   if (!isAvailable) return null;
 
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={isOn}
-      onClick={() => {
-        setHapticsEnabled(!isOn);
-        setIsOn(!isOn);
+    <ToggleRow
+      label="Haptics"
+      isOn={isOn}
+      onChange={(next) => {
+        setHapticsEnabled(next);
+        setIsOn(next);
       }}
-      className="flex w-full items-center gap-4 text-left"
-    >
-      <span className="min-w-0 flex-1 text-base font-semibold text-vocali-teal-deep">
-        Haptics
-      </span>
-      <span
-        aria-hidden="true"
-        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
-          isOn ? "bg-vocali-teal" : "bg-vocali-border"
-        }`}
-      >
-        <span
-          className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgb(7_50_71/0.2)] transition-[left] ${
-            isOn ? "left-7" : "left-1"
-          }`}
-        />
-      </span>
-    </button>
+    />
   );
 }

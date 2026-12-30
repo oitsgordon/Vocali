@@ -2,6 +2,17 @@
 export const migrationKeyPrefix = "vocali:supabase-migration:v1:";
 let owner: string | null = null;
 
+/** True once anyone has signed in and synced on this device. */
+export function hasSignedInBefore() {
+  try {
+    return Object.keys(window.localStorage).some((key) =>
+      key.startsWith(migrationKeyPrefix),
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function accountKey(base: string) {
   return owner ? base + ":" + owner : base;
 }

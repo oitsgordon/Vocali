@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Mic, Trophy, UserRound } from "lucide-react";
+import { haptic } from "@/lib/nativeFeel";
 import { navTab } from "@/components/layout/PageTransition";
 
 const items = [
@@ -32,20 +33,23 @@ export function BottomNav() {
               key={item.label}
               href={item.href}
               transitionTypes={navTab}
+              onClick={() => {
+                if (!isActive) haptic("select");
+              }}
               aria-current={isActive ? "page" : undefined}
               className={
                 isActive
-                  ? "flex flex-col items-center gap-1 rounded-control text-vocali-teal"
-                  : "flex flex-col items-center gap-1 rounded-control text-[#8a857d]"
+                  ? "flex flex-col items-center gap-1 rounded-control text-vocali-teal-ink"
+                  : "flex flex-col items-center gap-1 rounded-control text-[#6b675f]"
               }
             >
-              <Icon className="h-7 w-7" strokeWidth={isActive ? 3 : 2.5} />
+              <Icon className="h-6 w-6" />
               <span className="text-xs font-semibold">{item.label}</span>
               <span
                 className={
                   isActive
-                    ? "h-1 w-8 rounded-full bg-vocali-teal"
-                    : "h-1 w-8 rounded-full bg-transparent"
+                    ? "h-1 w-6 rounded-full bg-vocali-teal-ink"
+                    : "h-1 w-6 rounded-full bg-transparent"
                 }
               />
             </Link>

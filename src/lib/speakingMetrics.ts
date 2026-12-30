@@ -4,16 +4,81 @@ import type {
   SpeakingMetrics,
 } from "@/lib/types";
 
-const fillerPhrases: FillerBreakdownItem[] = [
-  { phrase: "um", count: 0 },
-  { phrase: "uh", count: 0 },
-  { phrase: "like", count: 0 },
-  { phrase: "you know", count: 0 },
-  { phrase: "basically", count: 0 },
-  { phrase: "actually", count: 0 },
-  { phrase: "kind of", count: 0 },
-  { phrase: "sort of", count: 0 },
-  { phrase: "I mean", count: 0 },
+type SpokenWord = {
+  text: string;
+  /** A comma, full stop or dash sits right before or after the word. */
+  pauseBefore: boolean;
+  pauseAfter: boolean;
+};
+
+type FillerRule = {
+  phrase: string;
+  words: string[];
+  /** Decides from the surrounding words whether this use is really a filler. */
+  isFiller?: (context: {
+    pauseBefore: boolean;
+    pauseAfter: boolean;
+    previous: string;
+    next: string;
+  }) => boolean;
+};
+
+const hesitations = /^(?:u+m+|u+h+|er+m*)$/;
+const emphasisWords = new Set(
+  "very really so no yes yeah had that ha bye never much many way far".split(" "),
+);
+const joiningWords = new Set(["and", "but", "so", "or", "because", "just", ""]);
+// "a kind of music", "the same sort of thing": a real noun, not a filler.
+const nounLeadIns = new Set(
+  "a an the this that what some any every each which one same different right wrong new only another other best favourite favorite of my your his her their our".split(" "),
+);
+const knowLeadIns = new Set(
+  "do did if as that what when how would should let than because".split(" "),
+);
+const meanLeadIns = new Set("what that if do did when know see".split(" "));
+
+function isFillerWord(word: string) {
+  return hesitations.test(word) || ["like", "actually", "basically"].includes(word);
+}
+
+// Some words are only fillers in some sentences: "I like football" is not one,
+// "it was, like, great" is. When unsure, don't count it.
+const fillerRules: FillerRule[] = [
+  {
+    phrase: "like",
+    words: ["like"],
+    isFiller: ({ pauseBefore, pauseAfter, previous, next }) =>
+      (pauseAfter && (pauseBefore || joiningWords.has(previous))) ||
+      isFillerWord(next),
+  },
+  {
+    phrase: "you know",
+    words: ["you", "know"],
+    isFiller: ({ pauseAfter, previous }) =>
+      pauseAfter && !knowLeadIns.has(previous),
+  },
+  { phrase: "basically", words: ["basically"] },
+  {
+    phrase: "actually",
+    words: ["actually"],
+    isFiller: ({ pauseBefore, pauseAfter, previous }) =>
+      (pauseBefore && pauseAfter && previous !== "") || isFillerWord(previous),
+  },
+  {
+    phrase: "kind of",
+    words: ["kind", "of"],
+    isFiller: ({ previous }) => !nounLeadIns.has(previous),
+  },
+  {
+    phrase: "sort of",
+    words: ["sort", "of"],
+    isFiller: ({ previous }) => !nounLeadIns.has(previous),
+  },
+  {
+    phrase: "I mean",
+    words: ["i", "mean"],
+    isFiller: ({ previous }) => !meanLeadIns.has(previous),
+  },
 ];
 
 const repeatedPhraseStarts = [
@@ -32,15 +97,6 @@ function getWords(transcript: string) {
   );
 }
 
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function countPhrase(text: string, phrase: string) {
-  const pattern = new RegExp(`\\b${escapeRegExp(phrase)}\\b`, "gi");
-  return text.match(pattern)?.length ?? 0;
-}
-
 function getTopItems<T extends { count: number }>(items: T[], limit: number) {
   return items
     .filter((item) => item.count > 0)
@@ -48,14 +104,49 @@ function getTopItems<T extends { count: number }>(items: T[], limit: number) {
     .slice(0, limit);
 }
 
-function getFillerBreakdown(transcript: string) {
-  return getTopItems(
-    fillerPhrases.map((item) => ({
-      phrase: item.phrase,
-      count: countPhrase(transcript, item.phrase),
-    })),
-    3,
+function getSpokenWords(transcript: string): SpokenWord[] {
+  const matches = Array.from(
+    transcript
+      .toLowerCase()
+      .replaceAll("’", "'")
+      .matchAll(/([^\p{L}\p{N}]*)([\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)?)/gu),
   );
+  const isPause = (gap: string | undefined) => /[,.;:!?…–—-]/.test(gap ?? "");
+  const lastMatch = matches[matches.length - 1];
+  const ending = lastMatch
+    ? transcript.slice(lastMatch.index + lastMatch[0].length)
+    : "";
+
+  return matches.map((match, index) => ({
+    text: match[2],
+    pauseBefore: index === 0 || isPause(match[1]),
+    pauseAfter: isPause(matches[index + 1]?.[1] ?? ending),
+  }));
+}
+
+function getFillerCounts(transcript: string): FillerBreakdownItem[] {
+  const spoken = getSpokenWords(transcript);
+  const count = (rule: FillerRule) =>
+    spoken.filter((first, index) => {
+      if (!rule.words.every((word, offset) => spoken[index + offset]?.text === word)) {
+        return false;
+      }
+      const last = spoken[index + rule.words.length - 1];
+      return (
+        rule.isFiller?.({
+          pauseBefore: first.pauseBefore,
+          pauseAfter: last.pauseAfter,
+          previous: spoken[index - 1]?.text ?? "",
+          next: spoken[index + rule.words.length]?.text ?? "",
+        }) ?? true
+      );
+    }).length;
+
+  return [
+    { phrase: "um", count: spoken.filter(({ text }) => /^(?:u+m+|er+m+)$/.test(text)).length },
+    { phrase: "uh", count: spoken.filter(({ text }) => /^(?:u+h+|er+)$/.test(text)).length },
+    ...fillerRules.map((rule) => ({ phrase: rule.phrase, count: count(rule) })),
+  ];
 }
 
 function getAdjacentRepeatBreakdown(words: string[]) {
@@ -66,7 +157,12 @@ function getAdjacentRepeatBreakdown(words: string[]) {
       return;
     }
 
-    if (word !== words[index - 1]) {
+    // "Very very good" is emphasis, and "um um" already counts as a filler.
+    if (
+      word !== words[index - 1] ||
+      emphasisWords.has(word) ||
+      hesitations.test(word)
+    ) {
       return;
     }
 
@@ -83,33 +179,33 @@ function getAdjacentRepeatBreakdown(words: string[]) {
   );
 }
 
-function getRepeatedStartBreakdown(transcript: string) {
+/** "I think, I think it's" is a restart. "I think" in two sentences is not. */
+function getRepeatedStartBreakdown(words: string[]) {
+  const spoken = words.filter((word) => !hesitations.test(word));
+
   return repeatedPhraseStarts.flatMap((phrase): RepetitionBreakdownItem[] => {
-    const count = countPhrase(transcript, phrase);
+    const parts = phrase.split(" ");
+    const startsAt = (index: number) =>
+      parts.every((part, offset) => spoken[index + offset] === part);
+    const restarts = spoken.filter(
+      (_, index) => startsAt(index) && startsAt(index + parts.length),
+    ).length;
 
-    if (count <= 1) {
-      return [];
-    }
-
-    return [
-      {
-        phrase,
-        count,
-        type: "repeated_start",
-      },
-    ];
+    return restarts > 0
+      ? [{ phrase, count: restarts + 1, type: "repeated_start" }]
+      : [];
   });
 }
 
-function getRepetitionBreakdown(words: string[], transcript: string) {
+function getRepetitionBreakdown(words: string[]) {
   return getTopItems(
-    [...getAdjacentRepeatBreakdown(words), ...getRepeatedStartBreakdown(transcript)],
+    [...getAdjacentRepeatBreakdown(words), ...getRepeatedStartBreakdown(words)],
     2,
   );
 }
 
-function countFillers(fillerBreakdown: FillerBreakdownItem[]) {
-  return fillerBreakdown.reduce((total, item) => total + item.count, 0);
+function countFillers(fillerCounts: FillerBreakdownItem[]) {
+  return fillerCounts.reduce((total, item) => total + item.count, 0);
 }
 
 function countRepetition(repetitionBreakdown: RepetitionBreakdownItem[]) {
@@ -178,9 +274,11 @@ export function calculateSpeakingMetrics({
   );
   const wordCount = words.length;
   const wordsPerMinute = Math.round(wordCount / (durationSeconds / 60));
-  const fillerBreakdown = getFillerBreakdown(transcript);
-  const repetitionBreakdown = getRepetitionBreakdown(words, transcript);
-  const fillerWordCount = countFillers(fillerBreakdown);
+  const fillerCounts = getFillerCounts(transcript);
+  // The total covers every filler; the breakdown only names the top three.
+  const fillerBreakdown = getTopItems(fillerCounts, 3);
+  const repetitionBreakdown = getRepetitionBreakdown(words);
+  const fillerWordCount = countFillers(fillerCounts);
   const repetitionCount = countRepetition(repetitionBreakdown);
   const paceLabel = getPaceLabel(wordCount, durationSeconds, wordsPerMinute);
   const fillerLabel = getFillerLabel(fillerWordCount);

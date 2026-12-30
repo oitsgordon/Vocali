@@ -1,248 +1,42 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
-import {
-  ArrowLeft,
-  Clock3,
-  Mic,
-  RotateCcw,
-  Send,
-  Square,
-} from "lucide-react";
-import { Celebration } from "@/components/brand/Celebration";
-import { Mascot } from "@/components/brand/Mascot";
-import { VocaliLogo } from "@/components/brand/VocaliLogo";
-import { BottomSheet } from "@/components/shared/BottomSheet";
-import { ExpandableTranscript } from "@/components/shared/ExpandableTranscript";
+import { mockChallenges } from "@/data/mockChallenges";
+import { getMicrophoneAccessHelp } from "@/lib/microphoneAccess";
+import { getAttempts } from "@/lib/attemptStorage";
+import { markBackTo } from "@/lib/scrollMemory";
+import type { SavedPracticeAttempt } from "@/lib/practiceAttempt";
+import { navBack } from "@/components/layout/PageTransition";
+import { millisecondsPerSecond, useSmoothCountdown } from "./session/useSmoothCountdown";
+import { transcriptionFallbackMessage, requestTranscription } from "./session/requestTranscription";
+import { recordingFailedMessage, recordingSaveFailedMessage, logRecordingEvent, getSupportedRecorderMimeType } from "./session/recording";
+import { LeaveAttemptDialog } from "./session/LeaveAttemptDialog";
+import { countdownDuration, ShuffleView, PlanningView, MicrophoneSetupView, CountdownView } from "./session/PrepViews";
+import { useKeepAwake } from "./session/useKeepAwake";
+import { SpeakingView } from "./session/SpeakingView";
+import { TranscribingView, FeedbackView } from "./session/FeedbackView";
+import type { Challenge, SpeakingMetrics, TranscriptStatus } from "@/lib/types";
+import type { ReactNode } from "react";
+import type { PracticePhase, LeaveConfirmation, RecordingErrorKind } from "./session/types";
 import {
   getCategoryBySlug,
   getChallengeById,
   getChallengesByCategory,
   getRandomChallenge,
-  mockChallenges,
 } from "@/data/mockChallenges";
-import {
-  getFeedbackInsights,
-  unmeasuredFeedback,
-} from "@/lib/feedbackInsights";
-import { getMicrophoneAccessHelp } from "@/lib/microphoneAccess";
-import {
-  persistPracticeAttempt,
-  type SavedPracticeAttempt,
-} from "@/lib/practiceAttempt";
-import {
-  getFillerBreakdownText,
-  getRepetitionBreakdownText,
-} from "@/lib/speakingBreakdownText";
 import { calculateSpeakingMetrics } from "@/lib/speakingMetrics";
 import { createSpeechRecorder } from "@/lib/speechRecorder";
-import { getSoftTimerLabel, useTimerStyle, type TimerStyle } from "@/lib/timerStyle";
-import { queueStreakCelebration } from "@/lib/streakCelebration";
-import { getSupabaseClient } from "@/lib/supabaseClient";
+import { useTimerStyle } from "@/lib/timerStyle";
 import { TurnstileChallenge } from "@/components/auth/TurnstileChallenge";
-import { closeGuestTrialSession, signInForGuestTrial } from "@/lib/authStore";
 import { markGuestTrialCompleted } from "@/lib/guestTrial";
-import type {
-  Challenge,
-  FeedbackSignal,
-  SpeakingMetrics,
-  TranscriptStatus,
-} from "@/lib/types";
-import { navBack, navForward } from "@/components/layout/PageTransition";
-import { haptic, maybeRequestReview, setSwipeBackEnabled } from "@/lib/nativeFeel";
-import { getAttempts } from "@/lib/attemptStorage";
+import { haptic, setSwipeBackEnabled } from "@/lib/nativeFeel";
 
-type AudioContextWindow = Window & {
-  webkitAudioContext?: typeof AudioContext;
-};
-
-type PracticePhase =
-  | "shuffle"
-  | "planning"
-  | "mic_setup"
-  | "countdown"
-  | "recording"
-  | "stopped"
-  | "transcribing"
-  | "feedback";
-
-type LeaveConfirmation = {
-  title: string;
-  description: string;
-  actionLabel: string;
-};
-
-type RecordingErrorKind = "permission" | "recording" | "unsupported";
-
-type BackControlProps = {
-  backHref: string;
-  backLabel: string;
-  isBackDisabled?: boolean;
-  isTimerPaused?: boolean;
-  onBackRequest?: () => void;
-};
-
-const countdownDuration = 3;
-const millisecondsPerSecond = 1000;
-const recordingFailedMessage =
-  "Recording stopped. Try again.";
-const recordingSaveFailedMessage =
-  "Recording didn't save. Try again.";
-const transcriptionFallbackMessage =
-  "No transcript this time. Your rep is still saved.";
-const transcriptionTimeoutMs = 45_000;
-const recorderMimeTypeCandidates = [
-  "audio/webm;codecs=opus",
-  "audio/webm",
-  "audio/mp4",
-  "audio/aac",
-];
-
-function logRecordingEvent(message: string, details?: unknown) {
-  if (process.env.NODE_ENV !== "development") {
-    return;
-  }
-
-  if (details === undefined) {
-    console.info(`[Vocali recording] ${message}`);
-    return;
-  }
-
-  console.info(`[Vocali recording] ${message}`, details);
-}
-
-function getSupportedRecorderMimeType() {
-  if (
-    typeof MediaRecorder === "undefined" ||
-    typeof MediaRecorder.isTypeSupported !== "function"
-  ) {
-    return undefined;
-  }
-
-  return recorderMimeTypeCandidates.find((mimeType) => {
-    try {
-      return MediaRecorder.isTypeSupported(mimeType);
-    } catch {
-      return false;
-    }
-  });
-}
-
-function clampProgress(value: number) {
-  return Math.min(100, Math.max(0, value));
-}
-
-function getDisplaySeconds(remainingMs: number) {
-  return Math.max(0, Math.ceil(remainingMs / millisecondsPerSecond));
-}
-
-function getTimerProgress(remainingMs: number, durationSeconds: number) {
-  const durationMs = durationSeconds * millisecondsPerSecond;
-
-  if (durationMs <= 0) {
-    return 100;
-  }
-
-  return clampProgress(((durationMs - remainingMs) / durationMs) * 100);
-}
-
-function getAudioContextConstructor() {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  return window.AudioContext ?? (window as AudioContextWindow).webkitAudioContext ?? null;
-}
-
-function useSmoothCountdown({
-  durationSeconds,
-  isActive,
-  isPaused,
-  onComplete,
-  resetKey,
-}: {
-  durationSeconds: number;
-  isActive: boolean;
-  isPaused: boolean;
-  onComplete: () => void;
-  resetKey: string | number;
-}) {
-  const durationMs = durationSeconds * millisecondsPerSecond;
-  const [remainingMs, setRemainingMs] = useState(durationMs);
-  const remainingMsRef = useRef(durationMs);
-  const lastFrameAtRef = useRef<number | null>(null);
-  const frameRef = useRef<number | null>(null);
-  const hasCompletedRef = useRef(false);
-  const onCompleteRef = useRef(onComplete);
-
-  useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
-
-  useEffect(() => {
-    remainingMsRef.current = durationMs;
-    lastFrameAtRef.current = null;
-    hasCompletedRef.current = false;
-
-    const resetFrame = window.requestAnimationFrame(() => {
-      setRemainingMs(durationMs);
-    });
-
-    return () => window.cancelAnimationFrame(resetFrame);
-  }, [durationMs, resetKey]);
-
-  useEffect(() => {
-    if (!isActive || isPaused || remainingMsRef.current <= 0) {
-      lastFrameAtRef.current = null;
-      return;
-    }
-
-    function tick(frameTime: number) {
-      if (lastFrameAtRef.current === null) {
-        lastFrameAtRef.current = frameTime;
-      }
-
-      const elapsedMs = frameTime - lastFrameAtRef.current;
-      lastFrameAtRef.current = frameTime;
-      const nextRemainingMs = Math.max(
-        0,
-        remainingMsRef.current - elapsedMs,
-      );
-
-      remainingMsRef.current = nextRemainingMs;
-      setRemainingMs(nextRemainingMs);
-
-      if (nextRemainingMs <= 0) {
-        if (!hasCompletedRef.current) {
-          hasCompletedRef.current = true;
-          onCompleteRef.current();
-        }
-
-        return;
-      }
-
-      frameRef.current = window.requestAnimationFrame(tick);
-    }
-
-    frameRef.current = window.requestAnimationFrame(tick);
-
-    return () => {
-      if (frameRef.current !== null) {
-        window.cancelAnimationFrame(frameRef.current);
-        frameRef.current = null;
-      }
-      lastFrameAtRef.current = null;
-    };
-  }, [isActive, isPaused, resetKey]);
-
-  return {
-    displaySeconds: getDisplaySeconds(remainingMs),
-    progress: getTimerProgress(remainingMs, durationSeconds),
-    remainingMs,
-  };
+/** The last few prompts practised, so shuffle doesn't hand them out again. */
+function getRecentChallengeIds() {
+  return getAttempts()
+    .slice(0, 12)
+    .flatMap((attempt) => attempt.challengeId ?? []);
 }
 
 type PracticeSessionProps = {
@@ -273,6 +67,9 @@ export function PracticeSession({
   const [isPlanningTimeUp, setIsPlanningTimeUp] = useState(false);
   const [leaveConfirmation, setLeaveConfirmation] =
     useState<LeaveConfirmation | null>(null);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const isPausedForLeave = Boolean(leaveConfirmation) || isLeaving;
+  const [recordingNotice, setRecordingNotice] = useState<string | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [challenge, setChallenge] = useState<Challenge | null>(
     selectedChallenge,
@@ -315,7 +112,12 @@ export function PracticeSession({
   const hasStartedMicSetupRef = useRef(false);
   const recordingStartedAtRef = useRef<number | null>(null);
   const speakRemainingMsRef = useRef(speakingSeconds * millisecondsPerSecond);
+  const planRemainingMsRef = useRef(planningSeconds * millisecondsPerSecond);
+  const countdownRemainingMsRef = useRef(countdownDuration * millisecondsPerSecond);
   const wasRecorderPausedByLeaveRef = useRef(false);
+  // Goes up whenever a pending microphone request should be ignored.
+  const micRequestRef = useRef(0);
+  const savedAttemptRef = useRef<SavedPracticeAttempt | null>(null);
   const category = getCategoryBySlug(categorySlug);
   const challengePool = getChallengesByCategory(category.slug);
   const backHref = source === "practice" ? "/practice" : "/home";
@@ -324,7 +126,7 @@ export function PracticeSession({
   const backControls = {
     backHref,
     backLabel,
-    isTimerPaused: Boolean(leaveConfirmation),
+    isTimerPaused: isPausedForLeave,
     onBackRequest: requestLeave,
   };
 
@@ -356,11 +158,13 @@ export function PracticeSession({
     setSpeakingMetrics(undefined);
     setTranscriptStatus("not_started");
     setTranscriptionError(null);
+    setRecordingNotice(null);
     hasFinalizedRecordingRef.current = false;
     setActualDurationSeconds(undefined);
   }, []);
 
   const discardCurrentAttempt = useCallback(() => {
+    micRequestRef.current += 1;
     clearStopFallback();
 
     const recorder = mediaRecorderRef.current;
@@ -554,6 +358,14 @@ export function PracticeSession({
       return;
     }
 
+    if (stream?.getTracks().some((track) => track.readyState === "ended")) {
+      // The mic was taken away during the countdown, e.g. by a call.
+      stopMicrophoneTracks();
+      hasStartedMicSetupRef.current = false;
+      setPhase("mic_setup");
+      return;
+    }
+
     if (!stream) {
       setRecordingError(getMicrophoneAccessHelp("denied"));
       setRecordingErrorKind("permission");
@@ -656,6 +468,8 @@ export function PracticeSession({
       return;
     }
 
+    micRequestRef.current += 1;
+    const micRequest = micRequestRef.current;
     clearRecording();
     stopMicrophoneTracks();
     setCountdownTimerResetKey((current) => current + 1);
@@ -669,6 +483,12 @@ export function PracticeSession({
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
+      if (micRequest !== micRequestRef.current) {
+        // The person left while the mic was opening. Don't leave it on.
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
       mediaStreamRef.current = stream;
       setRecordingStream(stream);
       setRecordingError(null);
@@ -676,6 +496,7 @@ export function PracticeSession({
       setIsPreparingRecording(false);
       setPhase("countdown");
     } catch (error) {
+      if (micRequest !== micRequestRef.current) return;
       stopMicrophoneTracks();
       setIsPreparingRecording(false);
       const isPermissionError =
@@ -709,7 +530,7 @@ export function PracticeSession({
     }, 180);
 
     const selectTimer = window.setTimeout(() => {
-      setChallenge(getRandomChallenge(category.slug));
+      setChallenge(getRandomChallenge(category.slug, getRecentChallengeIds()));
       setPlanTimerResetKey((current) => current + 1);
       setPhase("planning");
     }, 1200);
@@ -724,44 +545,70 @@ export function PracticeSession({
     if (
       phase !== "mic_setup" ||
       hasStartedMicSetupRef.current ||
-      leaveConfirmation
+      isPausedForLeave
     ) {
       return;
     }
 
     void setupMicrophone();
-  }, [leaveConfirmation, phase, setupMicrophone]);
+  }, [isPausedForLeave, phase, setupMicrophone]);
 
-  const planTimer = useSmoothCountdown({
+  const planTimerKey = `plan-${challenge?.id ?? "none"}-${planTimerResetKey}`;
+  const planSecondsLeft = useSmoothCountdown({
     durationSeconds: planningSeconds,
     isActive: phase === "planning",
-    isPaused: Boolean(leaveConfirmation),
+    isPaused: isPausedForLeave,
     // Calm mode never starts recording on its own: when planning time runs
     // out, Vocali waits for the person to tap Start speaking.
     onComplete:
       timerStyle === "challenge"
         ? enterMicrophoneSetup
         : () => setIsPlanningTimeUp(true),
-    resetKey: `plan-${challenge?.id ?? "none"}-${planTimerResetKey}`,
+    remainingMsRef: planRemainingMsRef,
+    resetKey: planTimerKey,
   });
-  const countdownTimer = useSmoothCountdown({
+  const countdownSecondsLeft = useSmoothCountdown({
     durationSeconds: countdownDuration,
     isActive: phase === "countdown",
-    isPaused: Boolean(leaveConfirmation),
+    isPaused: isPausedForLeave,
     onComplete: startRecording,
+    remainingMsRef: countdownRemainingMsRef,
     resetKey: countdownTimerResetKey,
   });
-  const speakTimer = useSmoothCountdown({
+  const speakSecondsLeft = useSmoothCountdown({
     durationSeconds: speakingSeconds,
     isActive: phase === "recording",
-    isPaused: Boolean(leaveConfirmation) || isStoppingRecording,
+    isPaused: isPausedForLeave || isStoppingRecording,
     onComplete: stopRecording,
+    remainingMsRef: speakRemainingMsRef,
     resetKey: speakTimerResetKey,
   });
 
+  useKeepAwake(
+    phase === "planning" || phase === "countdown" || phase === "recording",
+  );
+
+  // A call, a locked phone or switching apps ends the recording. Keep what was
+  // said instead of recording silence or losing the rep.
   useEffect(() => {
-    speakRemainingMsRef.current = speakTimer.remainingMs;
-  }, [speakTimer.remainingMs]);
+    if (phase !== "recording" || isPausedForLeave || isStoppingRecording) return;
+
+    function endEarly() {
+      setRecordingNotice("Recording stopped when Vocali was interrupted. This is what we got.");
+      stopRecording();
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === "hidden") endEarly();
+    }
+
+    const tracks = recordingStream?.getTracks() ?? [];
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    tracks.forEach((track) => track.addEventListener("ended", endEarly));
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      tracks.forEach((track) => track.removeEventListener("ended", endEarly));
+    };
+  }, [isPausedForLeave, isStoppingRecording, phase, recordingStream, stopRecording]);
 
   // Native feel: no stray edge swipe mid-rep, and a tap you can feel when
   // recording starts and stops.
@@ -791,6 +638,7 @@ export function PracticeSession({
 
   useEffect(() => {
     return () => {
+      micRequestRef.current += 1;
       const recorder = mediaRecorderRef.current;
       clearStopFallback();
 
@@ -813,6 +661,7 @@ export function PracticeSession({
   }, [clearStopFallback, stopMicrophoneTracks]);
 
   function resetFlow() {
+    savedAttemptRef.current = null;
     stopRecording();
     clearRecording();
     // Try again retries the same prompt instead of shuffling a new one.
@@ -908,6 +757,11 @@ export function PracticeSession({
     }
   }
 
+  function goBack() {
+    markBackTo(backHref);
+    router.push(backHref, { scroll: false, transitionTypes: navBack });
+  }
+
   function requestLeave() {
     if (phase === "transcribing") {
       return;
@@ -916,7 +770,7 @@ export function PracticeSession({
     const confirmation = getLeaveConfirmationForPhase(phase);
 
     if (!confirmation) {
-      router.push(backHref, { transitionTypes: navBack });
+      goBack();
       return;
     }
 
@@ -929,8 +783,9 @@ export function PracticeSession({
 
   function confirmLeave() {
     discardCurrentAttempt();
+    setIsLeaving(true);
     setLeaveConfirmation(null);
-    router.push(backHref, { transitionTypes: navBack });
+    goBack();
   }
 
   function renderWithLeaveConfirmation(content: ReactNode) {
@@ -961,7 +816,12 @@ export function PracticeSession({
         challenge={challenge}
         isDailyChallenge={isDailyChallenge}
         isGuestTrial={isGuestTrial}
+        onResend={submitAttempt}
+        onSaved={(saved) => {
+          savedAttemptRef.current = saved;
+        }}
         onTryAgain={resetFlow}
+        savedAttemptRef={savedAttemptRef}
         speakingSeconds={speakingSeconds}
         speakingMetrics={speakingMetrics}
         transcript={transcript}
@@ -1001,8 +861,8 @@ export function PracticeSession({
         challenge={challenge}
         planningSeconds={planningSeconds}
         isTimeUp={isPlanningTimeUp}
-        progress={planTimer.progress}
-        secondsLeft={planTimer.displaySeconds}
+        secondsLeft={planSecondsLeft}
+        timerResetKey={planTimerKey}
         speakingSeconds={speakingSeconds}
         timerStyle={timerStyle}
         onStartSpeaking={startSpeaking}
@@ -1027,8 +887,8 @@ export function PracticeSession({
       <CountdownView
         {...backControls}
         challenge={challenge ?? challengePool[carouselIndex] ?? mockChallenges[0]}
-        progress={countdownTimer.progress}
-        secondsLeft={countdownTimer.displaySeconds}
+        secondsLeft={countdownSecondsLeft}
+        timerResetKey={countdownTimerResetKey}
         speakingSeconds={speakingSeconds}
       />,
     );
@@ -1042,8 +902,9 @@ export function PracticeSession({
       audioMeterStream={recordingStream}
       {...backControls}
       errorMessage={recordingError}
-      retryNotice={isGuestTrial && phase === "stopped" ? (
+      retryNotice={phase === "stopped" && (isGuestTrial || recordingNotice) ? (
         <>
+          {recordingNotice && <p role="status" className="rounded-control bg-white p-3 text-center text-sm font-semibold text-vocali-teal-deep">{recordingNotice}</p>}
           {transcriptionError && <p role="alert" className="rounded-control bg-white p-3 text-center text-sm font-semibold text-vocali-teal-deep">{transcriptionError}</p>}
           {renewGuest && <TurnstileChallenge onToken={setRetryToken} onError={() => { /* The widget displays its own errors. */ }} />}
         </>
@@ -1053,8 +914,8 @@ export function PracticeSession({
       isPreparingRecording={isPreparingRecording}
       isStoppingRecording={isStoppingRecording}
       planningSeconds={planningSeconds}
-      progress={speakTimer.progress}
-      secondsLeft={speakTimer.displaySeconds}
+      secondsLeft={speakSecondsLeft}
+      timerResetKey={speakTimerResetKey}
       speakingSeconds={speakingSeconds}
       timerStyle={timerStyle}
       onStart={startRecording}
@@ -1062,1277 +923,5 @@ export function PracticeSession({
       onSubmit={submitAttempt}
       onTryAgain={resetFlow}
     />,
-  );
-}
-
-async function requestTranscription(audioBlob: Blob, retryToken: string | null): Promise<{
-  transcript: string;
-  transcriptStatus: "ready" | "failed";
-  error?: string;
-  renew?: boolean;
-}> {
-  if (retryToken) {
-    const session = await signInForGuestTrial(retryToken);
-    if (!session.ok) {
-      return { transcript: "", transcriptStatus: "failed", renew: true, error: session.error ?? undefined };
-    }
-  }
-  const supabase = getSupabaseClient();
-  const { data: sessionData } = supabase
-    ? await supabase.auth.getSession()
-    : { data: { session: null } };
-  const accessToken = sessionData.session?.access_token;
-
-  if (!accessToken) {
-    return {
-      transcript: "",
-      transcriptStatus: "failed" as const,
-      error: "Please sign in again before transcribing.",
-      renew: true,
-    };
-  }
-
-  const formData = new FormData();
-  const recordingType = audioBlob.type || "audio/webm";
-  const extension = recordingType.includes("mp4")
-    ? "mp4"
-    : recordingType.includes("wav")
-      ? "wav"
-      : "webm";
-
-  formData.append(
-    "audio",
-    new File([audioBlob], `vocali-recording.${extension}`, {
-      type: recordingType,
-    }),
-  );
-
-  const abortController = new AbortController();
-  const timeoutId = window.setTimeout(
-    () => abortController.abort(),
-    transcriptionTimeoutMs,
-  );
-
-  try {
-    const response = await fetch("/api/transcribe", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${accessToken}` },
-      body: formData,
-      signal: abortController.signal,
-    });
-    const data = (await response.json()) as {
-      transcript?: unknown;
-      transcriptStatus?: unknown;
-      error?: unknown;
-    };
-
-    if (
-      response.ok &&
-      data.transcriptStatus === "ready" &&
-      typeof data.transcript === "string" && data.transcript.trim()
-    ) {
-      return {
-        transcript: data.transcript,
-        transcriptStatus: "ready" as const,
-      };
-    }
-
-    return {
-      transcript: "",
-      transcriptStatus: "failed" as const,
-      renew: [401, 429, 502, 504].includes(response.status),
-      error:
-        typeof data.error === "string"
-          ? data.error
-          : transcriptionFallbackMessage,
-    };
-  } catch {
-    return {
-      transcript: "",
-      transcriptStatus: "failed" as const,
-      error: transcriptionFallbackMessage,
-      renew: true,
-    };
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
-}
-
-function PracticeHeader({
-  backHref = "/practice",
-  backLabel = "Back to practice",
-  isBackDisabled = false,
-  onBackRequest,
-}: {
-  backHref?: string;
-  backLabel?: string;
-  isBackDisabled?: boolean;
-  onBackRequest?: () => void;
-}) {
-  const backClassName =
-    "flex h-11 w-11 items-center justify-center rounded-control bg-white text-vocali-teal-deep shadow-[0_10px_24px_rgb(7_50_71/0.08)]";
-
-  return (
-    <header className="flex items-center justify-between">
-      {isBackDisabled ? (
-        <button
-          type="button"
-          disabled
-          className={`${backClassName} opacity-55`}
-          aria-label={backLabel}
-        >
-          <ArrowLeft className="h-5 w-5" strokeWidth={3} />
-        </button>
-      ) : onBackRequest ? (
-        <button
-          type="button"
-          onClick={onBackRequest}
-          data-swipe-back
-          data-swipe-back-href={backHref}
-          className={backClassName}
-          aria-label={backLabel}
-        >
-          <ArrowLeft className="h-5 w-5" strokeWidth={3} />
-        </button>
-      ) : (
-        <Link href={backHref} transitionTypes={navBack} data-swipe-back className={backClassName} aria-label={backLabel}>
-          <ArrowLeft className="h-5 w-5" strokeWidth={3} />
-        </Link>
-      )}
-      <VocaliLogo size="xs" variant="mark" />
-      <div className="h-11 w-11" />
-    </header>
-  );
-}
-
-function LeaveAttemptDialog({
-  confirmation,
-  onCancel,
-  onConfirm,
-}: {
-  confirmation: LeaveConfirmation;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) {
-  return (
-    <BottomSheet
-      labelledBy="leave-attempt-title"
-      describedBy="leave-attempt-description"
-      onClose={onCancel}
-    >
-      {(close) => (
-        <>
-          <p
-            id="leave-attempt-title"
-            className="text-2xl font-display text-vocali-teal-deep"
-          >
-            {confirmation.title}
-          </p>
-          <p
-            id="leave-attempt-description"
-            className="mt-2 text-base font-semibold leading-6 text-vocali-muted"
-          >
-            {confirmation.description}
-          </p>
-
-          <div className="mt-5 space-y-3">
-            <button
-              type="button"
-              onClick={close}
-              className="flex h-14 w-full items-center justify-center rounded-control bg-vocali-orange px-5 text-base font-black text-white shadow-vocali-cta"
-            >
-              Stay and continue
-            </button>
-            <button
-              type="button"
-              onClick={onConfirm}
-              className="flex h-14 w-full items-center justify-center rounded-control px-5 text-base font-semibold text-vocali-orange"
-            >
-              {confirmation.actionLabel}
-            </button>
-          </div>
-        </>
-      )}
-    </BottomSheet>
-  );
-}
-
-function ShuffleView({
-  backHref,
-  backLabel,
-  carouselIndex,
-  categoryLabel,
-  challenges,
-  planningSeconds,
-}: {
-  backHref: string;
-  backLabel: string;
-  carouselIndex: number;
-  categoryLabel: string;
-  challenges: Challenge[];
-  planningSeconds: number;
-}) {
-  const visibleChallenge = challenges[carouselIndex] ?? mockChallenges[0];
-
-  return (
-    <section className="vocali-session-timed">
-      <PracticeHeader backHref={backHref} backLabel={backLabel} />
-
-      <div className="vocali-session-center">
-        <Mascot mood="thinking" size="clamp(4.5rem, 12dvh, 6.5rem)" />
-        <p className="vocali-session-status mt-5 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
-          {categoryLabel}
-        </p>
-        <h1 className="vocali-session-heading mt-2 font-display text-vocali-teal-deep">
-          Picking a prompt...
-        </h1>
-        <div className="vocali-session-prompt-card w-full bg-white shadow-vocali-card">
-          <p className="text-sm font-medium uppercase tracking-[0.12em] text-vocali-muted">
-            Shuffling
-          </p>
-          <p className="vocali-session-prompt-title font-semibold tracking-[-0.03em] text-vocali-teal-deep">
-            {visibleChallenge.prompt}
-          </p>
-        </div>
-        <p className="vocali-session-helper mx-auto mt-4 max-w-xs text-sm font-medium leading-5 text-vocali-muted">
-          The app will choose one prompt, then your {planningSeconds}-second
-          planning timer starts.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-type SmoothTimerRingProps = {
-  children?: ReactNode;
-  color: string;
-  outerClassName: string;
-  staticProgress: number;
-  trackColor: string;
-};
-
-function SmoothTimerRing({
-  children,
-  color,
-  outerClassName,
-  staticProgress,
-  trackColor,
-}: SmoothTimerRingProps) {
-  const ringStyle = {
-    "--timer-color": color,
-    "--timer-static-progress": `${staticProgress}%`,
-    "--timer-track": trackColor,
-  } as CSSProperties;
-
-  return (
-    <div
-      className={`vocali-timer-ring ${outerClassName}`}
-      style={ringStyle}
-    >
-      {children}
-    </div>
-  );
-}
-
-type PlanningViewProps = {
-  challenge: Challenge;
-  isTimeUp?: boolean;
-  planningSeconds: number;
-  progress: number;
-  secondsLeft: number;
-  speakingSeconds: number;
-  timerStyle: TimerStyle;
-  onStartSpeaking: () => void;
-} & BackControlProps;
-
-function PlanningView({
-  isTimeUp = false,
-  backHref,
-  backLabel,
-  onBackRequest,
-  challenge,
-  planningSeconds,
-  progress,
-  secondsLeft,
-  speakingSeconds,
-  timerStyle,
-  onStartSpeaking,
-}: PlanningViewProps) {
-  const isSoftTimer = timerStyle === "soft";
-
-  return (
-    <section className="vocali-session-timed">
-      <PracticeHeader
-        backHref={backHref}
-        backLabel={backLabel}
-        onBackRequest={onBackRequest}
-      />
-
-      <div className="vocali-session-prompt-card bg-vocali-teal-deep text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
-        <div className="vocali-session-chip-row flex flex-wrap">
-          <span className="vocali-session-chip vocali-session-chip--dark-teal">
-            <Clock3 className="h-3.5 w-3.5" />
-            {planningSeconds}-second planning time
-          </span>
-          <span className="vocali-session-chip vocali-session-chip--dark-orange">
-            {speakingSeconds} sec speak
-          </span>
-        </div>
-
-        <p className="vocali-session-eyebrow font-bold uppercase tracking-[0.12em] text-[#8be4dd]">
-          Your prompt
-        </p>
-        <h1 className="vocali-session-prompt-title font-display">
-          {challenge.prompt}
-        </h1>
-      </div>
-
-      <div className="vocali-session-center">
-        <SmoothTimerRing
-          color="#ff7a1a"
-          outerClassName="vocali-ring-plan flex items-center justify-center rounded-full bg-white shadow-vocali-card"
-          staticProgress={progress}
-          trackColor="#ffffff"
-        >
-          <div className="vocali-ring-plan-inner flex flex-col items-center justify-center rounded-full bg-white text-vocali-orange">
-            {isSoftTimer ? (
-              <>
-                <Mascot mood="thinking" size="78%" />
-                <span className="sr-only">{secondsLeft} seconds left to plan</span>
-              </>
-            ) : (
-              <>
-                <span className="vocali-timer-number font-semibold tracking-[-0.06em]">
-                  {secondsLeft}
-                </span>
-                <span className="text-sm font-bold uppercase tracking-[0.12em]">
-                  seconds
-                </span>
-              </>
-            )}
-          </div>
-        </SmoothTimerRing>
-        <p className="vocali-session-status mt-5 text-lg font-bold text-vocali-teal">
-          {isTimeUp
-            ? "Ready when you are"
-            : isSoftTimer
-              ? getSoftTimerLabel("planning", secondsLeft)
-              : "Plan your answer"}
-        </p>
-        <p className="vocali-planning-instruction mt-2 max-w-xs text-sm font-medium text-vocali-muted">
-          {isTimeUp
-            ? "Take a breath. Start when you're ready."
-            : "One opening point, one example."}
-        </p>
-      </div>
-
-      <button
-        type="button"
-        onClick={onStartSpeaking}
-        className="vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta"
-      >
-        Start speaking
-        <Mic className="h-6 w-6" strokeWidth={3} />
-      </button>
-    </section>
-  );
-}
-
-type MicrophoneSetupViewProps = {
-  challenge: Challenge;
-  errorKind: RecordingErrorKind | null;
-  isPreparingRecording: boolean;
-  onRetry: () => void;
-} & BackControlProps;
-
-function MicrophoneSetupView({
-  backHref,
-  backLabel,
-  onBackRequest,
-  challenge,
-  errorKind,
-  isPreparingRecording,
-  onRetry,
-}: MicrophoneSetupViewProps) {
-  const isRecordingProblem = errorKind === "recording";
-  const isUnsupported = errorKind === "unsupported";
-  const heading = isRecordingProblem
-    ? "Recording didn't save"
-    : isUnsupported
-      ? "Recording is not supported here"
-      : "Allow microphone access";
-  const helper = isRecordingProblem
-    ? "The replay didn't save. Try again."
-    : isUnsupported
-      ? getMicrophoneAccessHelp("unsupported")
-      : errorKind === "permission"
-        ? getMicrophoneAccessHelp("denied")
-        : "Needed to record your answer.";
-  const retryLabel = isPreparingRecording
-    ? "Opening mic..."
-    : isUnsupported
-      ? "Back to practice"
-      : "Try again";
-  const actionClassName =
-    "vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta disabled:opacity-70";
-
-  return (
-    <section className="vocali-session-timed">
-      <PracticeHeader
-        backHref={backHref}
-        backLabel={backLabel}
-        onBackRequest={onBackRequest}
-      />
-
-      <div className="vocali-session-prompt-card bg-white shadow-vocali-card">
-        <p className="vocali-session-eyebrow font-bold uppercase tracking-[0.12em] text-vocali-muted">
-          Speaking prompt
-        </p>
-        <h1 className="vocali-session-prompt-title font-display text-vocali-teal-deep">
-          {challenge.prompt}
-        </h1>
-      </div>
-
-      <div className="vocali-session-center">
-        <div className="flex h-[clamp(8rem,28dvh,11rem)] w-[clamp(8rem,28dvh,11rem)] items-center justify-center rounded-full bg-white text-vocali-orange shadow-vocali-card">
-          <Mic className="h-[clamp(3.5rem,12dvh,5rem)] w-[clamp(3.5rem,12dvh,5rem)]" strokeWidth={3} />
-        </div>
-        <h2 className="vocali-session-heading mt-5 max-w-xs font-display text-vocali-teal-deep">
-          {heading}
-        </h2>
-        <p className="vocali-session-body mt-3 max-w-xs text-sm font-medium leading-5 text-vocali-muted">
-          {helper}
-        </p>
-      </div>
-
-      {isUnsupported ? (
-        <Link href="/practice" className={actionClassName}>
-          {retryLabel}
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={onRetry}
-          disabled={isPreparingRecording}
-          aria-label={retryLabel}
-          className={actionClassName}
-        >
-          <Mic className="h-6 w-6" strokeWidth={3} />
-          {retryLabel}
-        </button>
-      )}
-    </section>
-  );
-}
-
-type CountdownViewProps = {
-  challenge: Challenge;
-  progress: number;
-  secondsLeft: number;
-  speakingSeconds: number;
-} & BackControlProps;
-
-function CountdownView({
-  backHref,
-  backLabel,
-  onBackRequest,
-  challenge,
-  progress,
-  secondsLeft,
-  speakingSeconds,
-}: CountdownViewProps) {
-  return (
-    <section className="vocali-session-timed">
-      <PracticeHeader
-        backHref={backHref}
-        backLabel={backLabel}
-        onBackRequest={onBackRequest}
-      />
-
-      <div className="vocali-session-prompt-card bg-white shadow-vocali-card">
-        <div className="vocali-session-chip-row flex flex-wrap">
-          <span className="vocali-session-chip vocali-session-chip--teal">
-            {speakingSeconds} sec speak
-          </span>
-          <span className="vocali-session-chip vocali-session-chip--orange">
-            Mic ready
-          </span>
-        </div>
-        <p className="vocali-session-eyebrow font-bold uppercase tracking-[0.12em] text-vocali-muted">
-          Speaking prompt
-        </p>
-        <h1 className="vocali-session-prompt-title font-display text-vocali-teal-deep">
-          {challenge.prompt}
-        </h1>
-      </div>
-
-      <div className="vocali-session-center">
-        <SmoothTimerRing
-          color="#ff7a1a"
-          outerClassName="vocali-ring-countdown flex items-center justify-center rounded-full bg-white shadow-vocali-card"
-          staticProgress={progress}
-          trackColor="#ffffff"
-        >
-          <div className="vocali-ring-countdown-inner flex flex-col items-center justify-center rounded-full bg-white text-vocali-orange">
-            <span className="vocali-countdown-number font-semibold tracking-[-0.07em]">
-              {secondsLeft}
-            </span>
-          </div>
-        </SmoothTimerRing>
-        <p className="vocali-session-status mt-5 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
-          Get ready
-        </p>
-        <h2 className="vocali-session-heading mt-2 font-display text-vocali-teal-deep">
-          Recording starts in...
-        </h2>
-        <p className="vocali-session-helper mt-3 max-w-xs text-sm font-medium leading-5 text-vocali-muted">
-          Take a breath. Start with one clear sentence.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-type SpeakingViewProps = {
-  challenge: Challenge;
-  phase: PracticePhase;
-  audioUrl: string | null;
-  audioMeterStream: MediaStream | null;
-  errorMessage: string | null;
-  errorKind: RecordingErrorKind | null;
-  isPreparingRecording: boolean;
-  isStoppingRecording: boolean;
-  planningSeconds: number;
-  progress: number;
-  secondsLeft: number;
-  speakingSeconds: number;
-  timerStyle: TimerStyle;
-  onStart: () => void;
-  onStop: () => void;
-  retryNotice: ReactNode;
-  waitingForToken: boolean;
-  onSubmit: () => void;
-  onTryAgain: () => void;
-} & BackControlProps;
-
-function SoundLevelMeter({
-  isActive,
-  stream,
-}: {
-  isActive: boolean;
-  stream: MediaStream | null;
-}) {
-  const [level, setLevel] = useState(0);
-
-  useEffect(() => {
-    if (!isActive || !stream) {
-      return;
-    }
-
-    const AudioContextConstructor = getAudioContextConstructor();
-
-    if (!AudioContextConstructor) {
-      return;
-    }
-
-    let animationFrame: number | null = null;
-    let audioContext: AudioContext | null = null;
-    let source: MediaStreamAudioSourceNode | null = null;
-    let isDisposed = false;
-    let lastStateUpdateAt = 0;
-
-    try {
-      audioContext = new AudioContextConstructor();
-      const analyser = audioContext.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.72;
-
-      source = audioContext.createMediaStreamSource(stream);
-      source.connect(analyser);
-
-      const sampleData = new Uint8Array(analyser.fftSize);
-
-      function updateLevel(frameTime: number) {
-        analyser.getByteTimeDomainData(sampleData);
-
-        let sumSquares = 0;
-        for (const sample of sampleData) {
-          const centeredSample = (sample - 128) / 128;
-          sumSquares += centeredSample * centeredSample;
-        }
-
-        const rootMeanSquare = Math.sqrt(sumSquares / sampleData.length);
-        const nextLevel = Math.min(1, rootMeanSquare * 3.4);
-
-        if (frameTime - lastStateUpdateAt > 48) {
-          lastStateUpdateAt = frameTime;
-          setLevel((currentLevel) => currentLevel * 0.68 + nextLevel * 0.32);
-        }
-
-        animationFrame = window.requestAnimationFrame(updateLevel);
-      }
-
-      const startMeter = () => {
-        if (!isDisposed) {
-          animationFrame = window.requestAnimationFrame(updateLevel);
-        }
-      };
-
-      if (audioContext.state === "suspended") {
-        void audioContext.resume().then(startMeter).catch(() => {
-          // Audio metering is optional; recording continues if analysis fails.
-        });
-      } else {
-        startMeter();
-      }
-    } catch {
-      // Audio metering is optional; recording continues if analysis fails.
-    }
-
-    return () => {
-      isDisposed = true;
-
-      if (animationFrame !== null) {
-        window.cancelAnimationFrame(animationFrame);
-      }
-
-      source?.disconnect();
-      void audioContext?.close().catch(() => undefined);
-    };
-  }, [isActive, stream]);
-
-  const barMultipliers = [0.46, 0.72, 1, 0.72, 0.46];
-  const displayLevel = isActive && stream ? level : 0;
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute bottom-[18%] left-1/2 flex -translate-x-1/2 items-end gap-1.5"
-    >
-      {barMultipliers.map((multiplier, index) => {
-        const barLevel = Math.max(0.12, displayLevel * multiplier);
-
-        return (
-          <span
-            key={`${multiplier}-${index}`}
-            className="w-1.5 rounded-full bg-white/90 shadow-[0_3px_8px_rgb(7_50_71/0.12)] transition-[height,opacity] duration-75 ease-out"
-            style={{
-              height: `${0.45 + barLevel * 1.65}rem`,
-              opacity: 0.62 + barLevel * 0.38,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-function SpeakingView({
-  challenge,
-  phase,
-  audioUrl,
-  audioMeterStream,
-  backHref,
-  backLabel,
-  isTimerPaused,
-  onBackRequest,
-  errorMessage,
-  isPreparingRecording,
-  isStoppingRecording,
-  planningSeconds,
-  progress,
-  secondsLeft,
-  speakingSeconds,
-  timerStyle,
-  onStart,
-  onStop,
-  retryNotice,
-  waitingForToken,
-  onSubmit,
-  onTryAgain,
-}: SpeakingViewProps) {
-  const isSoftTimer = timerStyle === "soft";
-  const isRecordingPhase = phase === "recording";
-  const isStoppedPhase = phase === "stopped";
-  const staticProgress = clampProgress(
-    phase === "recording"
-      ? progress
-      : phase === "stopped"
-        ? 100
-        : 0,
-  );
-
-  const helperText =
-    isPreparingRecording
-      ? "Opening your mic..."
-      : isStoppingRecording
-        ? "Saving your replay..."
-      : phase === "recording"
-      ? null
-      : phase === "stopped"
-        ? null
-        : `You have ${speakingSeconds} seconds. Say it out loud.`;
-
-  return (
-    <section
-      className={
-        isRecordingPhase || isStoppedPhase
-          ? "vocali-session-timed overflow-y-auto"
-          : "vocali-safe-top vocali-safe-top-tight vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-6 sm:min-h-[860px]"
-      }
-    >
-      <PracticeHeader
-        backHref={backHref}
-        backLabel={backLabel}
-        onBackRequest={onBackRequest}
-      />
-
-      <div
-        className={
-          isRecordingPhase || isStoppedPhase
-            ? "vocali-session-prompt-card bg-white shadow-vocali-card"
-            : "mt-8 rounded-panel bg-white p-5 shadow-vocali-card"
-        }
-      >
-        <div className="vocali-session-chip-row flex flex-wrap">
-          <span className="vocali-session-chip vocali-session-chip--teal">
-            {challenge.category}
-          </span>
-          <span className="vocali-session-chip vocali-session-chip--orange">
-            {planningSeconds} sec plan
-          </span>
-          <span className="vocali-session-chip vocali-session-chip--teal">
-            {speakingSeconds} sec speak
-          </span>
-        </div>
-
-        <p className="vocali-session-eyebrow font-bold uppercase tracking-[0.12em] text-vocali-muted">
-          Speaking prompt
-        </p>
-        <h1 className="vocali-session-prompt-title font-display text-vocali-teal-deep">
-          {challenge.prompt}
-        </h1>
-      </div>
-
-      <div
-        className={
-          isRecordingPhase || isStoppedPhase
-            ? isStoppedPhase ? "vocali-session-center vocali-replay-center" : "vocali-session-center"
-            : "flex flex-1 flex-col items-center justify-center py-8 text-center"
-        }
-      >
-        {isStoppedPhase ? (
-          <div className="vocali-pop-in relative">
-            <Mascot mood="celebrating" size="clamp(4.5rem, 12dvh, 6rem)" />
-          </div>
-        ) : (
-          <>
-            <div className="vocali-recording-stage relative flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-[#E2F3EF]/70" />
-              {phase === "recording" ? (
-                <div className="vocali-pop-in absolute -left-[18%] -top-[6%] z-10">
-                  <Mascot mood="listening" size="clamp(3rem, 8.5dvh, 4.5rem)" />
-                </div>
-              ) : null}
-              <SmoothTimerRing
-                color="#00A7A5"
-                outerClassName="vocali-recording-ring absolute rounded-full bg-[#E2F3EF] shadow-[inset_0_0_0_1px_rgb(0_167_165/0.12)]"
-                staticProgress={staticProgress}
-                trackColor="#E2F3EF"
-              />
-              {/* Decorative: the single action button sits below. */}
-              <div
-                aria-hidden="true"
-                className={
-                  phase === "recording"
-                    ? "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_18px_34px_rgb(255_122_26/0.24)]"
-                    : "vocali-recording-button relative flex items-center justify-center rounded-full bg-vocali-orange text-white shadow-[0_18px_34px_rgb(255_122_26/0.24)] "
-                }
-              >
-              {phase === "recording" ? (
-                <>
-                  <Square className="mb-6 h-[clamp(2.2rem,7dvh,3rem)] w-[clamp(2.2rem,7dvh,3rem)] fill-white" />
-                  <SoundLevelMeter
-                    isActive={!isStoppingRecording && !isTimerPaused}
-                    stream={audioMeterStream}
-                  />
-                </>
-              ) : (
-                  <Mic className="h-[clamp(2.7rem,8dvh,4rem)] w-[clamp(2.7rem,8dvh,4rem)]" strokeWidth={3} />
-                )}
-              </div>
-            </div>
-
-            {isSoftTimer && isRecordingPhase ? (
-              <p className="vocali-session-heading mt-3 font-semibold tracking-[-0.03em] text-vocali-teal-deep">
-                {getSoftTimerLabel("speaking", secondsLeft)}
-                <span className="sr-only">, {secondsLeft} seconds left</span>
-              </p>
-            ) : (
-              <p className="vocali-timer-number font-semibold tracking-[-0.06em] text-vocali-teal-deep">
-                {secondsLeft}
-              </p>
-            )}
-          </>
-        )}
-        <p className={`vocali-session-status text-base font-semibold text-vocali-teal ${isStoppedPhase ? "mt-2" : "mt-1"}`}>
-          {isPreparingRecording
-            ? "Opening mic"
-            : isStoppingRecording
-              ? "Preparing replay"
-            : phase === "recording"
-            ? "Recording"
-            : phase === "stopped"
-              ? "Ready for feedback?"
-              : "Ready to speak"}
-        </p>
-        {helperText && !isStoppedPhase ? (
-          <p className="vocali-session-helper mt-2 max-w-xs text-sm font-medium leading-5 text-vocali-muted">
-            {helperText}
-          </p>
-        ) : null}
-        {errorMessage ? (
-          <div className="mt-5 rounded-control border-2 border-vocali-orange/30 bg-white p-4 text-left shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
-            <p className="text-sm font-semibold text-vocali-orange">
-              Recording needs attention
-            </p>
-            <p className="mt-1 text-sm font-medium leading-5 text-vocali-muted">
-              {errorMessage}
-            </p>
-          </div>
-        ) : null}
-      </div>
-
-      <SpeakingActions
-        phase={phase}
-        audioUrl={audioUrl}
-        isPreparingRecording={isPreparingRecording}
-        isStoppingRecording={isStoppingRecording}
-        onStart={onStart}
-        onStop={onStop}
-        retryNotice={retryNotice}
-        waitingForToken={waitingForToken}
-        onSubmit={onSubmit}
-        onTryAgain={onTryAgain}
-      />
-    </section>
-  );
-}
-
-type SpeakingActionsProps = {
-  phase: PracticePhase;
-  audioUrl: string | null;
-  isPreparingRecording: boolean;
-  isStoppingRecording: boolean;
-  onStart: () => void;
-  onStop: () => void;
-  retryNotice: ReactNode;
-  waitingForToken: boolean;
-  onSubmit: () => void;
-  onTryAgain: () => void;
-};
-
-function SpeakingActions({
-  phase,
-  audioUrl,
-  isPreparingRecording,
-  isStoppingRecording,
-  onStart,
-  onStop,
-  retryNotice,
-  waitingForToken,
-  onSubmit,
-  onTryAgain,
-}: SpeakingActionsProps) {
-  if (phase === "stopped") {
-    return (
-      <div className="vocali-speaking-actions space-y-2.5">
-        {audioUrl ? (
-          <div className="vocali-replay-card rounded-control bg-white p-3 shadow-[0_10px_24px_rgb(7_50_71/0.08)]">
-            <p className="mb-2 text-sm font-semibold text-vocali-teal-deep">
-              Your recording
-            </p>
-            <audio controls src={audioUrl} className="w-full" />
-          </div>
-        ) : null}
-        {retryNotice}
-        <p id="audio-disclosure" className="text-center text-sm leading-5 text-vocali-teal-deep">
-          Allow Vocali to send this recording to OpenAI for a transcript and feedback?
-        </p>
-        <div className="grid grid-cols-[1fr_1.45fr] gap-2">
-          <button
-            type="button"
-            onClick={onTryAgain}
-            className="flex h-12 items-center justify-center gap-2 rounded-control border-2 border-vocali-teal bg-white px-3 text-sm font-semibold text-vocali-teal-deep"
-          >
-            <RotateCcw className="h-4 w-4" />
-            Redo
-          </button>
-          <button
-            type="button"
-            aria-describedby="audio-disclosure"
-            disabled={waitingForToken}
-            onClick={onSubmit}
-            className="flex h-12 items-center justify-center gap-2 rounded-control bg-vocali-orange px-3 text-sm font-extrabold text-vocali-teal-deep shadow-[0_12px_24px_rgb(255_122_26/0.24)] disabled:opacity-50"
-          >
-            <Send className="h-4 w-4" />
-            Allow &amp; send
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={phase === "recording" ? onStop : onStart}
-      disabled={isPreparingRecording || isStoppingRecording}
-      className={
-        phase === "recording"
-          ? "vocali-session-action flex w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta"
-          : "flex h-16 w-full items-center justify-center gap-3 rounded-control bg-vocali-orange px-5 text-lg font-black text-white shadow-vocali-cta disabled:opacity-70"
-      }
-    >
-      {phase === "recording" ? (
-        <>
-          <Square className="h-6 w-6" strokeWidth={3} />
-          {isStoppingRecording ? "Preparing replay..." : "I'm done"}
-        </>
-      ) : (
-        <>
-          <Mic className="h-6 w-6" strokeWidth={3} />
-          {isPreparingRecording ? "Opening mic..." : "Start recording"}
-        </>
-      )}
-    </button>
-  );
-}
-
-function TranscribingView({
-  backHref,
-  backLabel,
-  isBackDisabled = false,
-}: {
-  backHref: string;
-  backLabel: string;
-  isBackDisabled?: boolean;
-}) {
-  return (
-    <section className="vocali-safe-top vocali-safe-top-tight vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-6 sm:min-h-[860px]">
-      <PracticeHeader
-        backHref={backHref}
-        backLabel={backLabel}
-        isBackDisabled={isBackDisabled}
-      />
-
-      <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <Mascot mood="thinking" size="11rem" />
-
-        <p className="mt-6 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
-          Preparing transcript
-        </p>
-        <h1 className="mt-2 text-4xl font-display leading-[1.05] text-vocali-teal-deep">
-          Listening back to your answer...
-        </h1>
-        <p className="mt-4 max-w-xs text-base font-medium leading-6 text-vocali-muted">
-          Your audio is sent for transcription only. This usually takes a few
-          seconds.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-type FeedbackViewProps = {
-  actualDurationSeconds?: number;
-  audioBlob: Blob | null;
-  backHref: string;
-  backLabel: string;
-  challenge: Challenge;
-  isDailyChallenge: boolean;
-  isGuestTrial: boolean;
-  onTryAgain: () => void;
-  speakingSeconds: number;
-  speakingMetrics?: SpeakingMetrics;
-  transcript?: string;
-  transcriptStatus: TranscriptStatus;
-  transcriptionError: string | null;
-};
-
-function FeedbackView({
-  actualDurationSeconds,
-  audioBlob,
-  backHref,
-  backLabel,
-  challenge,
-  isDailyChallenge,
-  isGuestTrial,
-  onTryAgain,
-  speakingSeconds,
-  speakingMetrics,
-  transcript,
-  transcriptStatus,
-  transcriptionError,
-}: FeedbackViewProps) {
-  const router = useRouter();
-  const [isFinishing, setIsFinishing] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
-  const savedAttemptRef = useRef<Promise<SavedPracticeAttempt> | null>(null);
-  const measuredInsights = speakingMetrics
-    ? getFeedbackInsights(speakingMetrics)
-    : null;
-  const feedbackRows: Array<{
-    breakdown?: string | null;
-    signal: FeedbackSignal;
-    title: string;
-  }> = (measuredInsights?.feedbackRows ?? []).map((row) => ({
-    ...row,
-    breakdown:
-      row.type === "filler"
-        ? getFillerBreakdownText(speakingMetrics)
-        : row.type === "repetition"
-          ? getRepetitionBreakdownText(speakingMetrics)
-          : null,
-  }));
-  const nextAction =
-    measuredInsights?.nextAction ?? unmeasuredFeedback.nextAction;
-
-  // Save the attempt as soon as feedback is shown, so leaving with the back
-  // button, Try again, or closing the app never loses a finished rep.
-  useEffect(() => {
-    if (savedAttemptRef.current) {
-      return;
-    }
-
-    savedAttemptRef.current = persistPracticeAttempt({
-      actualDurationSeconds,
-      audioBlob,
-      challenge,
-      isDailyChallenge,
-      isGuestTrial,
-      measuredInsights,
-      speakingMetrics,
-      speakingSeconds,
-      transcript,
-      transcriptStatus,
-    });
-    void savedAttemptRef.current.then(() => {
-      setIsSaved(true);
-      haptic("success");
-      if (speakingMetrics && !isGuestTrial) {
-        maybeRequestReview(
-          getAttempts().filter((attempt) => attempt.speakingMetrics).length,
-        );
-      }
-    });
-    // The attempt is saved exactly once, with the values shown on first render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  async function finishPractice() {
-    if (isFinishing) {
-      return;
-    }
-
-    setIsFinishing(true);
-    const savedAttempt = savedAttemptRef.current
-      ? await savedAttemptRef.current
-      : null;
-
-    if (isGuestTrial) {
-      await closeGuestTrialSession();
-      router.replace(
-        "/login?mode=signup&redirect=%2Fpaywall%3Ffrom%3Donboarding%26redirect%3D%252Fhome",
-      );
-      return;
-    }
-
-    if (savedAttempt?.isFirstAttemptToday) {
-      queueStreakCelebration({
-        attemptId: savedAttempt.attemptId,
-        dateKey: savedAttempt.dateKey,
-      });
-      router.push("/streak", { transitionTypes: navForward });
-      return;
-    }
-
-    router.push("/home", { transitionTypes: navBack });
-  }
-
-  return (
-    <section className="vocali-safe-top vocali-safe-top-tight vocali-safe-bottom flex min-h-dvh flex-col px-5 pb-7 pt-6 sm:min-h-[860px]">
-      <PracticeHeader backHref={backHref} backLabel={backLabel} />
-
-      <div className="mt-8 rounded-panel bg-white p-5 shadow-vocali-card">
-        <div className="flex items-center gap-4">
-          <div className="relative shrink-0">
-            <Celebration />
-            <Mascot mood="celebrating" size="5.5rem" />
-          </div>
-          <div>
-            <p className="text-sm font-medium uppercase tracking-[0.12em] text-vocali-muted">
-              Your feedback
-            </p>
-            <h1 className="text-4xl font-display text-vocali-teal-deep">
-              Nice rep!
-            </h1>
-          </div>
-        </div>
-
-        {speakingMetrics ? null : (
-          <p className="mt-5 text-base font-medium leading-6 text-vocali-muted">
-            No transcript this time, so nothing was measured. Your rep still counts.
-          </p>
-        )}
-
-        {!isGuestTrial ? (
-          <p
-            role="status"
-            className="mt-3 text-sm font-semibold text-vocali-teal"
-          >
-            {isSaved ? "Saved to your progress" : "Saving to your progress..."}
-          </p>
-        ) : null}
-
-        {transcript ? (
-          <div className="mt-5 rounded-control bg-vocali-cream/70 p-4">
-            <p className="text-sm font-medium uppercase tracking-[0.1em] text-vocali-muted">
-              Transcript
-            </p>
-            <ExpandableTranscript transcript={transcript} />
-          </div>
-        ) : transcriptionError ? (
-          <div className="mt-5 rounded-control border border-vocali-orange/25 bg-vocali-orange/8 p-4">
-            <p className="text-sm font-semibold text-vocali-orange">
-              No transcript this time
-            </p>
-            <p className="mt-1 text-sm font-medium leading-5 text-vocali-muted">
-              {transcriptionError}
-            </p>
-          </div>
-        ) : null}
-
-        {speakingMetrics && measuredInsights ? (
-          <MetricsSnapshot
-            metrics={speakingMetrics}
-            timeUsedContext={measuredInsights.timeUsedContext}
-          />
-        ) : null}
-
-        <div className="mt-6 space-y-3">
-          {feedbackRows.map(({ breakdown, signal, title }) => (
-            <div
-              key={title}
-              className="rounded-control border border-vocali-border/70 bg-vocali-cream/55 p-4"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-sm font-medium uppercase tracking-[0.1em] text-vocali-muted">
-                  {title}
-                </p>
-                <span className="shrink-0 rounded-full bg-vocali-teal/12 px-3 py-1 text-xs font-semibold text-vocali-teal">
-                  {signal.label}
-                </span>
-              </div>
-              <p className="mt-2 text-base font-bold leading-6 text-vocali-teal-deep">
-                {signal.note}
-              </p>
-              {breakdown ? (
-                <p className="mt-3 rounded-full bg-white px-3 py-1.5 text-xs font-medium leading-4 text-vocali-muted">
-                  {breakdown}
-                </p>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-5 rounded-panel bg-vocali-teal-deep p-5 text-white shadow-[0_20px_45px_rgb(7_50_71/0.16)]">
-        <p className="text-sm font-semibold text-[#8be4dd]">Try next</p>
-        <p className="mt-2 text-xl font-display leading-7">
-          {nextAction}
-        </p>
-        <p className="mt-3 text-sm font-bold leading-5 text-white/70">
-          Keep the next attempt simple. One small adjustment is enough.
-        </p>
-      </div>
-
-      <div className={`mt-auto gap-3 pt-7 ${isGuestTrial ? "block" : "grid grid-cols-2"}`}>
-        {!isGuestTrial ? (
-          <button
-            type="button"
-            onClick={onTryAgain}
-            className="flex h-16 items-center justify-center rounded-control border-2 border-vocali-teal bg-white text-lg font-bold text-vocali-teal"
-          >
-            Try again
-          </button>
-        ) : null}
-        <button
-          type="button"
-          onClick={finishPractice}
-          disabled={isFinishing}
-          className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange text-lg font-black text-white shadow-vocali-cta"
-        >
-          {isFinishing ? "One moment..." : isGuestTrial ? "Continue" : "Finish"}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-function MetricsSnapshot({
-  metrics,
-  timeUsedContext,
-}: {
-  metrics: SpeakingMetrics;
-  timeUsedContext: string;
-}) {
-  const metricItems = [
-    {
-      label: "Words",
-      value: `${metrics.wordCount}`,
-      note: "spoken",
-    },
-    {
-      label: "Pace",
-      value: `${metrics.wordsPerMinute}`,
-      note: "words/min",
-    },
-    {
-      label: "Fillers",
-      value: `${metrics.fillerWordCount}`,
-      note: "noticed",
-    },
-  ];
-
-  return (
-    <div className="mt-5 rounded-control border border-vocali-border/70 bg-white p-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium uppercase tracking-[0.1em] text-vocali-muted">
-          Speaking metrics
-        </p>
-      </div>
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        {metricItems.map((item) => (
-          <div
-            key={item.label}
-            className="rounded-control bg-vocali-cream/70 p-3 text-center"
-          >
-            <p className="text-2xs font-medium uppercase tracking-[0.08em] text-vocali-muted">
-              {item.label}
-            </p>
-            <p className="mt-1 text-2xl font-display text-vocali-teal-deep">
-              {item.value}
-            </p>
-            <p className="text-2xs font-medium text-vocali-muted">
-              {item.note}
-            </p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-3 text-xs font-medium leading-5 text-vocali-muted">
-        {timeUsedContext}
-      </p>
-    </div>
   );
 }

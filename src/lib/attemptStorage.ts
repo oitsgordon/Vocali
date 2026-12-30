@@ -296,6 +296,19 @@ export function cacheSyncedAttempts(syncedAttempts: LocalAttempt[]) {
   }
 }
 
+/** Removes this device's copies of attempts finished at or before a time. */
+export function dropAttemptsUpTo(clearedAt: string) {
+  const cutoff = Date.parse(clearedAt);
+  const attempts = getAttempts();
+  const kept = attempts.filter(
+    (attempt) => !(Date.parse(attempt.completedAt) <= cutoff),
+  );
+  if (kept.length === attempts.length) return;
+
+  window.localStorage.setItem(accountKey(attemptsStorageKey), JSON.stringify(kept));
+  dispatchAttemptsChanged();
+}
+
 export function clearAttempts() {
   if (!canUseStorage()) {
     return;

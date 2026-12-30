@@ -19,6 +19,7 @@ import {
   saveUserPreferences,
   type FocusArea,
 } from "@/lib/userPreferences";
+import { haptic } from "@/lib/nativeFeel";
 import { navForward } from "@/components/layout/PageTransition";
 
 // "What feels hard?" answers, each mapped to the focus area stored in the
@@ -131,6 +132,7 @@ export function OnboardingFlow() {
     }
     router.push(
       `/login?${new URLSearchParams({ mode: "signup", redirect: paywallDestination })}`,
+      { transitionTypes: navForward },
     );
   }
 
@@ -146,6 +148,7 @@ export function OnboardingFlow() {
     if (hasCompletedGuestTrial()) {
       router.push(
         `/login?${new URLSearchParams({ mode: "signup", redirect: paywallDestination })}`,
+        { transitionTypes: navForward },
       );
       return;
     }
@@ -202,7 +205,7 @@ export function OnboardingFlow() {
         <StepDots activeStep={step} />
       </div>
 
-      {step > 0 ? <button type="button" data-swipe-back onClick={() => setStep((current) => Math.max(0, current - 1))} className="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-vocali-teal"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back</button> : null}
+      {step > 0 ? <button type="button" data-swipe-back onClick={() => setStep((current) => Math.max(0, current - 1))} className="mt-3 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-vocali-teal-ink"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Back</button> : null}
 
       {step === 0 ? (
         <WelcomeStep onNext={() => setStep(1)} />
@@ -264,9 +267,9 @@ function MicCheckStep({
     <div className="flex flex-1 flex-col pt-10">
       <div className="text-center">
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white text-vocali-orange shadow-vocali-card">
-          <Mic aria-hidden="true" className="h-10 w-10" strokeWidth={3} />
+          <Mic aria-hidden="true" className="h-10 w-10" />
         </div>
-        <p className="mt-7 text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal-ink">
           Quick mic check
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-4xl font-display leading-[1.05] text-vocali-teal-deep">
@@ -284,7 +287,7 @@ function MicCheckStep({
           <button
             type="button"
             onClick={onAllow}
-            className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta"
+            className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-vocali-teal-deep shadow-vocali-cta"
           >
             Try again
           </button>
@@ -293,7 +296,7 @@ function MicCheckStep({
             type="button"
             onClick={onAllow}
             disabled={status === "asking"}
-            className="flex h-16 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta disabled:opacity-55"
+            className="flex h-16 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-6 text-xl font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-55"
           >
             {status === "asking" ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
             {status === "asking" ? "Waiting for permission..." : "Allow microphone"}
@@ -302,7 +305,7 @@ function MicCheckStep({
         <button
           type="button"
           onClick={onContinue}
-          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-bold text-vocali-teal"
+          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal-ink bg-white/55 px-6 text-lg font-bold text-vocali-teal-ink"
         >
           {isBlocked ? "Continue without mic" : "Not now"}
         </button>
@@ -333,13 +336,14 @@ function WelcomeStep({ onNext }: { onNext: () => void }) {
         <button
           type="button"
           onClick={onNext}
-          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta transition hover:-translate-y-0.5"
+          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-vocali-teal-deep shadow-vocali-cta transition hover:-translate-y-0.5"
         >
           Get started
         </button>
         <Link
           href="/login?mode=login"
-          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-bold text-vocali-teal transition hover:bg-white"
+          transitionTypes={navForward}
+          className="vocali-onboarding-action flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal-ink bg-white/55 px-6 text-lg font-bold text-vocali-teal-ink transition hover:bg-white"
         >
           I already have an account
         </Link>
@@ -375,7 +379,7 @@ function ChoiceStep<T extends string>({
         <div className="mx-auto flex justify-center">
           <Mascot mood="thinking" size="5rem" />
         </div>
-        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal-ink">
           {eyebrow}
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-display leading-[1.05] text-vocali-teal-deep">
@@ -397,8 +401,11 @@ function ChoiceStep<T extends string>({
               key={option}
               type="button"
               aria-pressed={isSelected}
-              onClick={() => onSelect(option)}
-              className={`flex min-h-16 w-full items-center justify-between gap-4 rounded-control p-4 text-left text-base font-semibold shadow-[0_12px_28px_rgb(7_50_71/0.08)] transition ${
+              onClick={() => {
+                haptic("select");
+                onSelect(option);
+              }}
+              className={`flex min-h-16 w-full items-center justify-between gap-4 rounded-control p-4 text-left text-base font-semibold shadow-vocali-card transition ${
                 isSelected
                   ? "bg-vocali-teal-deep text-white"
                   : "bg-white text-vocali-teal-deep"
@@ -408,22 +415,22 @@ function ChoiceStep<T extends string>({
               <span
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                   isSelected
-                    ? "bg-vocali-orange text-white"
-                    : "bg-vocali-teal/12 text-vocali-teal"
+                    ? "bg-vocali-orange text-vocali-teal-deep"
+                    : "bg-vocali-teal/12 text-vocali-teal-ink"
                 }`}
               >
-                {isSelected ? <Check className="h-5 w-5" strokeWidth={3} /> : null}
+                {isSelected ? <Check className="h-5 w-5" /> : null}
               </span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-auto pt-7">
+      <div className="sticky bottom-0 -mx-7 mt-auto bg-gradient-to-t from-background from-70% to-transparent px-7 pb-[max(1rem,var(--vocali-safe-area-bottom))] pt-7">
         <button
           type="button"
           onClick={onNext}
-          className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta"
+          className="flex h-16 w-full items-center justify-center rounded-control bg-vocali-orange px-6 text-xl font-black text-vocali-teal-deep shadow-vocali-cta"
         >
           {buttonLabel}
         </button>
@@ -461,7 +468,7 @@ function QuickRepStep({
         <div className="mx-auto flex justify-center">
           <Mascot mood="celebrating" size="5rem" />
         </div>
-        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="mt-7 text-center text-sm font-bold uppercase tracking-[0.1em] text-vocali-teal-ink">
           First rep
         </p>
         <h1 className="mx-auto mt-3 max-w-sm text-center text-4xl font-display leading-[1.05] text-vocali-teal-deep">
@@ -473,7 +480,7 @@ function QuickRepStep({
       </div>
 
       <div className="mt-8 rounded-panel bg-white p-5 text-left shadow-vocali-card">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-vocali-teal">
+        <p className="text-xs font-bold uppercase tracking-[0.1em] text-vocali-teal-ink">
           {focus}
         </p>
         <p className="mt-3 text-2xl font-display leading-tight text-vocali-teal-deep">
@@ -487,7 +494,7 @@ function QuickRepStep({
       <div className="mt-auto space-y-4 pt-7">
         <TurnstileChallenge onError={onCaptchaError} onToken={onCaptchaToken} />
         {error ? (
-          <p role="alert" className="rounded-control bg-vocali-orange/10 p-3 text-center text-sm font-bold leading-5 text-vocali-orange">
+          <p role="alert" className="rounded-control bg-vocali-orange/10 p-3 text-center text-sm font-bold leading-5 text-vocali-orange-ink">
             {error}
           </p>
         ) : null}
@@ -495,7 +502,7 @@ function QuickRepStep({
           type="button"
           onClick={onStart}
           disabled={isStarting || (!captchaToken && !hasGuestSession)}
-          className="flex h-16 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-6 text-xl font-black text-white shadow-vocali-cta disabled:opacity-55"
+          className="flex h-16 w-full items-center justify-center gap-2 rounded-control bg-vocali-orange px-6 text-xl font-black text-vocali-teal-deep shadow-vocali-cta disabled:opacity-55"
         >
           {isStarting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
           {isStarting
@@ -507,7 +514,7 @@ function QuickRepStep({
         <button
           type="button"
           onClick={onSkip}
-          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal bg-white/55 px-6 text-lg font-bold text-vocali-teal"
+          className="flex h-16 w-full items-center justify-center rounded-control border-2 border-vocali-teal-ink bg-white/55 px-6 text-lg font-bold text-vocali-teal-ink"
         >
           Skip for now
         </button>

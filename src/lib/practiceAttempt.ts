@@ -16,6 +16,7 @@ import type {
 
 export type SavedPracticeAttempt = {
   attemptId: string;
+  completedAt: string;
   dateKey: string;
   isFirstAttemptToday: boolean;
 };
@@ -24,6 +25,7 @@ export async function persistPracticeAttempt({
   actualDurationSeconds,
   audioBlob,
   challenge,
+  existing,
   isDailyChallenge,
   isGuestTrial,
   measuredInsights,
@@ -35,6 +37,8 @@ export async function persistPracticeAttempt({
   actualDurationSeconds?: number;
   audioBlob: Blob | null;
   challenge: Challenge;
+  /** Set when feedback arrives for a rep that was already saved. */
+  existing?: SavedPracticeAttempt | null;
   isDailyChallenge: boolean;
   isGuestTrial: boolean;
   measuredInsights: FeedbackInsights | null;
@@ -43,9 +47,13 @@ export async function persistPracticeAttempt({
   transcript?: string;
   transcriptStatus: TranscriptStatus;
 }): Promise<SavedPracticeAttempt> {
-  const attemptId = createAttemptId();
-  const dateKey = getTodayKey();
-  const isFirstAttemptToday = !getTodayAttempt(getAttempts());
+  const saved: SavedPracticeAttempt = existing ?? {
+    attemptId: createAttemptId(),
+    completedAt: new Date().toISOString(),
+    dateKey: getTodayKey(),
+    isFirstAttemptToday: !getTodayAttempt(getAttempts()),
+  };
+  const { attemptId, completedAt, dateKey } = saved;
   let hasLocalRecording = false;
 
   try {
@@ -62,7 +70,7 @@ export async function persistPracticeAttempt({
     challengeId: challenge.id,
     prompt: challenge.prompt,
     category: challenge.category,
-    completedAt: new Date().toISOString(),
+    completedAt,
     speakingDurationSeconds: speakingSeconds,
     actualDurationSeconds,
     feedback: measuredInsights?.feedback ?? unmeasuredFeedback,
@@ -83,5 +91,5 @@ export async function persistPracticeAttempt({
     markGuestTrialCompleted();
   }
 
-  return { attemptId, dateKey, isFirstAttemptToday };
+  return saved;
 }

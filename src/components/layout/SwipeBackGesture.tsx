@@ -60,6 +60,14 @@ function backPathOf(control: HTMLElement) {
   }
 }
 
+/** The screen asks "leave?" before going back, so a swipe should not slide it away. */
+function asksFirst(control: HTMLElement | null) {
+  return control?.dataset.swipeBackConfirm === "true";
+}
+
+/** How much of the finger's movement a screen that asks first follows. */
+const resistance = 0.25;
+
 /** What the iOS app needs to know to run the native swipe on this screen. */
 export function describeSwipeState(): NativeSwipeState {
   const control = findBackControl();
@@ -68,6 +76,7 @@ export function describeSwipeState(): NativeSwipeState {
     enabled: Boolean(control) && isSwipeBackEnabled() && !hasOpenDialog(),
     path: window.location.pathname,
     ...(backPath ? { backPath } : {}),
+    ...(asksFirst(control) ? { confirms: true } : {}),
   };
 }
 
@@ -159,7 +168,7 @@ export function SwipeBackGesture() {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        if (dragging) setOffset(dx, "none");
+        if (dragging) setOffset(asksFirst(control) ? dx * resistance : dx, "none");
       });
     }
 
@@ -292,7 +301,7 @@ export function SwipeBackGesture() {
       const target = event.target instanceof Element ? event.target.closest("a[href], button") : null;
       if (!target) return;
       // A picture of the screen you are leaving, shown under a later swipe back.
-      captureScreenForSwipe(window.location.pathname, window.scrollY < 4);
+      captureScreenForSwipe(window.location.pathname);
     }
 
     const observer = new MutationObserver(scheduleReport);
@@ -300,7 +309,7 @@ export function SwipeBackGesture() {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["disabled", "aria-modal", "data-swipe-back", "data-swipe-back-href", "href"],
+      attributeFilter: ["disabled", "aria-modal", "data-swipe-back", "data-swipe-back-confirm", "data-swipe-back-href", "href"],
     });
     const stopAllowedListener = onSwipeBackAllowedChange(scheduleReport);
     const stopBackListener = onNativeSwipeBack(() => {

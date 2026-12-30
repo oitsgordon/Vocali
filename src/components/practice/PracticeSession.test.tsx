@@ -137,4 +137,33 @@ it("asks before uploading and lets guests retry the same recording after an outa
   expect(fetchMock).toHaveBeenCalledTimes(2);
   expect(mocks.getUserMedia).toHaveBeenCalledOnce();
   expect(localStorage.getItem("vocali:guest-trial-completed:v1")).toBe("true");
+
+  // One strength, one tip, and the transcript only when asked for.
+  expect(screen.getByText("What worked")).toBeTruthy();
+  expect(screen.getByText("For next time")).toBeTruthy();
+  const words = screen.getByText("I like playing music.");
+  expect(words.parentElement?.hidden).toBe(true);
+  await tap(/See transcript/);
+  expect(words.parentElement?.hidden).toBe(false);
+});
+
+it("turns the mic off if the person leaves while it is still opening", async () => {
+  mocks.timerStyle = "soft";
+  const stop = vi.fn();
+  let openMic: (stream: unknown) => void = () => {};
+  mocks.getUserMedia.mockReturnValue(new Promise((resolve) => { openMic = resolve; }));
+  renderSession();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /Start speaking/ }));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Back to practice" }));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Leave attempt" }));
+  });
+  await act(async () => { openMic({ getTracks: () => [{ stop }] }); });
+
+  expect(stop).toHaveBeenCalledOnce();
+  expect(screen.queryByText("Recording starts in...")).toBeNull();
 });
